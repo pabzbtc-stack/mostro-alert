@@ -1,6 +1,5 @@
 package com.pabz.mostroalert
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
@@ -10,16 +9,12 @@ import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Crear o editar una alarma con sus propios parámetros. */
-class AlarmEditActivity : Activity() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+class AlarmEditActivity : BaseActivity() {
     private lateinit var prefs: Prefs
     private lateinit var form: FilterForm
     private lateinit var alarm: Alarm
@@ -54,11 +49,6 @@ class AlarmEditActivity : Activity() {
                 .setNegativeButton("Cancelar", null)
                 .show()
         }
-    }
-
-    override fun onDestroy() {
-        scope.cancel()
-        super.onDestroy()
     }
 
     private fun current() = alarm.copy(

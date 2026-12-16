@@ -1,0 +1,12 @@
+<resources>
+    <color name="bg">#FF111318</color>
+    <color name="card">#FF1C1F26</color>
+    <color name="field">#FF262A33</color>
+    <color name="text">#FFECEFF4</color>
+    <color name="text2">#FFC9CED8</color>
+    <color name="muted">#FF9AA3B2</color>
+    <color name="line">#FF363C48</color>
+    <color name="segment_on">#FFF7931A</color>
+    <color name="outline">#FFF7931A</color>
+    <color name="red">#FFEF5350</color>
+</resources>

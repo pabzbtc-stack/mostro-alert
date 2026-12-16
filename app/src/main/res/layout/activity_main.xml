@@ -22,41 +22,5 @@
         <LinearLayout android:id="@+id/results" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:orientation="vertical" />
 
-        <!-- ALARMAS -->
-        <LinearLayout style="@style/Card" android:layout_marginTop="20dp">
-            <TextView style="@style/SectionTitle" android:text="ALARMAS" />
-
-            <Switch android:id="@+id/enabled" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="10dp"
-                android:text="Vigilar órdenes nuevas" android:textColor="@color/text"
-                android:textSize="16sp" android:textStyle="bold" />
-            <TextView android:id="@+id/status" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                android:textColor="@color/muted" android:textSize="12sp" />
-
-            <TextView style="@style/Label" android:text="REVISAR CADA" />
-            <Spinner android:id="@+id/interval" style="@style/Field" android:layout_marginTop="4dp" />
-
-            <LinearLayout android:id="@+id/alarmList" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                android:orientation="vertical" />
-            <TextView android:id="@+id/noAlarms" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="12dp"
-                android:text="Todavía no tienes alarmas. Crea una para recibir avisos."
-                android:textColor="@color/muted" android:textSize="13sp" />
-
-            <Button android:id="@+id/addAlarm" style="@style/ButtonPrimary" android:text="+ Nueva alarma" />
-            <Button android:id="@+id/battery" style="@style/ButtonSecondary"
-                android:text="Permitir funcionar en segundo plano" />
-        </LinearLayout>
-
-        <!-- AJUSTES -->
-        <LinearLayout style="@style/Card">
-            <TextView style="@style/SectionTitle" android:text="RELAYS" />
-            <EditText android:id="@+id/relays" style="@style/Field" android:layout_marginTop="6dp"
-                android:inputType="textMultiLine|textUri" android:minLines="3" android:gravity="top"
-                android:textSize="13sp" />
-            <Button android:id="@+id/saveRelays" style="@style/ButtonSecondary" android:text="Guardar relays" />
-        </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -31,6 +31,11 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".AlarmsActivity" android:exported="false" android:label="Alarmas" />
+        <activity android:name=".RelaysActivity" android:exported="false" android:label="Relays"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".FrequencyActivity" android:exported="false" android:label="Frecuencia de búsqueda" />
+        <activity android:name=".ModeActivity" android:exported="false" android:label="Modo" />
         <activity android:name=".AlarmEditActivity" android:exported="false"
             android:label="Alarma" android:windowSoftInputMode="adjustResize" />
 

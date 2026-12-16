@@ -24,6 +24,15 @@ class Prefs(context: Context) {
         get() = relaysText.split(",", "\n", " ").map { it.trim() }
             .filter { it.startsWith("wss://") || it.startsWith("ws://") }
 
+    /** "light", "dark" o "system". */
+    var themeMode: String
+        get() = sp.getString("theme", "system")!!
+        set(v) = sp.edit().putString("theme", v).apply()
+
+    var relayList: List<String>
+        get() = relays
+        set(v) = sp.edit().putString("relays", v.joinToString("\n")).apply()
+
     /** Parámetros de la sección de búsqueda. */
     var searchSpec: FilterSpec
         get() = FilterSpec.fromJson(sp.getString("search", null)?.let { JSONObject(it) })

@@ -46,6 +46,9 @@ object NostrClient {
         Result(pending, perRelay.count { it != null })
     }
 
+    /** Número de órdenes que devuelve un relay, o null si no responde. */
+    suspend fun ping(url: String): Int? = fetchRelay(url, 8000)?.size
+
     /** Devuelve los eventos de un relay, o null si no respondió. */
     private suspend fun fetchRelay(url: String, timeoutMs: Long): List<JSONObject>? {
         val events = ArrayList<JSONObject>()
