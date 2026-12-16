@@ -9,7 +9,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.graphics.Color
+import android.view.LayoutInflater
+import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.Switch
@@ -21,6 +25,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
 
 class MainActivity : Activity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -98,26 +104,67 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.status).text = "$estado\nÚltima revisión: $ultima"
     }
 
-    @SuppressLint("SetTextI18n")
     private fun test() {
-        val out = findViewById<TextView>(R.id.results)
-        out.text = "Consultando relays…"
+        val summary = findViewById<TextView>(R.id.summary)
+        val list = findViewById<LinearLayout>(R.id.results)
+        summary.text = "Consultando relays…"
+        list.removeAllViews()
         scope.launch {
-            val res = withContext(Dispatchers.IO) {
-                NostrClient.fetchPending(prefs.relays)
-            }
+            val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             val f = prefs.filters
             val matching = res.orders.filter { f.matches(it) }
                 .sortedWith(compareBy({ it.currency }, { it.type }, { it.premium }))
-            val sb = StringBuilder()
-            sb.append("${res.orders.size} órdenes pendientes, ${matching.size} cumplen tus filtros ")
-            sb.append("(${res.okRelays}/${prefs.relays.size} relays)\n\n")
-            for (o in matching) {
-                sb.append("${o.actionText} · ${o.amountText} ${o.currency} · ${o.premiumText}\n")
-                sb.append("   ${o.methods.joinToString(", ")} · ${o.node}\n")
-            }
-            out.text = sb.toString()
+            summary.text = "${res.orders.size} órdenes pendientes, ${matching.size} cumplen tus filtros " +
+                "(${res.okRelays}/${prefs.relays.size} relays)"
+            for (o in matching) list.addView(card(list, o))
         }
+    }
+
+    private fun card(parent: LinearLayout, o: Order): View {
+        val v = LayoutInflater.from(this).inflate(R.layout.item_order, parent, false)
+        val action = v.findViewById<TextView>(R.id.action)
+        action.text = o.actionText.uppercase()
+        action.setBackgroundResource(if (o.type == "sell") R.drawable.chip_sell else R.drawable.chip_buy)
+
+        val premium = v.findViewById<TextView>(R.id.premium)
+        premium.text = "Prima ${o.premiumText}"
+        premium.setTextColor(
+            when {
+                o.premium > 0 -> Color.parseColor("#C62828")
+                o.premium < 0 -> Color.parseColor("#2E7D32")
+                else -> Color.parseColor("#616161")
+            }
+        )
+
+        v.findViewById<TextView>(R.id.amount).text = "${o.amountText} ${o.currency}"
+
+        val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+        val lines = mutableListOf<String>()
+        lines += "💳 " + o.methods.joinToString(", ").ifEmpty { "Sin método indicado" }
+        lines += "🏛 Nodo: ${o.node}"
+        if (o.ratingScore != null) {
+            val parts = mutableListOf("%.1f/5".format(o.ratingScore))
+            o.ratingReviews?.let { parts += "$it valoraciones" }
+            o.ratingDays?.let { parts += "$it días en Mostro" }
+            lines += "⭐ " + parts.joinToString(" · ")
+        } else {
+            lines += "⭐ Sin valoraciones"
+        }
+        o.makerName?.let { lines += "👤 $it" }
+        lines += "⚡ " + (if (o.sats > 0) "${o.sats} sats" else "Sats a precio de mercado") +
+            listOf(o.layer, o.network).filter { it.isNotEmpty() && it != "mainnet" }
+                .joinToString("") { " · $it" }
+        o.bond?.takeIf { it != "0" }?.let { lines += "🔒 Fianza: $it" }
+        lines += "🕒 Publicada: " + df.format(Date(o.createdAt * 1000))
+        o.expiresAt?.let { lines += "⌛ Caduca: " + df.format(Date(it * 1000)) }
+        v.findViewById<TextView>(R.id.details).text = lines.joinToString("\n")
+
+        Checker.mostroIntent(this, o)?.let { intent ->
+            val open = v.findViewById<TextView>(R.id.open)
+            open.visibility = View.VISIBLE
+            v.setOnClickListener { startActivity(intent) }
+        }
+        return v
     }
 
     @SuppressLint("BatteryLife")

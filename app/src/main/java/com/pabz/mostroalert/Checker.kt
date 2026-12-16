@@ -59,17 +59,19 @@ object Checker {
         }
     }
 
+    /** Intent para abrir la orden en la app de Mostro, si hay alguna app que lo admita. */
+    fun mostroIntent(context: Context, o: Order): Intent? =
+        o.source?.takeIf { it.startsWith("mostro:") }?.let {
+            Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }?.takeIf { it.resolveActivity(context.packageManager) != null }
+
     private fun notifyOrder(context: Context, o: Order) {
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         ensureChannel(context)
 
-        // Al tocar: abrir la orden en la app de Mostro si lo admite; si no, esta app.
-        val mostroIntent = o.source?.takeIf { it.startsWith("mostro:") }?.let {
-            Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }?.takeIf { it.resolveActivity(context.packageManager) != null }
-        val tap = mostroIntent ?: Intent(context, MainActivity::class.java)
+        val tap = mostroIntent(context, o) ?: Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val pi = PendingIntent.getActivity(
             context, o.key.hashCode(), tap,

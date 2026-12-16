@@ -17,6 +17,14 @@ data class Order(
     val status: String,
     val expiresAt: Long?,
     val createdAt: Long,
+    val sats: Long = 0,
+    val layer: String = "",
+    val network: String = "",
+    val bond: String? = null,
+    val makerName: String? = null,
+    val ratingScore: Double? = null,
+    val ratingReviews: Int? = null,
+    val ratingDays: Int? = null,
 ) {
     val key: String get() = "$pubkey:$id"
 
@@ -33,6 +41,20 @@ data class Order(
     companion object {
         private fun fmt(d: Double): String =
             if (d == Math.floor(d)) d.toLong().toString() else "%.2f".format(d)
+
+        /** El tag rating de Mostro es un JSON: ["rating",{"total_rating":4.9,"total_reviews":12,"days":30}] */
+        private fun Order.withRating(raw: String?): Order {
+            if (raw.isNullOrBlank()) return this
+            return try {
+                val t = raw.trim()
+                val obj = if (t.startsWith("[")) org.json.JSONArray(t).getJSONObject(1) else JSONObject(t)
+                copy(
+                    ratingScore = obj.optDouble("total_rating").takeIf { !it.isNaN() },
+                    ratingReviews = obj.optInt("total_reviews", -1).takeIf { it >= 0 },
+                    ratingDays = obj.optInt("days", -1).takeIf { it >= 0 },
+                )
+            } catch (e: Exception) { this }
+        }
 
         fun parse(ev: JSONObject): Order? = try {
             val tags = HashMap<String, List<String>>()
@@ -62,7 +84,12 @@ data class Order(
                     status = tags["s"]?.firstOrNull() ?: "",
                     expiresAt = tags["expires_at"]?.firstOrNull()?.toLongOrNull(),
                     createdAt = ev.optLong("created_at"),
-                )
+                    sats = tags["amt"]?.firstOrNull()?.toLongOrNull() ?: 0,
+                    layer = tags["layer"]?.firstOrNull() ?: "",
+                    network = tags["network"]?.firstOrNull() ?: "",
+                    bond = tags["bond"]?.firstOrNull(),
+                    makerName = tags["name"]?.firstOrNull(),
+                ).withRating(tags["rating"]?.firstOrNull())
             }
         } catch (e: Exception) {
             null

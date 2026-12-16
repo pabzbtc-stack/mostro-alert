@@ -64,8 +64,11 @@
         <Button android:id="@+id/battery" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:text="Permitir funcionar en segundo plano" />
 
-        <TextView android:id="@+id/results" android:layout_width="match_parent"
+        <TextView android:id="@+id/summary" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="12dp"
-            android:fontFamily="monospace" android:textSize="12sp" android:textIsSelectable="true" />
+            android:textSize="14sp" android:textStyle="bold" />
+
+        <LinearLayout android:id="@+id/results" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
     </LinearLayout>
 </ScrollView>
