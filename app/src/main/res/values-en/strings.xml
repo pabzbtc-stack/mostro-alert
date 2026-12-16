@@ -112,4 +112,16 @@
     <string name="pm_bank">Bank transfer</string>
     <string name="pm_cash">Cash / in person</string>
     <string name="pm_gift">Gift card</string>
+    <string name="add_relay_btn">+  Add relay</string>
+    <string name="add_relay_title">Add relay</string>
+    <string name="relays_info">ⓘ Relays carry the orders. With fewer than two active you may stop seeing new orders.</string>
+    <string name="relays_summary">%1$d of %2$d connected</string>
+    <string name="relays_summary_n">%1$d active relays</string>
+    <string name="relays_ok">You are receiving orders normally</string>
+    <string name="relays_low">Few relays connected: you may miss orders</string>
+    <string name="relays_unknown">Tap \"Check connection\" to see their status</string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Not connected</string>
+    <string name="disabled">Disabled</string>
+    <string name="relay_min_on">At least one relay must stay active</string>
 </resources>

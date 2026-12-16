@@ -16,14 +16,6 @@ class Prefs(context: Context) {
         get() = sp.getInt("interval", 5)
         set(v) = sp.edit().putInt("interval", v.coerceIn(1, 1440)).apply()
 
-    var relaysText: String
-        get() = sp.getString("relays", DEFAULT_RELAYS)!!
-        set(v) = sp.edit().putString("relays", v).apply()
-
-    val relays: List<String>
-        get() = relaysText.split(",", "\n", " ").map { it.trim() }
-            .filter { it.startsWith("wss://") || it.startsWith("ws://") }
-
     /** "es", "en" o "system". */
     var language: String
         get() = sp.getString("lang", "system")!!
@@ -34,9 +26,26 @@ class Prefs(context: Context) {
         get() = sp.getString("theme", "system")!!
         set(v) = sp.edit().putString("theme", v).apply()
 
+    /** Todos los relays de la lista (activos o no). */
     var relayList: List<String>
-        get() = relays
+        get() = (sp.getString("relays", null) ?: DEFAULT_RELAYS.joinToString("\n"))
+            .split(",", "\n", " ").map { it.trim() }
+            .filter { it.startsWith("wss://") || it.startsWith("ws://") }.distinct()
         set(v) = sp.edit().putString("relays", v.joinToString("\n")).apply()
+
+    /** Relays desactivados con el interruptor. */
+    var disabledRelays: Set<String>
+        get() = sp.getStringSet("relays_off", emptySet())!!
+        set(v) = sp.edit().putStringSet("relays_off", v).apply()
+
+    /** Relays que se consultan: los de la lista que están activos. */
+    val relays: List<String>
+        get() = relayList.filter { it !in disabledRelays }
+
+    fun resetRelays() {
+        relayList = DEFAULT_RELAYS
+        disabledRelays = emptySet()
+    }
 
     /** Parámetros de la sección de búsqueda. */
     var searchSpec: FilterSpec
@@ -105,7 +114,12 @@ class Prefs(context: Context) {
 
     fun migrate() {
         val schema = sp.getInt("schema", 1)
-        if (schema >= 4) return
+        if (schema < 5) {
+            // v5: añadir los relays predeterminados de Mostro a la lista que ya hubiera.
+            relayList = (DEFAULT_RELAYS + relayList).distinct()
+        }
+        if (schema >= 5) return
+        if (schema == 4) { sp.edit().putInt("schema", 5).apply(); return }
         if (sp.contains("f_type") || sp.contains("f_cur")) {
             val cur = (sp.getString("f_cur", "") ?: "").split(",", "|").map { it.trim().uppercase() }
                 .filter { it.isNotEmpty() }.joinToString("|")
@@ -123,10 +137,22 @@ class Prefs(context: Context) {
             searchSpec = spec
             if (enabled && alarms.isEmpty()) saveAlarm(Alarm(name = myAlarmName, spec = spec))
         }
-        sp.edit().putInt("schema", 4).apply()
+        sp.edit().putInt("schema", 5).apply()
     }
 
     companion object {
-        const val DEFAULT_RELAYS = "wss://relay.mostro.network\nwss://nos.lol\nwss://relay.damus.io"
+        /** Relays predeterminados de la app Mostro. Los tres primeros no se pueden borrar. */
+        val DEFAULT_RELAYS = listOf(
+            "wss://relay.mostro.network",
+            "wss://mostro-p2p.tech",
+            "wss://relay.shadowbip.com",
+            "wss://relay.kilombino.com",
+            "wss://nostrmxn.lulus.com.mx",
+            "wss://relay.damus.io",
+            "wss://relay.primal.net",
+            "wss://nos.lol",
+            "wss://relay.bitmaxis.com",
+        )
+        val LOCKED_RELAYS = DEFAULT_RELAYS.take(3).toSet()
     }
 }

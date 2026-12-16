@@ -112,4 +112,16 @@
     <string name="pm_bank">Transferencia bancaria</string>
     <string name="pm_cash">Efectivo / en persona</string>
     <string name="pm_gift">Tarjeta regalo</string>
+    <string name="add_relay_btn">+  Agregar relay</string>
+    <string name="add_relay_title">Agregar relay</string>
+    <string name="relays_info">ⓘ Los relays transportan las órdenes. Con menos de dos activos puedes dejar de ver órdenes nuevas.</string>
+    <string name="relays_summary">%1$d de %2$d conectados</string>
+    <string name="relays_summary_n">%1$d relays activos</string>
+    <string name="relays_ok">Recibes órdenes con normalidad</string>
+    <string name="relays_low">Pocos relays conectados: puedes perder órdenes</string>
+    <string name="relays_unknown">Pulsa \"Comprobar conexión\" para ver su estado</string>
+    <string name="connected">Conectado</string>
+    <string name="disconnected">Sin conexión</string>
+    <string name="disabled">Desactivado</string>
+    <string name="relay_min_on">Tiene que quedar al menos un relay activo</string>
 </resources>
