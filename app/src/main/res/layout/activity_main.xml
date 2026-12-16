@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+
+        <Switch android:id="@+id/enabled" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Alertas activadas"
+            android:textSize="18sp" android:textStyle="bold" />
+
+        <TextView android:id="@+id/status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:textSize="13sp" />
+
+        <TextView style="@style/Label" android:text="Revisar cada (minutos)" />
+        <EditText android:id="@+id/interval" style="@style/Field" android:inputType="number" />
+
+        <TextView style="@style/Label" android:text="Tipo de orden" />
+        <RadioGroup android:id="@+id/type" android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <RadioButton android:id="@+id/typeAny" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="Todas" />
+            <RadioButton android:id="@+id/typeSell" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="Venden BTC (yo compro)" />
+            <RadioButton android:id="@+id/typeBuy" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="Compran BTC (yo vendo)" />
+        </RadioGroup>
+
+        <TextView style="@style/Label" android:text="Monedas (ej: EUR, USD). Vacío = todas" />
+        <EditText android:id="@+id/currencies" style="@style/Field" android:inputType="textCapCharacters" />
+
+        <TextView style="@style/Label" android:text="Prima (%) mínima y máxima" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <EditText android:id="@+id/minPremium" style="@style/Half" android:hint="mín"
+                android:inputType="numberSigned|numberDecimal" />
+            <EditText android:id="@+id/maxPremium" style="@style/Half" android:hint="máx"
+                android:inputType="numberSigned|numberDecimal" />
+        </LinearLayout>
+
+        <TextView style="@style/Label" android:text="Importe en moneda fiat, mínimo y máximo" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <EditText android:id="@+id/minAmount" style="@style/Half" android:hint="mín"
+                android:inputType="numberDecimal" />
+            <EditText android:id="@+id/maxAmount" style="@style/Half" android:hint="máx"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <TextView style="@style/Label" android:text="Métodos de pago (ej: SEPA, Bizum). Vacío = todos" />
+        <EditText android:id="@+id/methods" style="@style/Field" android:inputType="text" />
+
+        <TextView style="@style/Label" android:text="Nodos Mostro (ej: Europa, NostroMostro). Vacío = todos" />
+        <EditText android:id="@+id/nodes" style="@style/Field" android:inputType="text" />
+
+        <TextView style="@style/Label" android:text="Relays (uno por línea)" />
+        <EditText android:id="@+id/relays" style="@style/Field" android:inputType="textMultiLine|textUri"
+            android:minLines="3" android:gravity="top" />
+
+        <Button android:id="@+id/save" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Guardar" />
+        <Button android:id="@+id/test" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Ver órdenes que cumplen los filtros" />
+        <Button android:id="@+id/battery" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Permitir funcionar en segundo plano" />
+
+        <TextView android:id="@+id/results" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:fontFamily="monospace" android:textSize="12sp" android:textIsSelectable="true" />
+    </LinearLayout>
+</ScrollView>

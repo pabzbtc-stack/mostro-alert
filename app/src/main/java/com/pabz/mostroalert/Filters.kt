@@ -1,0 +1,37 @@
+package com.pabz.mostroalert
+
+/** Parámetros de alerta. Un campo vacío significa "sin filtro". */
+data class Filters(
+    val type: String = "",                  // "", "buy" o "sell" (tipo de la orden publicada)
+    val currencies: Set<String> = emptySet(),
+    val minPremium: Double? = null,
+    val maxPremium: Double? = null,
+    val minAmount: Double? = null,
+    val maxAmount: Double? = null,
+    val methods: List<String> = emptyList(), // palabras clave, basta con que coincida una
+    val nodes: List<String> = emptyList(),   // palabras clave del nombre del nodo
+) {
+    fun matches(o: Order): Boolean {
+        if (type.isNotEmpty() && o.type != type) return false
+        if (currencies.isNotEmpty() && o.currency !in currencies) return false
+        if (minPremium != null && o.premium < minPremium) return false
+        if (maxPremium != null && o.premium > maxPremium) return false
+        // El rango de la orden debe solaparse con el rango buscado.
+        if (minAmount != null && o.faMax < minAmount) return false
+        if (maxAmount != null && o.faMin > maxAmount) return false
+        if (methods.isNotEmpty()) {
+            val pm = o.methods.map { it.lowercase() }
+            if (methods.none { k -> pm.any { it.contains(k) } }) return false
+        }
+        if (nodes.isNotEmpty()) {
+            val n = o.node.lowercase()
+            if (nodes.none { n.contains(it) }) return false
+        }
+        return true
+    }
+
+    companion object {
+        fun list(text: String): List<String> =
+            text.split(",", "\n").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    }
+}

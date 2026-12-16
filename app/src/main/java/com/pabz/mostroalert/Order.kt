@@ -1,0 +1,71 @@
+package com.pabz.mostroalert
+
+import org.json.JSONObject
+
+/** Una orden de Mostro (evento Nostr kind 38383, NIP-69). */
+data class Order(
+    val id: String,
+    val pubkey: String,
+    val type: String,          // "buy" = el creador compra BTC, "sell" = vende BTC
+    val currency: String,
+    val faMin: Double,
+    val faMax: Double,
+    val premium: Double,
+    val methods: List<String>,
+    val node: String,
+    val source: String?,
+    val status: String,
+    val expiresAt: Long?,
+    val createdAt: Long,
+) {
+    val key: String get() = "$pubkey:$id"
+
+    val amountText: String
+        get() = if (faMin == faMax) fmt(faMin) else "${fmt(faMin)}–${fmt(faMax)}"
+
+    val premiumText: String
+        get() = (if (premium > 0) "+" else "") + fmt(premium) + "%"
+
+    /** Lo que puede hacer el usuario con esta orden. */
+    val actionText: String
+        get() = if (type == "sell") "Comprar BTC" else "Vender BTC"
+
+    companion object {
+        private fun fmt(d: Double): String =
+            if (d == Math.floor(d)) d.toLong().toString() else "%.2f".format(d)
+
+        fun parse(ev: JSONObject): Order? = try {
+            val tags = HashMap<String, List<String>>()
+            val arr = ev.getJSONArray("tags")
+            for (i in 0 until arr.length()) {
+                val t = arr.getJSONArray(i)
+                if (t.length() == 0) continue
+                tags[t.getString(0)] = (1 until t.length()).map { t.getString(it) }
+            }
+            if (tags["z"]?.firstOrNull() != "order") null else {
+                val fa = tags["fa"].orEmpty().mapNotNull { it.trim().toDoubleOrNull() }
+                val methods = tags["pm"].orEmpty()
+                    .flatMap { it.split(",") }.map { it.trim() }.filter { it.isNotEmpty() }
+                val y = tags["y"].orEmpty()
+                val pubkey = ev.getString("pubkey")
+                Order(
+                    id = tags["d"]!!.first(),
+                    pubkey = pubkey,
+                    type = tags["k"]?.firstOrNull() ?: "",
+                    currency = (tags["f"]?.firstOrNull() ?: "").uppercase(),
+                    faMin = fa.minOrNull() ?: 0.0,
+                    faMax = fa.maxOrNull() ?: 0.0,
+                    premium = tags["premium"]?.firstOrNull()?.toDoubleOrNull() ?: 0.0,
+                    methods = methods,
+                    node = y.getOrNull(1)?.takeIf { it.isNotBlank() } ?: pubkey.take(8),
+                    source = tags["source"]?.firstOrNull(),
+                    status = tags["s"]?.firstOrNull() ?: "",
+                    expiresAt = tags["expires_at"]?.firstOrNull()?.toLongOrNull(),
+                    createdAt = ev.optLong("created_at"),
+                )
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+}
