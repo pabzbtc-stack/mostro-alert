@@ -25,6 +25,7 @@ object Checker {
     suspend fun run(appContext: Context) {
         val context = Localizer.wrap(appContext, withTheme = false)
         val prefs = Prefs(context)
+        prefs.migrate()
         val res = NostrClient.fetchPending(prefs.relays)
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
         if (res.okRelays == 0) {

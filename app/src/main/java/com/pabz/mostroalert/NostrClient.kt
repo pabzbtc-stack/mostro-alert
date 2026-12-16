@@ -53,6 +53,7 @@ object NostrClient {
      * Nombre de cada nodo (tag "y") a partir de sus órdenes recientes, en cualquier estado.
      * Sirve para reconocer los nodos de confianza aunque ahora no tengan órdenes pendientes.
      */
+    /** Devuelve pubkey -> nombre. */
     suspend fun fetchNodeNames(relays: List<String>, pubkeys: Collection<String>, timeoutMs: Long = 8000): Map<String, String> =
         coroutineScope {
             val filter = JSONObject()
@@ -63,7 +64,7 @@ object NostrClient {
             relays.map { url -> async { fetchRelay(url, filter, timeoutMs) } }.awaitAll()
                 .filterNotNull().flatten()
                 .sortedBy { it.optLong("created_at") }
-                .forEach { ev -> Order.parse(ev)?.let { o -> names[o.node] = o.pubkey } }
+                .forEach { ev -> Order.parse(ev)?.let { o -> names[o.pubkey] = o.node } }
             names
         }
 

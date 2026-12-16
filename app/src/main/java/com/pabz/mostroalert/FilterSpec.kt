@@ -16,7 +16,7 @@ data class FilterSpec(
     val maxAmount: String = "",
     val methods: String = ALL,      // métodos habituales (ver PaymentMethods); ALL = todos
     val methodsOther: String = "",  // otros métodos, texto exacto
-    val nodes: String = ALL,        // ALL = todos; vacío = ninguno
+    val nodes: String = ALL,        // pubkeys separadas por "|"; ALL = todos; vacío = ninguno
 ) {
     val methodsAll get() = methods == ALL
     val nodesAll get() = nodes == ALL
@@ -30,7 +30,7 @@ data class FilterSpec(
         maxAmount = maxAmount.num(),
         methods = if (methodsAll) emptyList() else PaymentMethods.keywords(split(methods)),
         methodsExact = if (methodsAll) emptySet() else split(methodsOther).map { it.lowercase() }.toSet(),
-        nodes = if (nodesAll) emptySet() else split(nodes).map { it.lowercase() }.toSet(),
+        nodes = if (nodesAll) emptySet() else split(nodes).toSet(),
         methodsAll = methodsAll,
         nodesAll = nodesAll,
     )
@@ -51,7 +51,8 @@ data class FilterSpec(
             parts += if (pm.isEmpty()) c.str(R.string.s_no_methods) else pm.joinToString(", ")
         }
         if (!nodesAll) {
-            val n = split(nodes)
+            val p = Prefs(c)
+            val n = split(nodes).map { p.nodeName(it) }
             parts += if (n.isEmpty()) c.str(R.string.s_no_nodes) else c.str(R.string.s_nodes, n.joinToString(", "))
         }
         return parts.joinToString(" · ")

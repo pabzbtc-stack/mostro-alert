@@ -130,27 +130,37 @@ class FilterForm(
             .show()
     }
 
+    /** Nombre para mostrar; si dos nodos se llaman igual, se añade el inicio de su pubkey. */
+    private fun nodeDisplay(pubkey: String): String {
+        val name = prefs.nodeName(pubkey)
+        val clash = prefs.nodeNames.count { it.value == name } > 1
+        return if (clash) "$name (${pubkey.take(8)}…)" else name
+    }
+
     /** Nombres de nodo separados por comas; los de confianza en verde. */
-    private fun nodeLabels(names: List<String>): CharSequence {
+    private fun nodeLabels(pubkeys: List<String>): CharSequence {
         val sb = SpannableStringBuilder()
-        names.forEachIndexed { i, n ->
+        pubkeys.forEachIndexed { i, pk ->
             if (i > 0) sb.append(", ")
             val start = sb.length
-            sb.append(n)
-            if (prefs.isTrustedNode(n)) sb.setSpan(ForegroundColorSpan(GREEN), start, sb.length, 0)
+            sb.append(nodeDisplay(pk))
+            if (prefs.isTrustedNode(pk)) sb.setSpan(ForegroundColorSpan(GREEN), start, sb.length, 0)
         }
         return sb
     }
 
     private fun pickNodes() = withKnown {
-        val options = prefs.knownNodes.sortedWith(compareBy({ !prefs.isTrustedNode(it) }, { it.lowercase() }))
+        val options = prefs.knownNodes.sortedWith(
+            compareBy({ !prefs.isTrustedNode(it) }, { prefs.nodeName(it).lowercase() })
+        )
         if (options.isEmpty()) {
             Toast.makeText(activity, R.string.nodes_error, Toast.LENGTH_SHORT).show()
             return@withKnown
         }
-        val labels = options.map { n ->
-            if (!prefs.isTrustedNode(n)) n as CharSequence else {
-                val sb = SpannableStringBuilder(n)
+        val labels = options.map { pk ->
+            val name = nodeDisplay(pk)
+            if (!prefs.isTrustedNode(pk)) name as CharSequence else {
+                val sb = SpannableStringBuilder(name)
                 sb.setSpan(ForegroundColorSpan(GREEN), 0, sb.length, 0)
                 sb.setSpan(StyleSpan(Typeface.BOLD), 0, sb.length, 0)
                 val badgeStart = sb.length

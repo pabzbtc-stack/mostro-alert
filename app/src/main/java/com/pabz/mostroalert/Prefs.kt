@@ -96,37 +96,35 @@ class Prefs(context: Context) {
     var knownMethods: Set<String>
         get() = sp.getStringSet("known_pm", emptySet())!!
         set(v) = sp.edit().putStringSet("known_pm", v).apply()
-    var knownNodes: Set<String>
-        get() = sp.getStringSet("known_nodes", emptySet())!!
-        set(v) = sp.edit().putStringSet("known_nodes", v).apply()
-
-    /** Nombre de nodo -> pubkey, para saber qué nodos son de confianza. */
-    var nodePubkeys: Map<String, String>
+    /** Nodos conocidos: pubkey -> nombre (tag "y" de sus órdenes). Se identifican por pubkey. */
+    var nodeNames: Map<String, String>
         get() {
-            val raw = sp.getString("node_pubkeys", null) ?: return emptyMap()
+            val raw = sp.getString("node_names", null) ?: return emptyMap()
             val o = JSONObject(raw)
             return o.keys().asSequence().associateWith { o.getString(it) }
         }
-        set(v) = sp.edit().putString("node_pubkeys", JSONObject(v as Map<*, *>).toString()).apply()
+        set(v) = sp.edit().putString("node_names", JSONObject(v as Map<*, *>).toString()).apply()
 
-    /** Pubkeys de confianza descargadas de mostro.community (o la lista de respaldo). */
+    val knownNodes: Set<String> get() = nodeNames.keys
+
+    fun nodeName(pubkey: String) = nodeNames[pubkey] ?: (pubkey.take(8) + "…")
+
+    /** Pubkeys de confianza descargadas de mostro.community (o la lista de respaldo) + nodo oficial. */
     var trustedPubkeys: Set<String>
         get() = (sp.getStringSet("trusted_pubkeys", null) ?: TrustedNodes.FALLBACK) + TrustedNodes.OFFICIAL
         set(v) = sp.edit().putStringSet("trusted_pubkeys", v).apply()
 
-    fun isTrustedNode(name: String) = nodePubkeys[name]?.let { it in trustedPubkeys } ?: false
+    fun isTrustedNode(pubkey: String) = pubkey in trustedPubkeys
 
-    /** Añade nodos conocidos (nombre -> pubkey). */
+    /** Añade nodos conocidos (pubkey -> nombre). */
     fun rememberNodes(names: Map<String, String>) {
-        nodePubkeys = nodePubkeys + names
-        knownNodes = knownNodes + names.keys
+        nodeNames = nodeNames + names
     }
 
     fun remember(orders: List<Order>) {
         if (orders.isEmpty()) return
-        nodePubkeys = nodePubkeys + orders.associate { it.node to it.pubkey }
+        nodeNames = nodeNames + orders.associate { it.pubkey to it.node }
         knownCurrencies = knownCurrencies + orders.map { it.currency }.filter { it.isNotBlank() }
-        knownNodes = knownNodes + orders.map { it.node }.filter { it.isNotBlank() }
         knownMethods = knownMethods + orders.flatMap { it.methods }.filter { it.isNotBlank() && it.length <= 40 }
     }
 
@@ -153,7 +151,33 @@ class Prefs(context: Context) {
      */
     var myAlarmName = "Mi alarma"
 
+    /**
+     * v6: los filtros de nodo guardaban nombres; ahora guardan pubkeys (dos nodos podrían
+     * llamarse igual, y la confianza depende de la pubkey).
+     */
+    private fun migrateNodesToPubkeys() {
+        if (sp.getInt("nodes_v", 1) >= 2) return
+        val legacy = sp.getString("node_pubkeys", null)?.let { raw ->
+            val o = JSONObject(raw); o.keys().asSequence().associateWith { o.getString(it) }
+        } ?: emptyMap()
+        if (legacy.isNotEmpty()) nodeNames = nodeNames + legacy.entries.associate { it.value to it.key }
+        fun convert(spec: FilterSpec): FilterSpec {
+            if (spec.nodesAll) return spec
+            val names = FilterSpec.split(spec.nodes)
+            val keys = names.mapNotNull { n -> if (n.length == 64) n else legacy[n] }
+            return spec.copy(nodes = if (names.isNotEmpty() && keys.isEmpty()) FilterSpec.ALL else keys.joinToString("|"))
+        }
+        if (sp.contains("search")) searchSpec = convert(searchSpec)
+        alarms = alarms.map { it.copy(spec = convert(it.spec)) }
+        sp.edit().putInt("nodes_v", 2).apply()
+    }
+
     fun migrate() {
+        migrateLegacy()
+        migrateNodesToPubkeys()
+    }
+
+    private fun migrateLegacy() {
         val schema = sp.getInt("schema", 1)
         if (schema < 5) {
             // v5: añadir los relays predeterminados de Mostro a la lista que ya hubiera.

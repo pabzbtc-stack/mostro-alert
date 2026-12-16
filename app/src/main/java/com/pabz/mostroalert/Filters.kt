@@ -10,7 +10,7 @@ data class Filters(
     val maxAmount: Double? = null,
     val methods: List<String> = emptyList(),    // palabras clave de los métodos habituales elegidos
     val methodsExact: Set<String> = emptySet(), // otros métodos elegidos, texto exacto en minúsculas
-    val nodes: Set<String> = emptySet(),     // nombres exactos de nodo (en minúsculas)
+    val nodes: Set<String> = emptySet(),     // pubkeys de los nodos elegidos
     val methodsAll: Boolean = true,          // true = cualquier método; false + listas vacías = ninguno
     val nodesAll: Boolean = true,            // true = cualquier nodo; false + lista vacía = ninguno
 ) {
@@ -28,7 +28,7 @@ data class Filters(
             val byExact = pm.any { it in methodsExact }
             if (!byKeyword && !byExact) return false
         }
-        if (!nodesAll && o.node.lowercase() !in nodes) return false
+        if (!nodesAll && o.pubkey !in nodes) return false
         return true
     }
 
