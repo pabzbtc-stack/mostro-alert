@@ -3,22 +3,20 @@ package com.pabz.mostroalert
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.Spinner
-import android.widget.LinearLayout
 import android.widget.EditText
-import android.widget.RadioGroup
+import android.widget.LinearLayout
+import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -28,35 +26,78 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.DateFormat
-import java.util.Date
 
 class MainActivity : Activity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var prefs: Prefs
-
-    private fun edit(id: Int) = findViewById<EditText>(id)
+    private lateinit var form: FilterForm
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs(this)
-        prefs.migrate3()
+        prefs.migrate()
         Checker.ensureChannel(this)
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        load()
 
-        findViewById<Button>(R.id.save).setOnClickListener { save() }
-        findViewById<Button>(R.id.test).setOnClickListener { save(); test() }
+        form = FilterForm(this, findViewById(R.id.searchForm), scope)
+        form.load(prefs.searchSpec)
+        findViewById<Button>(R.id.search).setOnClickListener { search() }
+        findViewById<Button>(R.id.searchToAlarm).setOnClickListener {
+            prefs.searchSpec = form.read()
+            startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_FROM_SEARCH, true))
+        }
+
+        val enabled = findViewById<Switch>(R.id.enabled)
+        enabled.isChecked = prefs.enabled
+        enabled.setOnCheckedChangeListener { _, on ->
+            prefs.enabled = on
+            if (on) Scheduler.scheduleNext(this, 2_000L) else Scheduler.cancel(this)
+            updateStatus()
+        }
+
+        val spinner = findViewById<Spinner>(R.id.interval)
+        spinner.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item,
+            INTERVALS.map { if (it < 60) "$it minutos" else "${it / 60} h" }
+        )
+        spinner.setSelection(INTERVALS.indexOfFirst { it >= prefs.intervalMinutes }.let { if (it < 0) INTERVALS.lastIndex else it })
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (prefs.intervalMinutes != INTERVALS[pos]) {
+                    prefs.intervalMinutes = INTERVALS[pos]
+                    if (prefs.enabled) Scheduler.scheduleNext(this@MainActivity)
+                    updateStatus()
+                }
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+
+        findViewById<Button>(R.id.addAlarm).setOnClickListener {
+            startActivity(Intent(this, AlarmEditActivity::class.java))
+        }
         findViewById<Button>(R.id.battery).setOnClickListener { askBattery() }
-        findViewById<Switch>(R.id.enabled).setOnCheckedChangeListener { _, _ -> save() }
+
+        val relays = findViewById<EditText>(R.id.relays)
+        relays.setText(prefs.relaysText)
+        findViewById<Button>(R.id.saveRelays).setOnClickListener {
+            prefs.relaysText = relays.text.toString().ifBlank { Prefs.DEFAULT_RELAYS }
+            relays.setText(prefs.relaysText)
+            Toast.makeText(this, "Relays guardados", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onResume() {
         super.onResume()
         updateStatus()
+        showAlarms()
+    }
+
+    override fun onPause() {
+        prefs.searchSpec = form.read()
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -64,187 +105,50 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun load() {
-        findViewById<Switch>(R.id.enabled).isChecked = prefs.enabled
-        val spinner = findViewById<Spinner>(R.id.interval)
-        spinner.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_dropdown_item,
-            INTERVALS.map { if (it < 60) "$it min" else "${it / 60} h" }
-        )
-        val idx = INTERVALS.indexOfFirst { it >= prefs.intervalMinutes }.let { if (it < 0) INTERVALS.lastIndex else it }
-        spinner.setSelection(idx)
-        findViewById<RadioGroup>(R.id.type).check(
-            when (prefs.fType) { "sell" -> R.id.typeSell; "buy" -> R.id.typeBuy; else -> R.id.typeAny }
-        )
-        findViewById<TextView>(R.id.currencies).setOnClickListener { pickCurrencies() }
-        findViewById<TextView>(R.id.nodes).setOnClickListener { pickNodes() }
-        findViewById<TextView>(R.id.methods).setOnClickListener { pickMethods() }
-        showPicks()
-        edit(R.id.minPremium).setText(prefs.fMinPremium)
-        edit(R.id.maxPremium).setText(prefs.fMaxPremium)
-        edit(R.id.minAmount).setText(prefs.fMinAmount)
-        edit(R.id.maxAmount).setText(prefs.fMaxAmount)
-        edit(R.id.relays).setText(prefs.relaysText)
-    }
-
-    private fun save() {
-        prefs.intervalMinutes = INTERVALS[findViewById<Spinner>(R.id.interval).selectedItemPosition]
-        prefs.fType = when (findViewById<RadioGroup>(R.id.type).checkedRadioButtonId) {
-            R.id.typeSell -> "sell"; R.id.typeBuy -> "buy"; else -> ""
-        }
-        prefs.fMinPremium = edit(R.id.minPremium).text.toString()
-        prefs.fMaxPremium = edit(R.id.maxPremium).text.toString()
-        prefs.fMinAmount = edit(R.id.minAmount).text.toString()
-        prefs.fMaxAmount = edit(R.id.maxAmount).text.toString()
-        prefs.relaysText = edit(R.id.relays).text.toString().ifBlank { Prefs.DEFAULT_RELAYS }
-
-        val enabled = findViewById<Switch>(R.id.enabled).isChecked
-        prefs.enabled = enabled
-        if (enabled) Scheduler.scheduleNext(this, 2_000L) else Scheduler.cancel(this)
-        updateStatus()
-        Toast.makeText(this, "Guardado", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun showPicks() {
-        val cur = prefs.fCurrencies.split("|").filter { it.isNotEmpty() }
-        val nodes = prefs.fNodes.split("|").filter { it.isNotEmpty() }
-        findViewById<TextView>(R.id.currencies).text = if (cur.isEmpty()) "Todas" else cur.joinToString(", ")
-        findViewById<TextView>(R.id.nodes).text = if (nodes.isEmpty()) "Todos" else nodes.joinToString(", ")
-        val pmC = prefs.fMethods.split("|").filter { it.isNotEmpty() }
-        val pmO = prefs.fMethodsOther.split("|").filter { it.isNotEmpty() }
-        val pm = pmC + pmO
-        findViewById<TextView>(R.id.methods).text = if (pm.isEmpty()) "Todos" else pm.joinToString(", ")
-    }
-
-    private fun pickCurrencies() {
-        val options = (COMMON_CURRENCIES + prefs.knownCurrencies).toSortedSet().toList()
-        multiPick("Monedas", options, prefs.fCurrencies) { prefs.fCurrencies = it; showPicks() }
-    }
-
-    /** Una sola lista: primero los métodos habituales, después los demás que aparecen en las órdenes. */
-    private fun pickMethods() {
-        val show = {
-            val common = PaymentMethods.COMMON.keys.toList()
-            val others = prefs.knownMethods.filter { !PaymentMethods.isCommon(it) }
-                .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
-            val current = (prefs.fMethods.split("|") + prefs.fMethodsOther.split("|"))
-                .filter { it.isNotEmpty() }.joinToString("|")
-            multiPick("Métodos de pago", common + others, current) { picked ->
-                val sel = picked.split("|").filter { it.isNotEmpty() }
-                prefs.fMethods = sel.filter { it in PaymentMethods.COMMON }.joinToString("|")
-                prefs.fMethodsOther = sel.filter { it !in PaymentMethods.COMMON }.joinToString("|")
-                showPicks()
-            }
-        }
-        if (prefs.knownMethods.isNotEmpty()) { show(); return }
-        scope.launch {
-            val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
-            prefs.remember(res.orders)
-            show()
-        }
-    }
-
-    private fun pickNodes() {
-        val show = { list: List<String> ->
-            if (list.isEmpty()) {
-                Toast.makeText(this, "No se pudo obtener la lista de nodos", Toast.LENGTH_SHORT).show()
-            } else {
-                multiPick("Nodos Mostro", list, prefs.fNodes) { prefs.fNodes = it; showPicks() }
-            }
-        }
-        val known = prefs.knownNodes.sortedBy { it.lowercase() }
-        if (known.isNotEmpty()) { show(known); return }
-        Toast.makeText(this, "Buscando nodos…", Toast.LENGTH_SHORT).show()
-        scope.launch {
-            val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
-            prefs.remember(res.orders)
-            show(prefs.knownNodes.sortedBy { it.lowercase() })
-        }
-    }
-
-    /** Lista de selección múltiple. Sin nada marcado = sin filtro. Guarda los valores separados por "|". */
-    private fun multiPick(title: String, options: List<String>, current: String, onDone: (String) -> Unit) {
-        val selected = current.split("|").filter { it.isNotEmpty() }.toSet()
-        val checked = BooleanArray(options.size) { options[it] in selected }
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setMultiChoiceItems(options.toTypedArray(), checked) { _, i, on -> checked[i] = on }
-            .setPositiveButton("Aceptar") { _, _ ->
-                onDone(options.filterIndexed { i, _ -> checked[i] }.joinToString("|"))
-            }
-            .setNeutralButton("Todas") { _, _ -> onDone("") }
-            .setNegativeButton("Cancelar", null)
-            .show()
-    }
-
-    private fun updateStatus() {
-        val estado = if (prefs.enabled) "Activo, cada ${prefs.intervalMinutes} min" else "Detenido"
-        val ultima = prefs.lastCheck.ifEmpty { "todavía ninguna" }
-        findViewById<TextView>(R.id.status).text = "$estado\nÚltima revisión: $ultima"
-    }
-
-    private fun test() {
+    private fun search() {
+        val spec = form.read()
+        prefs.searchSpec = spec
         val summary = findViewById<TextView>(R.id.summary)
         val list = findViewById<LinearLayout>(R.id.results)
+        summary.visibility = View.VISIBLE
         summary.text = "Consultando relays…"
         list.removeAllViews()
         scope.launch {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             prefs.remember(res.orders)
-            val f = prefs.filters
+            val f = spec.toFilters()
             val matching = res.orders.filter { f.matches(it) }
-                .sortedWith(compareBy({ it.currency }, { it.type }, { it.premium }))
-            summary.text = "${res.orders.size} órdenes pendientes, ${matching.size} cumplen tus filtros " +
+            summary.text = "${matching.size} de ${res.orders.size} órdenes cumplen la búsqueda " +
                 "(${res.okRelays}/${prefs.relays.size} relays)"
-            for (o in matching) list.addView(card(list, o))
+            OrderViews.fill(this@MainActivity, list, matching, prefs.relays)
         }
     }
 
-    private fun card(parent: LinearLayout, o: Order): View {
-        val v = LayoutInflater.from(this).inflate(R.layout.item_order, parent, false)
-        val action = v.findViewById<TextView>(R.id.action)
-        action.text = o.actionText.uppercase()
-        action.setBackgroundResource(if (o.type == "sell") R.drawable.chip_sell else R.drawable.chip_buy)
-
-        val premium = v.findViewById<TextView>(R.id.premium)
-        premium.text = "Prima ${o.premiumText}"
-        premium.setTextColor(
-            when {
-                o.premium > 0 -> Color.parseColor("#C62828")
-                o.premium < 0 -> Color.parseColor("#2E7D32")
-                else -> Color.parseColor("#616161")
+    private fun showAlarms() {
+        val list = findViewById<LinearLayout>(R.id.alarmList)
+        list.removeAllViews()
+        val alarms = prefs.alarms
+        findViewById<TextView>(R.id.noAlarms).visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
+        for (a in alarms) {
+            val v = LayoutInflater.from(this).inflate(R.layout.item_alarm, list, false)
+            v.findViewById<TextView>(R.id.name).text = a.name
+            v.findViewById<TextView>(R.id.summary).text = a.spec.summary()
+            val toggle = v.findViewById<Switch>(R.id.toggle)
+            toggle.isChecked = a.enabled
+            toggle.setOnCheckedChangeListener { _, on -> prefs.saveAlarm(a.copy(enabled = on)) }
+            v.setOnClickListener {
+                startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_ID, a.id))
             }
-        )
-
-        v.findViewById<TextView>(R.id.amount).text = "${o.amountText} ${o.currency}"
-
-        val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-        val lines = mutableListOf<String>()
-        lines += "💳 " + o.methods.joinToString(", ").ifEmpty { "Sin método indicado" }
-        lines += "🏛 Nodo: ${o.node}"
-        if (o.ratingScore != null) {
-            val parts = mutableListOf("%.1f/5".format(o.ratingScore))
-            o.ratingReviews?.let { parts += "$it valoraciones" }
-            o.ratingDays?.let { parts += "$it días en Mostro" }
-            lines += "⭐ " + parts.joinToString(" · ")
-        } else {
-            lines += "⭐ Sin valoraciones"
+            list.addView(v)
         }
-        o.makerName?.let { lines += "👤 $it" }
-        lines += "⚡ " + (if (o.sats > 0) "${o.sats} sats" else "Sats a precio de mercado") +
-            listOf(o.layer, o.network).filter { it.isNotEmpty() && it != "mainnet" }
-                .joinToString("") { " · $it" }
-        o.bond?.takeIf { it != "0" }?.let { lines += "🔒 Fianza: $it" }
-        lines += "🕒 Publicada: " + df.format(Date(o.createdAt * 1000))
-        o.expiresAt?.let { lines += "⌛ Caduca: " + df.format(Date(it * 1000)) }
-        v.findViewById<TextView>(R.id.details).text = lines.joinToString("\n")
+    }
 
-        Checker.mostroIntent(this, o)?.let { intent ->
-            val open = v.findViewById<TextView>(R.id.open)
-            open.visibility = View.VISIBLE
-            v.setOnClickListener { startActivity(intent) }
-        }
-        return v
+    private fun updateStatus() {
+        val active = prefs.alarms.count { it.enabled }
+        val estado = if (prefs.enabled) "Vigilando cada ${prefs.intervalMinutes} min · $active alarmas activas"
+        else "Detenido"
+        val ultima = prefs.lastCheck.ifEmpty { "todavía ninguna" }
+        findViewById<TextView>(R.id.status).text = "$estado\nÚltima revisión: $ultima"
     }
 
     @SuppressLint("BatteryLife")
@@ -254,16 +158,10 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Ya está permitido", Toast.LENGTH_SHORT).show()
             return
         }
-        startActivity(
-            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
-        )
+        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
     }
 
     companion object {
         val INTERVALS = listOf(1, 2, 3, 5, 10, 15, 30, 60, 120, 360)
-        val COMMON_CURRENCIES = setOf(
-            "EUR", "USD", "GBP", "CHF", "ARS", "BRL", "BOB", "CLP", "COP", "CRC", "CUP",
-            "DOP", "GTQ", "MXN", "NIO", "PEN", "PYG", "UYU", "VES", "USDT"
-        )
     }
 }

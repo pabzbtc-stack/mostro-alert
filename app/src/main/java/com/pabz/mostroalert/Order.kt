@@ -34,6 +34,18 @@ data class Order(
     val premiumText: String
         get() = (if (premium > 0) "+" else "") + fmt(premium) + "%"
 
+    /** Enlace para abrir la orden en la app de Mostro (mostro:<id>?relays=...&mostro=<pubkey>). */
+    fun mostroLink(fallbackRelays: List<String>): String =
+        source?.takeIf { it.startsWith("mostro:") }
+            ?: "mostro:$id?relays=${fallbackRelays.joinToString(",")}&mostro=$pubkey"
+
+    val ratingText: String
+        get() = if (ratingScore == null) "Sin valoraciones" else buildList {
+            add("%.1f/5".format(ratingScore))
+            ratingReviews?.let { add("$it valoraciones") }
+            ratingDays?.let { add("$it días") }
+        }.joinToString(" · ")
+
     /** Lo que puede hacer el usuario con esta orden. */
     val actionText: String
         get() = if (type == "sell") "Comprar BTC" else "Vender BTC"

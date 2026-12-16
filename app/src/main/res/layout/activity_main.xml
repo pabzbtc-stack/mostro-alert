@@ -3,72 +3,60 @@
     android:layout_width="match_parent" android:layout_height="match_parent">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="16dp">
+        android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingBottom="24dp">
 
-        <Switch android:id="@+id/enabled" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="Alertas activadas"
-            android:textSize="18sp" android:textStyle="bold" />
-
-        <TextView android:id="@+id/status" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="4dp"
-            android:textSize="13sp" />
-
-        <TextView style="@style/Label" android:text="Revisar cada (minutos)" />
-        <Spinner android:id="@+id/interval" style="@style/Field" />
-
-        <TextView style="@style/Label" android:text="Tipo de orden" />
-        <RadioGroup android:id="@+id/type" android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <RadioButton android:id="@+id/typeAny" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="Todas" />
-            <RadioButton android:id="@+id/typeSell" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="Venden BTC (yo compro)" />
-            <RadioButton android:id="@+id/typeBuy" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="Compran BTC (yo vendo)" />
-        </RadioGroup>
-
-        <TextView style="@style/Label" android:text="Monedas" />
-        <TextView android:id="@+id/currencies" style="@style/Picker" />
-
-        <TextView style="@style/Label" android:text="Prima (%) mínima y máxima" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-            <EditText android:id="@+id/minPremium" style="@style/Half" android:hint="mín"
-                android:inputType="numberSigned|numberDecimal" />
-            <EditText android:id="@+id/maxPremium" style="@style/Half" android:hint="máx"
-                android:inputType="numberSigned|numberDecimal" />
+        <!-- BUSCAR -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/SectionTitle" android:text="BUSCAR ÓRDENES" />
+            <include android:id="@+id/searchForm" layout="@layout/filter_form" />
+            <Button android:id="@+id/search" style="@style/ButtonPrimary" android:text="Buscar" />
+            <Button android:id="@+id/searchToAlarm" style="@style/ButtonSecondary"
+                android:text="Crear alarma con esta búsqueda" />
         </LinearLayout>
-
-        <TextView style="@style/Label" android:text="Importe en moneda fiat, mínimo y máximo" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-            <EditText android:id="@+id/minAmount" style="@style/Half" android:hint="mín"
-                android:inputType="numberDecimal" />
-            <EditText android:id="@+id/maxAmount" style="@style/Half" android:hint="máx"
-                android:inputType="numberDecimal" />
-        </LinearLayout>
-
-        <TextView style="@style/Label" android:text="Métodos de pago" />
-        <TextView android:id="@+id/methods" style="@style/Picker" />
-
-        <TextView style="@style/Label" android:text="Nodos Mostro" />
-        <TextView android:id="@+id/nodes" style="@style/Picker" />
-
-        <TextView style="@style/Label" android:text="Relays (uno por línea)" />
-        <EditText android:id="@+id/relays" style="@style/Field" android:inputType="textMultiLine|textUri"
-            android:minLines="3" android:gravity="top" />
-
-        <Button android:id="@+id/save" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="16dp"
-            android:text="Guardar" />
-        <Button android:id="@+id/test" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="Ver órdenes que cumplen los filtros" />
-        <Button android:id="@+id/battery" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="Permitir funcionar en segundo plano" />
 
         <TextView android:id="@+id/summary" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="12dp"
-            android:textSize="14sp" android:textStyle="bold" />
-
+            android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:paddingStart="4dp" android:textColor="@color/muted" android:textSize="13sp"
+            android:textStyle="bold" android:visibility="gone" />
         <LinearLayout android:id="@+id/results" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:orientation="vertical" />
+
+        <!-- ALARMAS -->
+        <LinearLayout style="@style/Card" android:layout_marginTop="20dp">
+            <TextView style="@style/SectionTitle" android:text="ALARMAS" />
+
+            <Switch android:id="@+id/enabled" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="Vigilar órdenes nuevas" android:textColor="@color/text"
+                android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/status" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textColor="@color/muted" android:textSize="12sp" />
+
+            <TextView style="@style/Label" android:text="REVISAR CADA" />
+            <Spinner android:id="@+id/interval" style="@style/Field" android:layout_marginTop="4dp" />
+
+            <LinearLayout android:id="@+id/alarmList" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+            <TextView android:id="@+id/noAlarms" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                android:text="Todavía no tienes alarmas. Crea una para recibir avisos."
+                android:textColor="@color/muted" android:textSize="13sp" />
+
+            <Button android:id="@+id/addAlarm" style="@style/ButtonPrimary" android:text="+ Nueva alarma" />
+            <Button android:id="@+id/battery" style="@style/ButtonSecondary"
+                android:text="Permitir funcionar en segundo plano" />
+        </LinearLayout>
+
+        <!-- AJUSTES -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/SectionTitle" android:text="RELAYS" />
+            <EditText android:id="@+id/relays" style="@style/Field" android:layout_marginTop="6dp"
+                android:inputType="textMultiLine|textUri" android:minLines="3" android:gravity="top"
+                android:textSize="13sp" />
+            <Button android:id="@+id/saveRelays" style="@style/ButtonSecondary" android:text="Guardar relays" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

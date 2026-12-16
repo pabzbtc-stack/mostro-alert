@@ -18,81 +18,98 @@ object Checker {
     private const val CHANNEL = "orders"
     private const val KEEP_SEEN_SECONDS = 3 * 24 * 3600L
 
-    class Outcome(val all: List<Order>, val matching: List<Order>, val fresh: List<Order>, val okRelays: Int)
-
     /**
-     * Descarga las órdenes, aplica filtros y notifica las nuevas.
+     * Descarga las órdenes y avisa de cada orden nueva que cumpla alguna alarma activa.
      * La primera vez solo memoriza las órdenes existentes, para no lanzar un aluvión de avisos.
      */
-    suspend fun run(context: Context, notify: Boolean = true): Outcome {
+    suspend fun run(context: Context) {
         val prefs = Prefs(context)
         val res = NostrClient.fetchPending(prefs.relays)
-        val filters = prefs.filters
-        val matching = res.orders.filter { filters.matches(it) }.sortedBy { it.createdAt }
-        val now = System.currentTimeMillis() / 1000
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
-
         if (res.okRelays == 0) {
             prefs.lastCheck = "$time · ningún relay respondió"
-            return Outcome(emptyList(), emptyList(), emptyList(), 0)
+            return
         }
-
         prefs.remember(res.orders)
+
+        val alarms = prefs.alarms.filter { it.enabled }.map { it to it.spec.toFilters() }
+        val now = System.currentTimeMillis() / 1000
         val seen = prefs.seen
-        val fresh = if (prefs.initialized) matching.filter { it.key !in seen } else emptyList()
+        val fresh = if (prefs.initialized) res.orders.filter { it.key !in seen } else emptyList()
         for (o in res.orders) seen[o.key] = now
         seen.entries.removeAll { now - it.value > KEEP_SEEN_SECONDS }
         prefs.seen = seen
         prefs.initialized = true
 
-        if (notify) fresh.take(15).forEach { notifyOrder(context, it) }
-        prefs.lastCheck = "$time · ${res.orders.size} órdenes, ${matching.size} cumplen filtros, " +
-            "${fresh.size} nuevas · ${res.okRelays}/${prefs.relays.size} relays"
-        return Outcome(res.orders, matching, fresh, res.okRelays)
+        var sent = 0
+        for (o in fresh.sortedBy { it.createdAt }) {
+            val hits = alarms.filter { (_, f) -> f.matches(o) }.map { it.first.name }
+            if (hits.isEmpty()) continue
+            if (sent < 15) notifyOrder(context, o, hits, prefs.relays)
+            sent++
+        }
+        prefs.lastCheck = "$time · ${res.orders.size} órdenes, $sent avisos nuevos · " +
+            "${res.okRelays}/${prefs.relays.size} relays"
     }
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
-            val nm = context.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, "Órdenes nuevas", NotificationManager.IMPORTANCE_HIGH)
             )
         }
     }
 
-    /** Intent para abrir la orden en la app de Mostro, si hay alguna app que lo admita. */
-    fun mostroIntent(context: Context, o: Order): Intent? =
-        o.source?.takeIf { it.startsWith("mostro:") }?.let {
-            Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }?.takeIf { it.resolveActivity(context.packageManager) != null }
+    fun mostroIntent(o: Order, relays: List<String>): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(o.mostroLink(relays))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    private fun notifyOrder(context: Context, o: Order) {
+    fun canOpenInMostro(context: Context, o: Order, relays: List<String>): Boolean =
+        mostroIntent(o, relays).resolveActivity(context.packageManager) != null
+
+    private fun notifyOrder(context: Context, o: Order, alarmNames: List<String>, relays: List<String>) {
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         ensureChannel(context)
 
-        val tap = mostroIntent(context, o) ?: Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val pi = PendingIntent.getActivity(
-            context, o.key.hashCode(), tap,
+        val id = o.key.hashCode()
+        val openMostro = PendingIntent.getActivity(
+            context, id, mostroIntent(o, relays),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val openApp = PendingIntent.getActivity(
+            context, id + 1,
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val hasMostro = canOpenInMostro(context, o, relays)
 
-        val title = "${o.actionText}: ${o.amountText} ${o.currency} (${o.premiumText})"
-        val text = o.methods.joinToString(", ").ifEmpty { "Sin método indicado" } + " · " + o.node
+        val title = "${o.actionText}: ${o.amountText} ${o.currency} · prima ${o.premiumText}"
+        val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+        val details = buildList {
+            add("🔔 Alarma: ${alarmNames.joinToString(", ")}")
+            add("💳 " + o.methods.joinToString(", ").ifEmpty { "Sin método indicado" })
+            add("🏛 Nodo: ${o.node}")
+            add("⭐ ${o.ratingText}")
+            add("⚡ " + if (o.sats > 0) "${o.sats} sats" else "Sats a precio de mercado")
+            o.expiresAt?.let { add("⌛ Caduca: " + df.format(Date(it * 1000))) }
+            if (!hasMostro) add("🔗 ${o.mostroLink(relays)}")
+        }.joinToString("\n")
+
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(0xFFF7931A.toInt())
             .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(pi)
+            .setContentText("${o.methods.joinToString(", ")} · ${o.node}")
+            .setStyle(NotificationCompat.BigTextStyle().bigText(details))
+            .setContentIntent(if (hasMostro) openMostro else openApp)
+            .addAction(0, "Abrir en Mostro", openMostro)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setGroup("orders")
             .build()
         try {
-            NotificationManagerCompat.from(context).notify(o.key.hashCode(), n)
+            NotificationManagerCompat.from(context).notify(id, n)
         } catch (_: SecurityException) { }
     }
 }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView style="@style/Label" android:layout_marginTop="10dp" android:text="TIPO DE ORDEN" />
+    <RadioGroup android:id="@+id/type" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+        <RadioButton android:id="@+id/typeAny" style="@style/Segment" android:text="Todas" />
+        <RadioButton android:id="@+id/typeSell" style="@style/Segment" android:layout_marginStart="6dp"
+            android:text="Comprar BTC" />
+        <RadioButton android:id="@+id/typeBuy" style="@style/Segment" android:layout_marginStart="6dp"
+            android:text="Vender BTC" />
+    </RadioGroup>
+
+    <TextView style="@style/Label" android:text="MONEDAS" />
+    <TextView android:id="@+id/currencies" style="@style/Picker" />
+
+    <TextView style="@style/Label" android:text="IMPORTE (EN LA MONEDA ELEGIDA)" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <EditText android:id="@+id/minAmount" style="@style/Half" android:hint="Mínimo"
+            android:inputType="numberDecimal" />
+        <EditText android:id="@+id/maxAmount" style="@style/Half" android:layout_marginStart="12dp"
+            android:hint="Máximo" android:inputType="numberDecimal" />
+    </LinearLayout>
+
+    <TextView style="@style/Label" android:text="PRIMA (%)" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <EditText android:id="@+id/minPremium" style="@style/Half" android:hint="Mínima"
+            android:inputType="numberSigned|numberDecimal" />
+        <EditText android:id="@+id/maxPremium" style="@style/Half" android:layout_marginStart="12dp"
+            android:hint="Máxima" android:inputType="numberSigned|numberDecimal" />
+    </LinearLayout>
+
+    <TextView style="@style/Label" android:text="MÉTODOS DE PAGO" />
+    <TextView android:id="@+id/methods" style="@style/Picker" />
+
+    <TextView style="@style/Label" android:text="NODOS MOSTRO" />
+    <TextView android:id="@+id/nodes" style="@style/Picker" />
+</LinearLayout>
