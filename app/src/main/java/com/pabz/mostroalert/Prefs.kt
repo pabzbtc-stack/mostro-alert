@@ -182,6 +182,13 @@ class Prefs(context: Context) {
     fun migrate() {
         migrateLegacy()
         migrateNodesToPubkeys()
+        // Los métodos de pago de la búsqueda empiezan sin seleccionar: el usuario elige los suyos.
+        if (sp.getInt("methods_v", 1) < 2) {
+            if (sp.contains("search") && searchSpec.methodsAll) {
+                searchSpec = searchSpec.copy(methods = "", methodsOther = "")
+            }
+            sp.edit().putInt("methods_v", 2).apply()
+        }
     }
 
     private fun migrateLegacy() {

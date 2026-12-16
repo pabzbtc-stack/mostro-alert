@@ -14,7 +14,7 @@ data class FilterSpec(
     val maxPremium: String = "",
     val minAmount: String = "",
     val maxAmount: String = "",
-    val methods: String = ALL,      // métodos habituales (ver PaymentMethods); ALL = todos
+    val methods: String = "",       // métodos habituales (ver PaymentMethods); ALL = todos; vacío = ninguno (por defecto)
     val methodsOther: String = "",  // otros métodos, texto exacto
     val nodes: String = TRUSTED,    // pubkeys separadas por "|"; ALL = todos; TRUSTED = todos los de confianza; vacío = ninguno
 ) {
