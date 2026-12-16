@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Campana naranja -->
+    <path android:fillColor="#FFF7931A" android:pathData="M50,32 a4,4 0 1,1 8,0 Z" />
+    <path android:fillColor="#FFF7931A"
+        android:pathData="M54,31 C42,31 37,41 37,52 L37,63 L32,70 L76,70 L71,63 L71,52 C71,41 66,31 54,31 Z" />
+    <path android:fillColor="#FFF7931A" android:pathData="M48,73 a6,6 0 0,0 12,0 Z" />
+    <!-- Rayo verde -->
+    <path android:fillColor="#FF2ECC71" android:strokeColor="#FF1B1F2A" android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M58,36 L44,55 L53,55 L48,70 L64,49 L55,49 L60,36 Z" />
+</vector>
