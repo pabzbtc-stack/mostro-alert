@@ -133,4 +133,11 @@
     <string name="price_info">Precio de Mostro · %1$s · toca para cambiar la moneda</string>
     <string name="price_error">No se pudo obtener el precio</string>
     <string name="price_currency">Moneda del precio</string>
+    <string name="none_m">Ninguno</string>
+    <string name="select_all">Seleccionar todos</string>
+    <string name="deselect_all">Quitar todos</string>
+    <string name="only_trusted">Solo de confianza</string>
+    <string name="trusted">De confianza</string>
+    <string name="s_no_methods">ningún método (no avisará)</string>
+    <string name="s_no_nodes">ningún nodo (no avisará)</string>
 </resources>

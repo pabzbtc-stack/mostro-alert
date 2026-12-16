@@ -100,8 +100,20 @@ class Prefs(context: Context) {
         get() = sp.getStringSet("known_nodes", emptySet())!!
         set(v) = sp.edit().putStringSet("known_nodes", v).apply()
 
+    /** Nombre de nodo -> pubkey, para saber qué nodos son de confianza. */
+    var nodePubkeys: Map<String, String>
+        get() {
+            val raw = sp.getString("node_pubkeys", null) ?: return emptyMap()
+            val o = JSONObject(raw)
+            return o.keys().asSequence().associateWith { o.getString(it) }
+        }
+        set(v) = sp.edit().putString("node_pubkeys", JSONObject(v as Map<*, *>).toString()).apply()
+
+    fun isTrustedNode(name: String) = TrustedNodes.isTrusted(nodePubkeys[name])
+
     fun remember(orders: List<Order>) {
         if (orders.isEmpty()) return
+        nodePubkeys = nodePubkeys + orders.associate { it.node to it.pubkey }
         knownCurrencies = knownCurrencies + orders.map { it.currency }.filter { it.isNotBlank() }
         knownNodes = knownNodes + orders.map { it.node }.filter { it.isNotBlank() }
         knownMethods = knownMethods + orders.flatMap { it.methods }.filter { it.isNotBlank() && it.length <= 40 }

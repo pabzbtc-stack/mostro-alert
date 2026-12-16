@@ -2,7 +2,16 @@ package com.pabz.mostroalert
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.ListView
 import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -72,8 +81,13 @@ class FilterForm(
         text(R.id.currencies).text = if (currencies.isEmpty()) all
         else Currencies.labelWithIcon(activity, currencies, text(R.id.currencies).textSize)
         showAffixes()
-        show(R.id.methods, FilterSpec.split(methods).map { PaymentMethods.label(activity, it) } + FilterSpec.split(methodsOther), allM)
-        show(R.id.nodes, FilterSpec.split(nodes), allM)
+        val none = activity.str(R.string.none_m)
+        text(R.id.methods).text = when {
+            methods == FilterSpec.ALL -> allM
+            else -> (FilterSpec.split(methods).map { PaymentMethods.label(activity, it) } + FilterSpec.split(methodsOther))
+                .joinToString(", ").ifEmpty { none }
+        }
+        text(R.id.nodes).text = if (nodes == FilterSpec.ALL) allM else nodeLabels(FilterSpec.split(nodes)).ifEmpty { none }
     }
 
     /** Ejecuta [block] con las listas conocidas; si aún no hay, consulta los relays primero. */
@@ -116,13 +130,41 @@ class FilterForm(
             .show()
     }
 
+    /** Nombres de nodo separados por comas; los de confianza en verde. */
+    private fun nodeLabels(names: List<String>): CharSequence {
+        val sb = SpannableStringBuilder()
+        names.forEachIndexed { i, n ->
+            if (i > 0) sb.append(", ")
+            val start = sb.length
+            sb.append(n)
+            if (prefs.isTrustedNode(n)) sb.setSpan(ForegroundColorSpan(GREEN), start, sb.length, 0)
+        }
+        return sb
+    }
+
     private fun pickNodes() = withKnown {
-        val options = prefs.knownNodes.sortedBy { it.lowercase() }
+        val options = prefs.knownNodes.sortedWith(compareBy({ !prefs.isTrustedNode(it) }, { it.lowercase() }))
         if (options.isEmpty()) {
             Toast.makeText(activity, R.string.nodes_error, Toast.LENGTH_SHORT).show()
-        } else {
-            multiPick(activity.str(R.string.nodes), options, nodes) { nodes = it; showPicks() }
+            return@withKnown
         }
+        val labels = options.map { n ->
+            if (!prefs.isTrustedNode(n)) n as CharSequence else {
+                val sb = SpannableStringBuilder(n)
+                sb.setSpan(ForegroundColorSpan(GREEN), 0, sb.length, 0)
+                sb.setSpan(StyleSpan(Typeface.BOLD), 0, sb.length, 0)
+                val badgeStart = sb.length
+                sb.append("   ✓ ").append(activity.str(R.string.trusted))
+                sb.setSpan(ForegroundColorSpan(GREEN), badgeStart, sb.length, 0)
+                sb.setSpan(RelativeSizeSpan(0.8f), badgeStart, sb.length, 0)
+                sb
+            }
+        }
+        multiPick(
+            activity.str(R.string.nodes), options, labels, nodes,
+            extraLabel = activity.str(R.string.only_trusted),
+            extraSelect = { prefs.isTrustedNode(it) },
+        ) { nodes = it; showPicks() }
     }
 
     /** Primero los métodos habituales y después los demás que aparecen en las órdenes. */
@@ -130,30 +172,81 @@ class FilterForm(
         val common = PaymentMethods.COMMON.keys.toList()
         val others = prefs.knownMethods.filter { !PaymentMethods.isCommon(it) }
             .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
-        val current = (FilterSpec.split(methods) + FilterSpec.split(methodsOther)).joinToString("|")
-        multiPick(activity.str(R.string.methods), common + others, current) { picked ->
-            val sel = FilterSpec.split(picked)
-            methods = sel.filter { it in PaymentMethods.COMMON }.joinToString("|")
-            methodsOther = sel.filter { it !in PaymentMethods.COMMON }.joinToString("|")
+        val options = common + others
+        val current = if (methods == FilterSpec.ALL) FilterSpec.ALL
+        else (FilterSpec.split(methods) + FilterSpec.split(methodsOther)).joinToString("|")
+        multiPick(activity.str(R.string.methods), options, options.map { PaymentMethods.label(activity, it) }, current) { picked ->
+            if (picked == FilterSpec.ALL) {
+                methods = FilterSpec.ALL
+                methodsOther = ""
+            } else {
+                val sel = FilterSpec.split(picked)
+                methods = sel.filter { it in PaymentMethods.COMMON }.joinToString("|")
+                methodsOther = sel.filter { it !in PaymentMethods.COMMON }.joinToString("|")
+            }
             showPicks()
         }
     }
 
-    /** Lista de selección múltiple. Nada marcado = sin filtro. */
-    private fun multiPick(title: String, options: List<String>, current: String, onDone: (String) -> Unit) {
+    /**
+     * Lista de selección múltiple con botón "Seleccionar todos" (y un botón extra opcional).
+     * Todo marcado = ALL (todas, también las futuras). Nada marcado = ninguna.
+     */
+    private fun multiPick(
+        title: String,
+        options: List<String>,
+        labels: List<CharSequence>,
+        current: String,
+        extraLabel: String? = null,
+        extraSelect: ((String) -> Boolean)? = null,
+        onDone: (String) -> Unit,
+    ) {
         val selected = FilterSpec.split(current).toSet()
-        val all = (options + selected.filter { it !in options })
-        val checked = BooleanArray(all.size) { all[it] in selected }
+        val view = LayoutInflater.from(activity).inflate(R.layout.dialog_multi, null)
+        val list = view.findViewById<ListView>(R.id.list)
+        list.choiceMode = ListView.CHOICE_MODE_MULTIPLE
+        list.adapter = ArrayAdapter(activity, android.R.layout.simple_list_item_multiple_choice, labels)
+        options.forEachIndexed { i, o -> list.setItemChecked(i, current == FilterSpec.ALL || o in selected) }
+
+        val allBtn = view.findViewById<Button>(R.id.selectAll)
+        fun allChecked() = options.indices.all { list.isItemChecked(it) }
+        fun refreshAllBtn() {
+            allBtn.text = activity.str(if (allChecked()) R.string.deselect_all else R.string.select_all)
+        }
+        refreshAllBtn()
+        list.setOnItemClickListener { _, _, _, _ -> refreshAllBtn() }
+        allBtn.setOnClickListener {
+            val target = !allChecked()
+            options.indices.forEach { list.setItemChecked(it, target) }
+            refreshAllBtn()
+        }
+        val extraBtn = view.findViewById<Button>(R.id.extra)
+        if (extraLabel != null && extraSelect != null) {
+            extraBtn.text = extraLabel
+            extraBtn.setOnClickListener {
+                options.forEachIndexed { i, o -> list.setItemChecked(i, extraSelect(o)) }
+                refreshAllBtn()
+            }
+        } else {
+            extraBtn.visibility = View.GONE
+        }
+
         AlertDialog.Builder(activity)
             .setTitle(title)
-            .setMultiChoiceItems(all.map { PaymentMethods.label(activity, it) }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
-            .setPositiveButton(R.string.ok) { _, _ -> onDone(all.filterIndexed { i, _ -> checked[i] }.joinToString("|")) }
-            .setNeutralButton(R.string.clear_filter) { _, _ -> onDone("") }
+            .setView(view)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                onDone(
+                    if (allChecked()) FilterSpec.ALL
+                    else options.filterIndexed { i, _ -> list.isItemChecked(i) }.joinToString("|")
+                )
+            }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
     companion object {
+        private const val GREEN = 0xFF43A047.toInt()
+
         val COMMON_CURRENCIES = setOf(
             "EUR", "USD", "GBP", "CHF", "ARS", "BRL", "BOB", "CLP", "COP", "CRC", "CUP",
             "DOP", "GTQ", "MXN", "NIO", "PEN", "PYG", "UYU", "VES", "USDT", "BTC"

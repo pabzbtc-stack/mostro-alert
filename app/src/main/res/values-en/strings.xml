@@ -133,4 +133,11 @@
     <string name="price_info">Mostro price · %1$s · tap to change currency</string>
     <string name="price_error">Couldn\'t get the price</string>
     <string name="price_currency">Price currency</string>
+    <string name="none_m">None</string>
+    <string name="select_all">Select all</string>
+    <string name="deselect_all">Deselect all</string>
+    <string name="only_trusted">Trusted only</string>
+    <string name="trusted">Trusted</string>
+    <string name="s_no_methods">no payment method (won\'t notify)</string>
+    <string name="s_no_nodes">no node (won\'t notify)</string>
 </resources>

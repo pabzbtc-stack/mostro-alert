@@ -14,10 +14,13 @@ data class FilterSpec(
     val maxPremium: String = "",
     val minAmount: String = "",
     val maxAmount: String = "",
-    val methods: String = "",       // métodos habituales (ver PaymentMethods)
+    val methods: String = ALL,      // métodos habituales (ver PaymentMethods); ALL = todos
     val methodsOther: String = "",  // otros métodos, texto exacto
-    val nodes: String = "",
+    val nodes: String = ALL,        // ALL = todos; vacío = ninguno
 ) {
+    val methodsAll get() = methods == ALL
+    val nodesAll get() = nodes == ALL
+
     fun toFilters() = Filters(
         type = type,
         currencies = split(currencies).map { it.uppercase() }.toSet(),
@@ -25,9 +28,11 @@ data class FilterSpec(
         maxPremium = maxPremium.num(),
         minAmount = minAmount.num(),
         maxAmount = maxAmount.num(),
-        methods = PaymentMethods.keywords(split(methods)),
-        methodsExact = split(methodsOther).map { it.lowercase() }.toSet(),
-        nodes = split(nodes).map { it.lowercase() }.toSet(),
+        methods = if (methodsAll) emptyList() else PaymentMethods.keywords(split(methods)),
+        methodsExact = if (methodsAll) emptySet() else split(methodsOther).map { it.lowercase() }.toSet(),
+        nodes = if (nodesAll) emptySet() else split(nodes).map { it.lowercase() }.toSet(),
+        methodsAll = methodsAll,
+        nodesAll = nodesAll,
     )
 
     /** Resumen corto para la lista de alarmas. */
@@ -41,31 +46,48 @@ data class FilterSpec(
         if (minPremium.isNotBlank() || maxPremium.isNotBlank()) {
             parts += c.str(R.string.s_premium, minPremium.ifBlank { "−∞" }, maxPremium.ifBlank { "∞" })
         }
-        val pm = split(methods).map { PaymentMethods.label(c, it) } + split(methodsOther)
-        if (pm.isNotEmpty()) parts += pm.joinToString(", ")
-        val n = split(nodes)
-        if (n.isNotEmpty()) parts += c.str(R.string.s_nodes, n.joinToString(", "))
+        if (!methodsAll) {
+            val pm = split(methods).map { PaymentMethods.label(c, it) } + split(methodsOther)
+            parts += if (pm.isEmpty()) c.str(R.string.s_no_methods) else pm.joinToString(", ")
+        }
+        if (!nodesAll) {
+            val n = split(nodes)
+            parts += if (n.isEmpty()) c.str(R.string.s_no_nodes) else c.str(R.string.s_nodes, n.joinToString(", "))
+        }
         return parts.joinToString(" · ")
     }
 
-    fun toJson(): JSONObject = JSONObject()
+    fun toJson(): JSONObject = JSONObject().put("v", 2)
         .put("type", type).put("currencies", currencies)
         .put("minPremium", minPremium).put("maxPremium", maxPremium)
         .put("minAmount", minAmount).put("maxAmount", maxAmount)
         .put("methods", methods).put("methodsOther", methodsOther).put("nodes", nodes)
 
     companion object {
-        fun split(s: String) = s.split("|").map { it.trim() }.filter { it.isNotEmpty() }
+        /** Valor especial: todas las opciones (incluidas las que aparezcan más adelante). */
+        const val ALL = "*"
+
+        fun split(s: String) = if (s == ALL) emptyList() else s.split("|").map { it.trim() }.filter { it.isNotEmpty() }
 
         private fun String.num(): Double? = trim().replace(",", ".").toDoubleOrNull()
 
-        fun fromJson(o: JSONObject?) = if (o == null) FilterSpec() else FilterSpec(
-            type = o.optString("type"), currencies = o.optString("currencies"),
-            minPremium = o.optString("minPremium"), maxPremium = o.optString("maxPremium"),
-            minAmount = o.optString("minAmount"), maxAmount = o.optString("maxAmount"),
-            methods = o.optString("methods"), methodsOther = o.optString("methodsOther"),
-            nodes = o.optString("nodes"),
-        )
+        fun fromJson(o: JSONObject?): FilterSpec {
+            if (o == null) return FilterSpec()
+            // Antes de la versión 2, una lista vacía significaba "todos".
+            val old = o.optInt("v", 1) < 2
+            val methods = o.optString("methods")
+            val methodsOther = o.optString("methodsOther")
+            val nodes = o.optString("nodes")
+            val methodsAll = old && methods.isEmpty() && methodsOther.isEmpty()
+            return FilterSpec(
+                type = o.optString("type"), currencies = o.optString("currencies"),
+                minPremium = o.optString("minPremium"), maxPremium = o.optString("maxPremium"),
+                minAmount = o.optString("minAmount"), maxAmount = o.optString("maxAmount"),
+                methods = if (methodsAll) ALL else methods,
+                methodsOther = if (methodsAll) "" else methodsOther,
+                nodes = if (old && nodes.isEmpty()) ALL else nodes,
+            )
+        }
     }
 }
 

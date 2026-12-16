@@ -11,6 +11,8 @@ data class Filters(
     val methods: List<String> = emptyList(),    // palabras clave de los métodos habituales elegidos
     val methodsExact: Set<String> = emptySet(), // otros métodos elegidos, texto exacto en minúsculas
     val nodes: Set<String> = emptySet(),     // nombres exactos de nodo (en minúsculas)
+    val methodsAll: Boolean = true,          // true = cualquier método; false + listas vacías = ninguno
+    val nodesAll: Boolean = true,            // true = cualquier nodo; false + lista vacía = ninguno
 ) {
     fun matches(o: Order): Boolean {
         if (type.isNotEmpty() && o.type != type) return false
@@ -20,15 +22,13 @@ data class Filters(
         // El rango de la orden debe solaparse con el rango buscado.
         if (minAmount != null && o.faMax < minAmount) return false
         if (maxAmount != null && o.faMin > maxAmount) return false
-        if (methods.isNotEmpty() || methodsExact.isNotEmpty()) {
+        if (!methodsAll) {
             val pm = o.methods.map { it.lowercase() }
             val byKeyword = methods.any { k -> pm.any { it.contains(k) } }
             val byExact = pm.any { it in methodsExact }
             if (!byKeyword && !byExact) return false
         }
-        if (nodes.isNotEmpty()) {
-            if (o.node.lowercase() !in nodes) return false
-        }
+        if (!nodesAll && o.node.lowercase() !in nodes) return false
         return true
     }
 
