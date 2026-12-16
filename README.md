@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icono.png" width="160" alt="Icono de Mostro Alert"></p>
+
 # Mostro Alert
 
 App Android de uso personal que revisa cada pocos minutos las órdenes pendientes de
