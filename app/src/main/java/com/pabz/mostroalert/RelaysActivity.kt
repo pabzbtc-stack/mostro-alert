@@ -29,7 +29,7 @@ class RelaysActivity : BaseActivity() {
             if (url.isEmpty()) return@setOnClickListener
             if (!url.startsWith("wss://") && !url.startsWith("ws://")) url = "wss://$url"
             if (url in prefs.relayList) {
-                Toast.makeText(this, "Ese relay ya está en la lista", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.relay_exists, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             prefs.relayList = prefs.relayList + url
@@ -59,16 +59,16 @@ class RelaysActivity : BaseActivity() {
             }
             v.findViewById<ImageButton>(R.id.remove).setOnClickListener {
                 if (prefs.relayList.size <= 1) {
-                    Toast.makeText(this, "Tiene que quedar al menos un relay", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.relay_min, Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 AlertDialog.Builder(this)
-                    .setMessage("¿Quitar $url?")
-                    .setPositiveButton("Quitar") { _, _ ->
+                    .setMessage(str(R.string.remove_q, url))
+                    .setPositiveButton(R.string.remove) { _, _ ->
                         prefs.relayList = prefs.relayList - url
                         show()
                     }
-                    .setNegativeButton("Cancelar", null)
+                    .setNegativeButton(R.string.cancel, null)
                     .show()
             }
             list.addView(v)
@@ -77,10 +77,10 @@ class RelaysActivity : BaseActivity() {
 
     private fun check(urls: List<String>) {
         for (url in urls) {
-            states[url] = "Comprobando…"
+            states[url] = str(R.string.checking)
             scope.launch {
                 val n = withContext(Dispatchers.IO) { NostrClient.ping(url) }
-                states[url] = if (n == null) "✗ No responde" else "✓ Conectado · $n órdenes de Mostro"
+                states[url] = if (n == null) str(R.string.relay_down) else str(R.string.relay_up, n)
                 show()
             }
         }

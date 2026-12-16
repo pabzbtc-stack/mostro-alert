@@ -22,12 +22,13 @@ object Checker {
      * Descarga las órdenes y avisa de cada orden nueva que cumpla alguna alarma activa.
      * La primera vez solo memoriza las órdenes existentes, para no lanzar un aluvión de avisos.
      */
-    suspend fun run(context: Context) {
+    suspend fun run(appContext: Context) {
+        val context = Localizer.wrap(appContext, withTheme = false)
         val prefs = Prefs(context)
         val res = NostrClient.fetchPending(prefs.relays)
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
         if (res.okRelays == 0) {
-            prefs.lastCheck = "$time · ningún relay respondió"
+            prefs.lastCheck = context.str(R.string.check_no_relay, time)
             return
         }
         prefs.remember(res.orders)
@@ -48,14 +49,15 @@ object Checker {
             if (sent < 15) notifyOrder(context, o, hits, prefs.relays)
             sent++
         }
-        prefs.lastCheck = "$time · ${res.orders.size} órdenes, $sent avisos nuevos · " +
-            "${res.okRelays}/${prefs.relays.size} relays"
+        prefs.lastCheck = context.str(
+            R.string.check_result, time, res.orders.size, sent, res.okRelays, prefs.relays.size
+        )
     }
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL, "Órdenes nuevas", NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel(CHANNEL, context.str(R.string.channel_name), NotificationManager.IMPORTANCE_HIGH)
             )
         }
     }
@@ -85,15 +87,15 @@ object Checker {
         )
         val hasMostro = canOpenInMostro(context, o, relays)
 
-        val title = "${o.actionText}: ${o.amountText} ${o.currency} · prima ${o.premiumText}"
+        val title = context.str(R.string.notif_title, o.actionText(context), o.amountText, o.currency, o.premiumText)
         val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         val details = buildList {
-            add("🔔 Alarma: ${alarmNames.joinToString(", ")}")
-            add("💳 " + o.methods.joinToString(", ").ifEmpty { "Sin método indicado" })
-            add("🏛 Nodo: ${o.node}")
-            add("⭐ ${o.ratingText}")
-            add("⚡ " + if (o.sats > 0) "${o.sats} sats" else "Sats a precio de mercado")
-            o.expiresAt?.let { add("⌛ Caduca: " + df.format(Date(it * 1000))) }
+            add(context.str(R.string.d_alarm, alarmNames.joinToString(", ")))
+            add("💳 " + o.methods.joinToString(", ").ifEmpty { context.str(R.string.no_method) })
+            add(context.str(R.string.d_node, o.node))
+            add("⭐ " + o.ratingText(context))
+            add("⚡ " + if (o.sats > 0) context.str(R.string.sats, o.sats) else context.str(R.string.sats_market))
+            o.expiresAt?.let { add(context.str(R.string.d_expires, df.format(Date(it * 1000)))) }
             if (!hasMostro) add("🔗 ${o.mostroLink(relays)}")
         }.joinToString("\n")
 
@@ -104,7 +106,7 @@ object Checker {
             .setContentText("${o.methods.joinToString(", ")} · ${o.node}")
             .setStyle(NotificationCompat.BigTextStyle().bigText(details))
             .setContentIntent(if (hasMostro) openMostro else openApp)
-            .addAction(0, "Abrir en Mostro", openMostro)
+            .addAction(0, context.str(R.string.open_in_mostro), openMostro)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()

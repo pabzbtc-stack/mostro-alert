@@ -66,15 +66,17 @@ class FilterForm(
         fun show(id: Int, items: List<String>, empty: String) {
             text(id).text = if (items.isEmpty()) empty else items.joinToString(", ")
         }
-        show(R.id.currencies, FilterSpec.split(currencies), "Todas")
-        show(R.id.methods, FilterSpec.split(methods) + FilterSpec.split(methodsOther), "Todos")
-        show(R.id.nodes, FilterSpec.split(nodes), "Todos")
+        val all = activity.str(R.string.all_f)
+        val allM = activity.str(R.string.all_m)
+        show(R.id.currencies, FilterSpec.split(currencies), all)
+        show(R.id.methods, FilterSpec.split(methods).map { PaymentMethods.label(activity, it) } + FilterSpec.split(methodsOther), allM)
+        show(R.id.nodes, FilterSpec.split(nodes), allM)
     }
 
     /** Ejecuta [block] con las listas conocidas; si aún no hay, consulta los relays primero. */
     private fun withKnown(block: () -> Unit) {
         if (prefs.knownNodes.isNotEmpty()) { block(); return }
-        Toast.makeText(activity, "Cargando opciones…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(activity, R.string.loading_options, Toast.LENGTH_SHORT).show()
         scope.launch {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             prefs.remember(res.orders)
@@ -84,15 +86,15 @@ class FilterForm(
 
     private fun pickCurrencies() = withKnown {
         val options = (COMMON_CURRENCIES + prefs.knownCurrencies).toSortedSet().toList()
-        multiPick("Monedas", options, currencies) { currencies = it; showPicks() }
+        multiPick(activity.str(R.string.currencies), options, currencies) { currencies = it; showPicks() }
     }
 
     private fun pickNodes() = withKnown {
         val options = prefs.knownNodes.sortedBy { it.lowercase() }
         if (options.isEmpty()) {
-            Toast.makeText(activity, "No se pudo obtener la lista de nodos", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, R.string.nodes_error, Toast.LENGTH_SHORT).show()
         } else {
-            multiPick("Nodos Mostro", options, nodes) { nodes = it; showPicks() }
+            multiPick(activity.str(R.string.nodes), options, nodes) { nodes = it; showPicks() }
         }
     }
 
@@ -102,7 +104,7 @@ class FilterForm(
         val others = prefs.knownMethods.filter { !PaymentMethods.isCommon(it) }
             .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
         val current = (FilterSpec.split(methods) + FilterSpec.split(methodsOther)).joinToString("|")
-        multiPick("Métodos de pago", common + others, current) { picked ->
+        multiPick(activity.str(R.string.methods), common + others, current) { picked ->
             val sel = FilterSpec.split(picked)
             methods = sel.filter { it in PaymentMethods.COMMON }.joinToString("|")
             methodsOther = sel.filter { it !in PaymentMethods.COMMON }.joinToString("|")
@@ -117,10 +119,10 @@ class FilterForm(
         val checked = BooleanArray(all.size) { all[it] in selected }
         AlertDialog.Builder(activity)
             .setTitle(title)
-            .setMultiChoiceItems(all.toTypedArray(), checked) { _, i, on -> checked[i] = on }
-            .setPositiveButton("Aceptar") { _, _ -> onDone(all.filterIndexed { i, _ -> checked[i] }.joinToString("|")) }
-            .setNeutralButton("Quitar filtro") { _, _ -> onDone("") }
-            .setNegativeButton("Cancelar", null)
+            .setMultiChoiceItems(all.map { PaymentMethods.label(activity, it) }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+            .setPositiveButton(R.string.ok) { _, _ -> onDone(all.filterIndexed { i, _ -> checked[i] }.joinToString("|")) }
+            .setNeutralButton(R.string.clear_filter) { _, _ -> onDone("") }
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

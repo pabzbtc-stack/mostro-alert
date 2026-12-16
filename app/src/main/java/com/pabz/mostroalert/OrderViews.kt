@@ -14,11 +14,11 @@ object OrderViews {
     fun card(activity: Activity, parent: LinearLayout, o: Order, relays: List<String>): View {
         val v = LayoutInflater.from(activity).inflate(R.layout.item_order, parent, false)
         val action = v.findViewById<TextView>(R.id.action)
-        action.text = o.actionText.uppercase()
+        action.text = o.actionText(activity).uppercase()
         action.setBackgroundResource(if (o.type == "sell") R.drawable.chip_sell else R.drawable.chip_buy)
 
         val premium = v.findViewById<TextView>(R.id.premium)
-        premium.text = "Prima ${o.premiumText}"
+        premium.text = activity.str(R.string.premium_lbl, o.premiumText)
         premium.setTextColor(
             when {
                 o.premium > 0 -> Color.parseColor("#C62828")
@@ -30,15 +30,15 @@ object OrderViews {
 
         val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         val lines = mutableListOf<String>()
-        lines += "💳 " + o.methods.joinToString(", ").ifEmpty { "Sin método indicado" }
-        lines += "🏛 Nodo: ${o.node}"
-        lines += "⭐ ${o.ratingText}"
+        lines += "💳 " + o.methods.joinToString(", ").ifEmpty { activity.str(R.string.no_method) }
+        lines += activity.str(R.string.d_node, o.node)
+        lines += "⭐ " + o.ratingText(activity)
         o.makerName?.let { lines += "👤 $it" }
-        lines += "⚡ " + (if (o.sats > 0) "${o.sats} sats" else "Sats a precio de mercado") +
+        lines += "⚡ " + (if (o.sats > 0) activity.str(R.string.sats, o.sats) else activity.str(R.string.sats_market)) +
             listOf(o.layer, o.network).filter { it.isNotEmpty() && it != "mainnet" }.joinToString("") { " · $it" }
-        o.bond?.takeIf { it != "0" }?.let { lines += "🔒 Fianza: $it" }
-        lines += "🕒 Publicada: " + df.format(Date(o.createdAt * 1000))
-        o.expiresAt?.let { lines += "⌛ Caduca: " + df.format(Date(it * 1000)) }
+        o.bond?.takeIf { it != "0" }?.let { lines += activity.str(R.string.d_bond, it) }
+        lines += activity.str(R.string.d_published, df.format(Date(o.createdAt * 1000)))
+        o.expiresAt?.let { lines += activity.str(R.string.d_expires, df.format(Date(it * 1000))) }
         v.findViewById<TextView>(R.id.details).text = lines.joinToString("\n")
 
         if (Checker.canOpenInMostro(activity, o, relays)) {

@@ -5,20 +5,20 @@
         android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp"
         android:paddingBottom="24dp">
         <LinearLayout style="@style/Card">
-            <TextView style="@style/SectionTitle" android:text="RELAYS DE BÚSQUEDA" />
+            <TextView style="@style/SectionTitle" android:text="@string/sec_relays" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="6dp" android:textColor="@color/muted" android:textSize="12sp"
-                android:text="La app consulta todos estos relays y junta las órdenes que encuentra." />
+                android:text="@string/relays_help" />
             <LinearLayout android:id="@+id/relayList" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical" />
-            <Button android:id="@+id/check" style="@style/ButtonSecondary" android:text="Comprobar conexión" />
+            <Button android:id="@+id/check" style="@style/ButtonSecondary" android:text="@string/check_connection" />
         </LinearLayout>
         <LinearLayout style="@style/Card">
-            <TextView style="@style/SectionTitle" android:text="AÑADIR RELAY" />
+            <TextView style="@style/SectionTitle" android:text="@string/sec_add_relay" />
             <EditText android:id="@+id/newRelay" style="@style/Field" android:layout_marginTop="6dp"
-                android:hint="wss://relay.ejemplo.com" android:inputType="textUri" android:singleLine="true" />
-            <Button android:id="@+id/add" style="@style/ButtonPrimary" android:text="Añadir" />
-            <Button android:id="@+id/reset" style="@style/ButtonSecondary" android:text="Restaurar relays predeterminados" />
+                android:hint="@string/relay_hint" android:inputType="textUri" android:singleLine="true" />
+            <Button android:id="@+id/add" style="@style/ButtonPrimary" android:text="@string/add" />
+            <Button android:id="@+id/reset" style="@style/ButtonSecondary" android:text="@string/reset_relays" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

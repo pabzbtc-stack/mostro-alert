@@ -49,7 +49,7 @@ class AlarmsActivity : BaseActivity() {
         for (a in alarms) {
             val v = LayoutInflater.from(this).inflate(R.layout.item_alarm, list, false)
             v.findViewById<TextView>(R.id.name).text = a.name
-            v.findViewById<TextView>(R.id.summary).text = a.spec.summary()
+            v.findViewById<TextView>(R.id.summary).text = a.spec.summary(this)
             val toggle = v.findViewById<Switch>(R.id.toggle)
             toggle.isChecked = a.enabled
             toggle.setOnCheckedChangeListener { _, on -> prefs.saveAlarm(a.copy(enabled = on)); updateStatus() }
@@ -62,17 +62,17 @@ class AlarmsActivity : BaseActivity() {
 
     private fun updateStatus() {
         val active = prefs.alarms.count { it.enabled }
-        val estado = if (prefs.enabled) "Vigilando cada ${FrequencyActivity.label(prefs.intervalMinutes)} · $active alarmas activas"
-        else "Detenido: no se enviarán avisos"
-        val ultima = prefs.lastCheck.ifEmpty { "todavía ninguna" }
-        findViewById<TextView>(R.id.status).text = "$estado\nÚltima revisión: $ultima"
+        val estado = if (prefs.enabled) str(R.string.status_on, FrequencyActivity.label(this, prefs.intervalMinutes), active)
+        else str(R.string.status_off)
+        val ultima = prefs.lastCheck.ifEmpty { str(R.string.none_yet) }
+        findViewById<TextView>(R.id.status).text = estado + "\n" + str(R.string.last_check, ultima)
     }
 
     @SuppressLint("BatteryLife")
     private fun askBattery() {
         val pm = getSystemService(PowerManager::class.java)
         if (pm.isIgnoringBatteryOptimizations(packageName)) {
-            Toast.makeText(this, "Ya está permitido", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.already_allowed, Toast.LENGTH_SHORT).show()
             return
         }
         startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))

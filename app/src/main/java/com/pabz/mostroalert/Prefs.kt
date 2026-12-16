@@ -24,6 +24,11 @@ class Prefs(context: Context) {
         get() = relaysText.split(",", "\n", " ").map { it.trim() }
             .filter { it.startsWith("wss://") || it.startsWith("ws://") }
 
+    /** "es", "en" o "system". */
+    var language: String
+        get() = sp.getString("lang", "system")!!
+        set(v) = sp.edit().putString("lang", v).apply()
+
     /** "light", "dark" o "system". */
     var themeMode: String
         get() = sp.getString("theme", "system")!!
@@ -96,6 +101,8 @@ class Prefs(context: Context) {
      * Las versiones anteriores tenían un único juego de filtros.
      * Pasa a ser los parámetros de búsqueda y, si las alertas estaban activas, una primera alarma.
      */
+    var myAlarmName = "Mi alarma"
+
     fun migrate() {
         val schema = sp.getInt("schema", 1)
         if (schema >= 4) return
@@ -114,7 +121,7 @@ class Prefs(context: Context) {
                 nodes = if (schema >= 2) sp.getString("f_nodes", "") ?: "" else "",
             )
             searchSpec = spec
-            if (enabled && alarms.isEmpty()) saveAlarm(Alarm(name = "Mi alarma", spec = spec))
+            if (enabled && alarms.isEmpty()) saveAlarm(Alarm(name = myAlarmName, spec = spec))
         }
         sp.edit().putInt("schema", 4).apply()
     }

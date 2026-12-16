@@ -31,20 +31,20 @@ data class FilterSpec(
     )
 
     /** Resumen corto para la lista de alarmas. */
-    fun summary(): String {
+    fun summary(c: android.content.Context): String {
         val parts = mutableListOf<String>()
-        parts += when (type) { "sell" -> "Comprar BTC"; "buy" -> "Vender BTC"; else -> "Compra y venta" }
-        parts += split(currencies).joinToString(", ").ifEmpty { "todas las monedas" }
+        parts += c.str(when (type) { "sell" -> R.string.buy_btc; "buy" -> R.string.sell_btc; else -> R.string.s_all_types })
+        parts += split(currencies).joinToString(", ").ifEmpty { c.str(R.string.s_all_currencies) }
         if (minAmount.isNotBlank() || maxAmount.isNotBlank()) {
-            parts += "importe ${minAmount.ifBlank { "0" }}–${maxAmount.ifBlank { "∞" }}"
+            parts += c.str(R.string.s_amount, minAmount.ifBlank { "0" }, maxAmount.ifBlank { "∞" })
         }
         if (minPremium.isNotBlank() || maxPremium.isNotBlank()) {
-            parts += "prima ${minPremium.ifBlank { "−∞" }}% a ${maxPremium.ifBlank { "∞" }}%"
+            parts += c.str(R.string.s_premium, minPremium.ifBlank { "−∞" }, maxPremium.ifBlank { "∞" })
         }
-        val pm = split(methods) + split(methodsOther)
+        val pm = split(methods).map { PaymentMethods.label(c, it) } + split(methodsOther)
         if (pm.isNotEmpty()) parts += pm.joinToString(", ")
         val n = split(nodes)
-        if (n.isNotEmpty()) parts += "nodos: " + n.joinToString(", ")
+        if (n.isNotEmpty()) parts += c.str(R.string.s_nodes, n.joinToString(", "))
         return parts.joinToString(" · ")
     }
 

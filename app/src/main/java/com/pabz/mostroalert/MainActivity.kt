@@ -23,6 +23,7 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs(this)
+        prefs.myAlarmName = str(R.string.my_alarm)
         prefs.migrate()
         Checker.ensureChannel(this)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -49,6 +50,7 @@ class MainActivity : BaseActivity() {
             R.id.menu_relays -> RelaysActivity::class.java
             R.id.menu_frequency -> FrequencyActivity::class.java
             R.id.menu_mode -> ModeActivity::class.java
+            R.id.menu_language -> LanguageActivity::class.java
             else -> return super.onOptionsItemSelected(item)
         }
         startActivity(Intent(this, target))
@@ -66,15 +68,14 @@ class MainActivity : BaseActivity() {
         val summary = findViewById<TextView>(R.id.summary)
         val list = findViewById<LinearLayout>(R.id.results)
         summary.visibility = View.VISIBLE
-        summary.text = "Consultando relays…"
+        summary.text = str(R.string.querying)
         list.removeAllViews()
         scope.launch {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             prefs.remember(res.orders)
             val f = spec.toFilters()
             val matching = res.orders.filter { f.matches(it) }
-            summary.text = "${matching.size} de ${res.orders.size} órdenes cumplen la búsqueda " +
-                "(${res.okRelays}/${prefs.relays.size} relays)"
+            summary.text = str(R.string.search_result, matching.size, res.orders.size, res.okRelays, prefs.relays.size)
             OrderViews.fill(this@MainActivity, list, matching, prefs.relays)
         }
     }

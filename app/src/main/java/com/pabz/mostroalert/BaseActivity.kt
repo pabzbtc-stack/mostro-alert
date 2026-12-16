@@ -2,7 +2,6 @@ package com.pabz.mostroalert
 
 import android.app.Activity
 import android.content.Context
-import android.content.res.Configuration
 import android.os.Bundle
 import android.view.MenuItem
 import kotlinx.coroutines.CoroutineScope
@@ -16,30 +15,24 @@ open class BaseActivity : Activity() {
     private var appliedMode = ""
 
     override fun attachBaseContext(newBase: Context) {
-        appliedMode = Prefs(newBase).themeMode
-        val night = when (appliedMode) {
-            "light" -> Configuration.UI_MODE_NIGHT_NO
-            "dark" -> Configuration.UI_MODE_NIGHT_YES
-            else -> null
-        }
-        if (night == null) {
-            super.attachBaseContext(newBase)
-        } else {
-            val config = Configuration(newBase.resources.configuration)
-            config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
-            super.attachBaseContext(newBase.createConfigurationContext(config))
-        }
+        appliedMode = Localizer.signature(newBase)
+        super.attachBaseContext(Localizer.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (this !is MainActivity) actionBar?.setDisplayHomeAsUpEnabled(true)
+        // El título del manifiesto no sigue el idioma elegido en la app: lo ponemos a mano.
+        try {
+            val res = packageManager.getActivityInfo(componentName, 0).labelRes
+            if (res != 0) setTitle(res)
+        } catch (_: Exception) { }
     }
 
     override fun onResume() {
         super.onResume()
         // Si se cambió el modo en otra pantalla, redibujar esta.
-        if (Prefs(this).themeMode != appliedMode) recreate()
+        if (Localizer.signature(this) != appliedMode) recreate()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

@@ -39,16 +39,16 @@ data class Order(
         source?.takeIf { it.startsWith("mostro:") }
             ?: "mostro:$id?relays=${fallbackRelays.joinToString(",")}&mostro=$pubkey"
 
-    val ratingText: String
-        get() = if (ratingScore == null) "Sin valoraciones" else buildList {
+    fun ratingText(c: android.content.Context): String =
+        if (ratingScore == null) c.str(R.string.no_ratings) else buildList {
             add("%.1f/5".format(ratingScore))
-            ratingReviews?.let { add("$it valoraciones") }
-            ratingDays?.let { add("$it días") }
+            ratingReviews?.let { add(c.str(R.string.n_reviews, it)) }
+            ratingDays?.let { add(c.str(R.string.n_days, it)) }
         }.joinToString(" · ")
 
     /** Lo que puede hacer el usuario con esta orden. */
-    val actionText: String
-        get() = if (type == "sell") "Comprar BTC" else "Vender BTC"
+    fun actionText(c: android.content.Context): String =
+        c.str(if (type == "sell") R.string.buy_btc else R.string.sell_btc)
 
     companion object {
         private fun fmt(d: Double): String =

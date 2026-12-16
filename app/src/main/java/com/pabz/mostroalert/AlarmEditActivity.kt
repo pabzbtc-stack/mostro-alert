@@ -28,10 +28,10 @@ class AlarmEditActivity : BaseActivity() {
         val existing = intent.getStringExtra(EXTRA_ID)?.let { id -> prefs.alarms.firstOrNull { it.id == id } }
         isNew = existing == null
         alarm = existing ?: Alarm(
-            name = "Alarma ${prefs.alarms.size + 1}",
+            name = str(R.string.alarm_n, prefs.alarms.size + 1),
             spec = if (intent.getBooleanExtra(EXTRA_FROM_SEARCH, false)) prefs.searchSpec else FilterSpec(),
         )
-        title = if (isNew) "Nueva alarma" else alarm.name
+        title = if (isNew) str(R.string.new_alarm) else alarm.name
 
         findViewById<EditText>(R.id.name).setText(alarm.name)
         findViewById<Switch>(R.id.enabled).isChecked = alarm.enabled
@@ -44,9 +44,9 @@ class AlarmEditActivity : BaseActivity() {
         delete.visibility = if (isNew) View.GONE else View.VISIBLE
         delete.setOnClickListener {
             AlertDialog.Builder(this)
-                .setMessage("¿Borrar la alarma \"${alarm.name}\"?")
-                .setPositiveButton("Borrar") { _, _ -> prefs.deleteAlarm(alarm.id); finish() }
-                .setNegativeButton("Cancelar", null)
+                .setMessage(str(R.string.delete_alarm_q, alarm.name))
+                .setPositiveButton(R.string.delete) { _, _ -> prefs.deleteAlarm(alarm.id); finish() }
+                .setNegativeButton(R.string.cancel, null)
                 .show()
         }
     }
@@ -60,9 +60,9 @@ class AlarmEditActivity : BaseActivity() {
     private fun save() {
         prefs.saveAlarm(current())
         if (prefs.alarms.any { it.enabled } && !prefs.enabled) {
-            Toast.makeText(this, "Alarma guardada. Activa \"Vigilar órdenes nuevas\" para recibir avisos.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.alarm_saved_enable, Toast.LENGTH_LONG).show()
         } else {
-            Toast.makeText(this, "Alarma guardada", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.alarm_saved, Toast.LENGTH_SHORT).show()
         }
         finish()
     }
@@ -71,13 +71,13 @@ class AlarmEditActivity : BaseActivity() {
         val summary = findViewById<TextView>(R.id.previewSummary)
         val list = findViewById<LinearLayout>(R.id.previewList)
         summary.visibility = View.VISIBLE
-        summary.text = "Consultando relays…"
+        summary.text = str(R.string.querying)
         list.removeAllViews()
         val f = form.read().toFilters()
         scope.launch {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             val matching = res.orders.filter { f.matches(it) }
-            summary.text = "${matching.size} órdenes actuales cumplen esta alarma. Solo avisará de las nuevas."
+            summary.text = str(R.string.preview_result, matching.size)
             OrderViews.fill(this@AlarmEditActivity, list, matching, prefs.relays)
         }
     }

@@ -33,6 +33,14 @@ object PaymentMethods {
         "Tarjeta regalo" to listOf("gift card", "tarjeta regalo", "amazon"),
     )
 
+    /** Nombre traducido para mostrar (la clave guardada no cambia con el idioma). */
+    fun label(c: android.content.Context, name: String): String = when (name) {
+        "Transferencia bancaria" -> c.str(R.string.pm_bank)
+        "Efectivo / en persona" -> c.str(R.string.pm_cash)
+        "Tarjeta regalo" -> c.str(R.string.pm_gift)
+        else -> name
+    }
+
     fun keywords(names: Collection<String>): List<String> =
         names.flatMap { COMMON[it].orEmpty() }
 
