@@ -68,6 +68,31 @@ object NostrClient {
             names
         }
 
+    /** Información pública de un nodo: evento de info (kind 38385) y perfil (kind 0). */
+    class NodeInfo(val tags: Map<String, List<String>>, val profile: JSONObject?)
+
+    suspend fun fetchNodeInfo(relays: List<String>, pubkey: String, timeoutMs: Long = 8000): NodeInfo? =
+        coroutineScope {
+            fun filter(kind: Int) = JSONObject()
+                .put("kinds", JSONArray().put(kind))
+                .put("authors", JSONArray().put(pubkey))
+                .put("limit", 1)
+            val info = relays.map { url -> async { fetchRelay(url, filter(38385), timeoutMs) } }
+            val prof = relays.map { url -> async { fetchRelay(url, filter(0), timeoutMs) } }
+            val infoEv = info.awaitAll().filterNotNull().flatten().maxByOrNull { it.optLong("created_at") }
+            val profEv = prof.awaitAll().filterNotNull().flatten().maxByOrNull { it.optLong("created_at") }
+            if (infoEv == null && profEv == null) return@coroutineScope null
+            val tags = HashMap<String, List<String>>()
+            infoEv?.optJSONArray("tags")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val t = arr.optJSONArray(i) ?: continue
+                    if (t.length() > 0) tags[t.getString(0)] = (1 until t.length()).map { t.getString(it) }
+                }
+            }
+            val profile = try { profEv?.getString("content")?.let { JSONObject(it) } } catch (e: Exception) { null }
+            NodeInfo(tags, profile)
+        }
+
     /** Pubkey del nodo oficial de Mostro (sus tasas de cambio son las que usa la app Mostro). */
     private const val MOSTRO_OFFICIAL = "82fa8cb978b43c79b2156585bac2c011176a21d2aead6d9f7c575c005be88390"
 

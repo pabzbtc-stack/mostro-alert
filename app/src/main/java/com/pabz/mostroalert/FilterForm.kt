@@ -221,6 +221,7 @@ class FilterForm(
             activity.str(R.string.nodes), options, labels, current,
             extraLabel = activity.str(R.string.only_trusted),
             extraSelect = { prefs.isTrustedNode(it) },
+            onLongPress = { i -> NodeInfoDialog.show(activity, scope, options[i]) },
         ) { picked ->
             val sel = FilterSpec.split(picked).toSet()
             nodes = when {
@@ -264,6 +265,7 @@ class FilterForm(
         current: String,
         extraLabel: String? = null,
         extraSelect: ((String) -> Boolean)? = null,
+        onLongPress: ((Int) -> Unit)? = null,
         onDone: (String) -> Unit,
     ) {
         val selected = FilterSpec.split(current).toSet()
@@ -272,6 +274,14 @@ class FilterForm(
         list.choiceMode = ListView.CHOICE_MODE_MULTIPLE
         list.adapter = ArrayAdapter(activity, android.R.layout.simple_list_item_multiple_choice, labels)
         options.forEachIndexed { i, o -> list.setItemChecked(i, current == FilterSpec.ALL || o in selected) }
+
+        if (onLongPress != null) {
+            holdToOpen(list, onLongPress)
+            view.findViewById<TextView>(R.id.hint).apply {
+                text = activity.str(R.string.nodes_hint)
+                visibility = View.VISIBLE
+            }
+        }
 
         val allBtn = view.findViewById<Button>(R.id.selectAll)
         fun allChecked() = options.indices.all { list.isItemChecked(it) }
@@ -307,6 +317,53 @@ class FilterForm(
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    /** Mantener pulsado un elemento 2 segundos abre [action] (sin marcar ni desmarcar el elemento). */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun holdToOpen(list: ListView, action: (Int) -> Unit) {
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        var fired = false
+        var pending: Runnable? = null
+        var downX = 0f
+        var downY = 0f
+        val slop = android.view.ViewConfiguration.get(activity).scaledTouchSlop
+        list.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    fired = false
+                    downX = e.x; downY = e.y
+                    val pos = list.pointToPosition(e.x.toInt(), e.y.toInt())
+                    if (pos != ListView.INVALID_POSITION) {
+                        pending = Runnable {
+                            fired = true
+                            list.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                            action(pos)
+                        }.also { handler.postDelayed(it, 2000) }
+                    }
+                    false
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    if (Math.abs(e.x - downX) > slop || Math.abs(e.y - downY) > slop) {
+                        pending?.let { handler.removeCallbacks(it) }
+                    }
+                    false
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    pending?.let { handler.removeCallbacks(it) }
+                    if (fired) {
+                        // No marcar/desmarcar el elemento al soltar tras abrir la información.
+                        list.cancelPendingInputEvents()
+                        val cancel = android.view.MotionEvent.obtain(e)
+                        cancel.action = android.view.MotionEvent.ACTION_CANCEL
+                        list.onTouchEvent(cancel)
+                        cancel.recycle()
+                        true
+                    } else false
+                }
+                else -> false
+            }
+        }
     }
 
     companion object {
