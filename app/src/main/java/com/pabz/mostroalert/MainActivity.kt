@@ -10,7 +10,15 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.app.AlertDialog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import org.json.JSONObject
+import java.text.DateFormat
+import java.text.NumberFormat
+import java.util.Date
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -33,6 +41,8 @@ class MainActivity : BaseActivity() {
         form = FilterForm(this, findViewById(R.id.searchForm), scope)
         form.load(prefs.searchSpec)
         findViewById<Button>(R.id.search).setOnClickListener { search() }
+        findViewById<View>(R.id.priceBox).setOnClickListener { pickPriceCurrency() }
+        loadCachedRates()
         findViewById<Button>(R.id.searchToAlarm).setOnClickListener {
             prefs.searchSpec = form.read()
             startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_FROM_SEARCH, true))
@@ -57,6 +67,88 @@ class MainActivity : BaseActivity() {
         super.onResume()
         Scheduler.sync(this)
         invalidateOptionsMenu()
+        startPriceUpdates()
+    }
+
+    // ---------- Precio de bitcoin ----------
+
+    private var rates: NostrClient.Rates? = null
+    private var priceJob: Job? = null
+
+    private fun loadCachedRates() {
+        prefs.ratesCache?.let { raw ->
+            try {
+                val o = JSONObject(raw)
+                val p = o.getJSONObject("prices")
+                rates = NostrClient.Rates(p.keys().asSequence().associateWith { p.getDouble(it) }, o.getLong("at"))
+            } catch (_: Exception) { }
+        }
+        showPrice()
+    }
+
+    /** Actualiza el precio al entrar y cada minuto mientras la pantalla está abierta. */
+    private fun startPriceUpdates() {
+        priceJob?.cancel()
+        priceJob = scope.launch {
+            while (isActive) {
+                val r = withContext(Dispatchers.IO) { NostrClient.fetchRates(prefs.relays) }
+                if (r != null) {
+                    rates = r
+                    prefs.ratesCache = JSONObject().put("prices", JSONObject(r.prices as Map<*, *>))
+                        .put("at", r.updatedAt).toString()
+                }
+                showPrice(failed = r == null && rates == null)
+                delay(60_000)
+            }
+        }
+    }
+
+    override fun onPause() {
+        priceJob?.cancel()
+        prefs.searchSpec = form.read()
+        super.onPause()
+    }
+
+    private fun showPrice(failed: Boolean = false) {
+        val code = prefs.priceCurrency
+        val cur = findViewById<TextView>(R.id.priceCurrency)
+        cur.text = Currencies.flag(code) + " " + code
+        val price = rates?.prices?.get(code)
+        val priceView = findViewById<TextView>(R.id.price)
+        val info = findViewById<TextView>(R.id.priceInfo)
+        if (price == null) {
+            priceView.text = if (failed) "—" else "…"
+            info.text = if (failed) str(R.string.price_error) else ""
+            return
+        }
+        val nf = NumberFormat.getNumberInstance()
+        nf.maximumFractionDigits = if (price >= 1000) 0 else 2
+        nf.minimumFractionDigits = if (price >= 1000) 0 else 2
+        priceView.text = Currencies.format(nf.format(price), code)
+        val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(rates!!.updatedAt * 1000))
+        info.text = str(R.string.price_info, time)
+    }
+
+    private fun pickPriceCurrency() {
+        val available = rates?.prices?.keys ?: emptySet()
+        // Las más habituales primero, luego el resto por orden alfabético.
+        val common = FilterForm.COMMON_CURRENCIES.filter { it in available && it != "BTC" && it != "USDT" }
+        val options = (listOf("USD", "EUR") + common.sorted() + available.sorted())
+            .filter { it in available }.distinct()
+        if (options.isEmpty()) return
+        val size = findViewById<TextView>(R.id.priceCurrency).textSize
+        AlertDialog.Builder(this)
+            .setTitle(R.string.price_currency)
+            .setSingleChoiceItems(
+                options.map { Currencies.labelWithIcon(this, it, size) }.toTypedArray(),
+                options.indexOf(prefs.priceCurrency)
+            ) { d, i ->
+                prefs.priceCurrency = options[i]
+                showPrice()
+                d.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -70,11 +162,6 @@ class MainActivity : BaseActivity() {
         }
         startActivity(Intent(this, target))
         return true
-    }
-
-    override fun onPause() {
-        prefs.searchSpec = form.read()
-        super.onPause()
     }
 
     private fun search() {

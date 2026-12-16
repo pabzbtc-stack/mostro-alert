@@ -129,4 +129,8 @@
     <string name="off_suffix">(no active alarms)</string>
     <string name="lbl_currency">CURRENCY</string>
     <string name="currency">Currency</string>
+    <string name="sec_price">BITCOIN PRICE</string>
+    <string name="price_info">Mostro price · %1$s · tap to change currency</string>
+    <string name="price_error">Couldn\'t get the price</string>
+    <string name="price_currency">Price currency</string>
 </resources>

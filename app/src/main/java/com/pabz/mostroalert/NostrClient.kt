@@ -21,7 +21,7 @@ object NostrClient {
         .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
-    private val filter: JSONObject
+    private val ordersFilter: JSONObject
         get() = JSONObject()
             .put("kinds", JSONArray().put(38383))
             .put("#s", JSONArray().put("pending"))
@@ -32,7 +32,7 @@ object NostrClient {
 
     /** Descarga las órdenes pendientes de todos los relays y quita duplicados. */
     suspend fun fetchPending(relays: List<String>, timeoutMs: Long = 8000): Result = coroutineScope {
-        val perRelay = relays.map { url -> async { fetchRelay(url, timeoutMs) } }.awaitAll()
+        val perRelay = relays.map { url -> async { fetchRelay(url, ordersFilter, timeoutMs) } }.awaitAll()
         val latest = HashMap<String, Order>()
         for (events in perRelay.filterNotNull()) {
             for (ev in events) {
@@ -47,10 +47,41 @@ object NostrClient {
     }
 
     /** Número de órdenes que devuelve un relay, o null si no responde. */
-    suspend fun ping(url: String): Int? = fetchRelay(url, 8000)?.size
+    suspend fun ping(url: String): Int? = fetchRelay(url, ordersFilter, 8000)?.size
+
+    /** Pubkey del nodo oficial de Mostro (sus tasas de cambio son las que usa la app Mostro). */
+    private const val MOSTRO_OFFICIAL = "82fa8cb978b43c79b2156585bac2c011176a21d2aead6d9f7c575c005be88390"
+
+    class Rates(val prices: Map<String, Double>, val updatedAt: Long)
+
+    /**
+     * Precio de 1 BTC en cada moneda. Los nodos Mostro publican sus tasas en Nostr
+     * (kind 30078, d = "mostro-rates", contenido {"BTC": {"USD": 50000.0, ...}}).
+     * Se usa la del nodo oficial y, si no aparece, la más reciente de cualquier nodo.
+     */
+    suspend fun fetchRates(relays: List<String>, timeoutMs: Long = 8000): Rates? = coroutineScope {
+        fun filter(official: Boolean) = JSONObject()
+            .put("kinds", JSONArray().put(30078))
+            .put("#d", JSONArray().put("mostro-rates"))
+            .put("limit", if (official) 1 else 5)
+            .also { if (official) it.put("authors", JSONArray().put(MOSTRO_OFFICIAL)) }
+
+        suspend fun query(official: Boolean): Rates? {
+            val events = relays.map { url -> async { fetchRelay(url, filter(official), timeoutMs) } }
+                .awaitAll().filterNotNull().flatten()
+            val ev = events.maxByOrNull { it.optLong("created_at") } ?: return null
+            return try {
+                val btc = JSONObject(ev.getString("content")).getJSONObject("BTC")
+                val prices = btc.keys().asSequence().filter { it != "BTC" }
+                    .associateWith { btc.getDouble(it) }.filterValues { it > 0 }
+                if (prices.isEmpty()) null else Rates(prices, ev.optLong("created_at"))
+            } catch (e: Exception) { null }
+        }
+        query(official = true) ?: query(official = false)
+    }
 
     /** Devuelve los eventos de un relay, o null si no respondió. */
-    private suspend fun fetchRelay(url: String, timeoutMs: Long): List<JSONObject>? {
+    private suspend fun fetchRelay(url: String, filter: JSONObject, timeoutMs: Long): List<JSONObject>? {
         val events = ArrayList<JSONObject>()
         val ok = withTimeoutOrNull(timeoutMs) {
             suspendCancellableCoroutine<Boolean> { cont ->

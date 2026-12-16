@@ -47,6 +47,16 @@ class Prefs(context: Context) {
         disabledRelays = emptySet()
     }
 
+    /** Moneda en la que se muestra el precio de bitcoin. */
+    var priceCurrency: String
+        get() = sp.getString("price_cur", "USD")!!
+        set(v) = sp.edit().putString("price_cur", v).apply()
+
+    /** Últimas tasas conocidas, para mostrar algo al abrir la app sin conexión. */
+    var ratesCache: String?
+        get() = sp.getString("rates_cache", null)
+        set(v) = sp.edit().putString("rates_cache", v).apply()
+
     /** Parámetros de la sección de búsqueda. */
     var searchSpec: FilterSpec
         get() = FilterSpec.fromJson(sp.getString("search", null)?.let { JSONObject(it) })

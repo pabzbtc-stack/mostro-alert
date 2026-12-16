@@ -129,4 +129,8 @@
     <string name="off_suffix">(sin alarmas activas)</string>
     <string name="lbl_currency">MONEDA</string>
     <string name="currency">Moneda</string>
+    <string name="sec_price">PRECIO DE BITCOIN</string>
+    <string name="price_info">Precio de Mostro · %1$s · toca para cambiar la moneda</string>
+    <string name="price_error">No se pudo obtener el precio</string>
+    <string name="price_currency">Moneda del precio</string>
 </resources>
