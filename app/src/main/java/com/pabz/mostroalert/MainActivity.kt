@@ -45,6 +45,8 @@ class MainActivity : BaseActivity() {
         findViewById<Button>(R.id.search).setOnClickListener { search() }
         findViewById<View>(R.id.priceBox).setOnClickListener { pickPriceCurrency() }
         loadCachedRates()
+        // Actualizar la lista de nodos de confianza de mostro.community al abrir la app.
+        scope.launch(Dispatchers.IO) { TrustedNodes.refresh(applicationContext) }
         findViewById<Button>(R.id.searchToAlarm).setOnClickListener {
             prefs.searchSpec = form.read()
             startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_FROM_SEARCH, true))
