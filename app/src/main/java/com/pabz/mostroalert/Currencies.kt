@@ -34,7 +34,7 @@ object Currencies {
     fun symbolAfter(code: String) = code == "EUR"
 
     fun name(code: String): String = when (code) {
-        "BTC" -> "Bitcoin"
+        "BTC" -> "Bitcoin on-chain"
         "USDT" -> "Tether"
         else -> try { Currency.getInstance(code).getDisplayName(Locale.getDefault()) } catch (_: Exception) { "" }
     }
@@ -43,6 +43,24 @@ object Currencies {
     fun label(code: String): String {
         val n = name(code).takeIf { it.isNotBlank() && !it.equals(code, true) }
         return "${flag(code)}  $code" + (n?.let { " · ${it.replaceFirstChar { c -> c.uppercase() }}" } ?: "")
+    }
+
+    /**
+     * Etiqueta con imagen: para BTC se usa el logo de Bitcoin en vez de una bandera.
+     */
+    fun labelWithIcon(context: android.content.Context, code: String, textSizePx: Float): CharSequence {
+        val text = label(code)
+        if (code != "BTC") return text
+        val icon = context.getDrawable(R.drawable.ic_bitcoin) ?: return text
+        val size = (textSizePx * 1.25f).toInt()
+        icon.setBounds(0, 0, size, size)
+        val sb = android.text.SpannableString(text)
+        // label() empieza por el símbolo ₿: lo sustituimos por el logo.
+        sb.setSpan(
+            android.text.style.ImageSpan(icon, android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM),
+            0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        return sb
     }
 
     fun format(amount: String, code: String): String =

@@ -69,7 +69,8 @@ class FilterForm(
         }
         val all = activity.str(R.string.all_f)
         val allM = activity.str(R.string.all_m)
-        text(R.id.currencies).text = if (currencies.isEmpty()) all else Currencies.label(currencies)
+        text(R.id.currencies).text = if (currencies.isEmpty()) all
+        else Currencies.labelWithIcon(activity, currencies, text(R.id.currencies).textSize)
         showAffixes()
         show(R.id.methods, FilterSpec.split(methods).map { PaymentMethods.label(activity, it) } + FilterSpec.split(methodsOther), allM)
         show(R.id.nodes, FilterSpec.split(nodes), allM)
@@ -105,7 +106,7 @@ class FilterForm(
         val current = options.indexOf(currencies)
         AlertDialog.Builder(activity)
             .setTitle(R.string.currency)
-            .setSingleChoiceItems(options.map { Currencies.label(it) }.toTypedArray(), current) { d, i ->
+            .setSingleChoiceItems(options.map { Currencies.labelWithIcon(activity, it, text(R.id.currencies).textSize) }.toTypedArray(), current) { d, i ->
                 currencies = options[i]
                 showPicks()
                 d.dismiss()
