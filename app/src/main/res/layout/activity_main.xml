@@ -46,8 +46,8 @@
                 android:inputType="numberDecimal" />
         </LinearLayout>
 
-        <TextView style="@style/Label" android:text="Métodos de pago (ej: SEPA, Bizum). Vacío = todos" />
-        <EditText android:id="@+id/methods" style="@style/Field" android:inputType="text" />
+        <TextView style="@style/Label" android:text="Métodos de pago" />
+        <TextView android:id="@+id/methods" style="@style/Picker" />
 
         <TextView style="@style/Label" android:text="Nodos Mostro" />
         <TextView android:id="@+id/nodes" style="@style/Picker" />

@@ -41,7 +41,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs(this)
-        prefs.migrate()
+        prefs.migrate3()
         Checker.ensureChannel(this)
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
@@ -78,12 +78,12 @@ class MainActivity : Activity() {
         )
         findViewById<TextView>(R.id.currencies).setOnClickListener { pickCurrencies() }
         findViewById<TextView>(R.id.nodes).setOnClickListener { pickNodes() }
+        findViewById<TextView>(R.id.methods).setOnClickListener { pickMethods() }
         showPicks()
         edit(R.id.minPremium).setText(prefs.fMinPremium)
         edit(R.id.maxPremium).setText(prefs.fMaxPremium)
         edit(R.id.minAmount).setText(prefs.fMinAmount)
         edit(R.id.maxAmount).setText(prefs.fMaxAmount)
-        edit(R.id.methods).setText(prefs.fMethods)
         edit(R.id.relays).setText(prefs.relaysText)
     }
 
@@ -96,7 +96,6 @@ class MainActivity : Activity() {
         prefs.fMaxPremium = edit(R.id.maxPremium).text.toString()
         prefs.fMinAmount = edit(R.id.minAmount).text.toString()
         prefs.fMaxAmount = edit(R.id.maxAmount).text.toString()
-        prefs.fMethods = edit(R.id.methods).text.toString()
         prefs.relaysText = edit(R.id.relays).text.toString().ifBlank { Prefs.DEFAULT_RELAYS }
 
         val enabled = findViewById<Switch>(R.id.enabled).isChecked
@@ -111,11 +110,38 @@ class MainActivity : Activity() {
         val nodes = prefs.fNodes.split("|").filter { it.isNotEmpty() }
         findViewById<TextView>(R.id.currencies).text = if (cur.isEmpty()) "Todas" else cur.joinToString(", ")
         findViewById<TextView>(R.id.nodes).text = if (nodes.isEmpty()) "Todos" else nodes.joinToString(", ")
+        val pmC = prefs.fMethods.split("|").filter { it.isNotEmpty() }
+        val pmO = prefs.fMethodsOther.split("|").filter { it.isNotEmpty() }
+        val pm = pmC + pmO
+        findViewById<TextView>(R.id.methods).text = if (pm.isEmpty()) "Todos" else pm.joinToString(", ")
     }
 
     private fun pickCurrencies() {
         val options = (COMMON_CURRENCIES + prefs.knownCurrencies).toSortedSet().toList()
         multiPick("Monedas", options, prefs.fCurrencies) { prefs.fCurrencies = it; showPicks() }
+    }
+
+    /** Una sola lista: primero los métodos habituales, después los demás que aparecen en las órdenes. */
+    private fun pickMethods() {
+        val show = {
+            val common = PaymentMethods.COMMON.keys.toList()
+            val others = prefs.knownMethods.filter { !PaymentMethods.isCommon(it) }
+                .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
+            val current = (prefs.fMethods.split("|") + prefs.fMethodsOther.split("|"))
+                .filter { it.isNotEmpty() }.joinToString("|")
+            multiPick("Métodos de pago", common + others, current) { picked ->
+                val sel = picked.split("|").filter { it.isNotEmpty() }
+                prefs.fMethods = sel.filter { it in PaymentMethods.COMMON }.joinToString("|")
+                prefs.fMethodsOther = sel.filter { it !in PaymentMethods.COMMON }.joinToString("|")
+                showPicks()
+            }
+        }
+        if (prefs.knownMethods.isNotEmpty()) { show(); return }
+        scope.launch {
+            val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
+            prefs.remember(res.orders)
+            show()
+        }
     }
 
     private fun pickNodes() {

@@ -44,6 +44,9 @@ class Prefs(context: Context) {
     var fMethods: String
         get() = sp.getString("f_pm", "")!!
         set(v) = sp.edit().putString("f_pm", v).apply()
+    var fMethodsOther: String
+        get() = sp.getString("f_pm_other", "")!!
+        set(v) = sp.edit().putString("f_pm_other", v).apply()
     var fNodes: String
         get() = sp.getString("f_nodes", "")!!
         set(v) = sp.edit().putString("f_nodes", v).apply()
@@ -56,7 +59,8 @@ class Prefs(context: Context) {
             maxPremium = fMaxPremium.num(),
             minAmount = fMinAmount.num(),
             maxAmount = fMaxAmount.num(),
-            methods = Filters.list(fMethods),
+            methods = PaymentMethods.keywords(splitList(fMethods)),
+            methodsExact = splitList(fMethodsOther).map { it.lowercase() }.toSet(),
             nodes = splitList(fNodes).map { it.lowercase() }.toSet(),
         )
 
@@ -64,6 +68,9 @@ class Prefs(context: Context) {
     var knownCurrencies: Set<String>
         get() = sp.getStringSet("known_cur", emptySet())!!
         set(v) = sp.edit().putStringSet("known_cur", v).apply()
+    var knownMethods: Set<String>
+        get() = sp.getStringSet("known_pm", emptySet())!!
+        set(v) = sp.edit().putStringSet("known_pm", v).apply()
     var knownNodes: Set<String>
         get() = sp.getStringSet("known_nodes", emptySet())!!
         set(v) = sp.edit().putStringSet("known_nodes", v).apply()
@@ -77,10 +84,19 @@ class Prefs(context: Context) {
         sp.edit().putInt("schema", 2).apply()
     }
 
+    /** Versión 2 guardaba los métodos como texto libre: pasan a ser listas. */
+    fun migrate3() {
+        if (sp.getInt("schema", 1) >= 3) return
+        migrate()
+        fMethods = ""
+        sp.edit().putInt("schema", 3).apply()
+    }
+
     fun remember(orders: List<Order>) {
         if (orders.isEmpty()) return
         knownCurrencies = knownCurrencies + orders.map { it.currency }.filter { it.isNotBlank() }
         knownNodes = knownNodes + orders.map { it.node }.filter { it.isNotBlank() }
+        knownMethods = knownMethods + orders.flatMap { it.methods }.filter { it.isNotBlank() && it.length <= 40 }
     }
 
     var lastCheck: String
