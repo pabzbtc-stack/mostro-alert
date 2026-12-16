@@ -44,6 +44,21 @@ class MainActivity : BaseActivity() {
         return true
     }
 
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        // La frecuencia solo tiene sentido con alarmas activas.
+        val item = menu.findItem(R.id.menu_frequency)
+        item.isEnabled = prefs.shouldRun
+        item.title = if (prefs.shouldRun) str(R.string.frequency)
+        else str(R.string.frequency) + " " + str(R.string.off_suffix)
+        return super.onPrepareOptionsMenu(menu)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Scheduler.sync(this)
+        invalidateOptionsMenu()
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val target = when (item.itemId) {
             R.id.menu_alarms -> AlarmsActivity::class.java

@@ -6,6 +6,7 @@ import android.content.Intent
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (Prefs(context).enabled) Scheduler.scheduleNext(context.applicationContext, 60_000L)
+        if (Prefs(context).shouldRun) Scheduler.scheduleNext(context.applicationContext, 60_000L)
+        else Scheduler.sync(context)
     }
 }

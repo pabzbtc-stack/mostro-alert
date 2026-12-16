@@ -124,4 +124,7 @@
     <string name="disconnected">Sin conexión</string>
     <string name="disabled">Desactivado</string>
     <string name="relay_min_on">Tiene que quedar al menos un relay activo</string>
+    <string name="status_no_alarms">En pausa: no hay ninguna alarma activa, la app no funciona en segundo plano</string>
+    <string name="frequency_inactive">Desactivada: activa al menos una alarma (y \"Vigilar órdenes nuevas\") para que la app revise los relays en segundo plano.</string>
+    <string name="off_suffix">(sin alarmas activas)</string>
 </resources>

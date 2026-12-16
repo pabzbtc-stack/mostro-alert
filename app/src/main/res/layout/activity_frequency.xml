@@ -6,6 +6,11 @@
         android:paddingBottom="24dp">
         <LinearLayout style="@style/Card">
             <TextView style="@style/SectionTitle" android:text="@string/sec_frequency" />
+            <TextView android:id="@+id/inactive" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:background="@drawable/picker_bg" android:padding="10dp"
+                android:textColor="@color/orange" android:textSize="13sp" android:textStyle="bold"
+                android:text="@string/frequency_inactive" android:visibility="gone" />
             <RadioGroup android:id="@+id/options" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"

@@ -124,4 +124,7 @@
     <string name="disconnected">Not connected</string>
     <string name="disabled">Disabled</string>
     <string name="relay_min_on">At least one relay must stay active</string>
+    <string name="status_no_alarms">Paused: no alarm is active, the app does not run in the background</string>
+    <string name="frequency_inactive">Disabled: turn on at least one alarm (and \"Watch for new orders\") for the app to check the relays in the background.</string>
+    <string name="off_suffix">(no active alarms)</string>
 </resources>

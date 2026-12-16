@@ -21,9 +21,14 @@ class FrequencyActivity : BaseActivity() {
             group.addView(rb)
             if (minutes == current) rb.isChecked = true
         }
+        // Sin alarmas activas no hay nada que revisar: la frecuencia queda desactivada.
+        val active = prefs.shouldRun
+        for (k in 0 until group.childCount) group.getChildAt(k).isEnabled = active
+        findViewById<android.widget.TextView>(R.id.inactive).visibility =
+            if (active) android.view.View.GONE else android.view.View.VISIBLE
         group.setOnCheckedChangeListener { _, id ->
             prefs.intervalMinutes = INTERVALS[id - 1000]
-            if (prefs.enabled) Scheduler.scheduleNext(this)
+            Scheduler.sync(this)
         }
     }
 

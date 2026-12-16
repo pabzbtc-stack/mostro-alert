@@ -26,7 +26,7 @@ class AlarmsActivity : BaseActivity() {
         enabled.isChecked = prefs.enabled
         enabled.setOnCheckedChangeListener { _, on ->
             prefs.enabled = on
-            if (on) Scheduler.scheduleNext(this, 2_000L) else Scheduler.cancel(this)
+            Scheduler.sync(this, startSoon = on)
             updateStatus()
         }
         findViewById<Button>(R.id.addAlarm).setOnClickListener {
@@ -52,7 +52,11 @@ class AlarmsActivity : BaseActivity() {
             v.findViewById<TextView>(R.id.summary).text = a.spec.summary(this)
             val toggle = v.findViewById<Switch>(R.id.toggle)
             toggle.isChecked = a.enabled
-            toggle.setOnCheckedChangeListener { _, on -> prefs.saveAlarm(a.copy(enabled = on)); updateStatus() }
+            toggle.setOnCheckedChangeListener { _, on ->
+                prefs.saveAlarm(a.copy(enabled = on))
+                Scheduler.sync(this, startSoon = on)
+                updateStatus()
+            }
             v.setOnClickListener {
                 startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_ID, a.id))
             }
@@ -62,8 +66,12 @@ class AlarmsActivity : BaseActivity() {
 
     private fun updateStatus() {
         val active = prefs.alarms.count { it.enabled }
-        val estado = if (prefs.enabled) str(R.string.status_on, FrequencyActivity.label(this, prefs.intervalMinutes), active)
-        else str(R.string.status_off)
+        val estado = when {
+            !prefs.enabled -> str(R.string.status_off)
+            active == 0 -> str(R.string.status_no_alarms)
+            else -> str(R.string.status_on, FrequencyActivity.label(this, prefs.intervalMinutes), active)
+        }
+        findViewById<View>(R.id.battery).visibility = if (prefs.shouldRun) View.VISIBLE else View.GONE
         val ultima = prefs.lastCheck.ifEmpty { str(R.string.none_yet) }
         findViewById<TextView>(R.id.status).text = estado + "\n" + str(R.string.last_check, ultima)
     }

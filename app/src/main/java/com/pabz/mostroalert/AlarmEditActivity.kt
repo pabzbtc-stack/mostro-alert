@@ -45,7 +45,7 @@ class AlarmEditActivity : BaseActivity() {
         delete.setOnClickListener {
             AlertDialog.Builder(this)
                 .setMessage(str(R.string.delete_alarm_q, alarm.name))
-                .setPositiveButton(R.string.delete) { _, _ -> prefs.deleteAlarm(alarm.id); finish() }
+                .setPositiveButton(R.string.delete) { _, _ -> prefs.deleteAlarm(alarm.id); Scheduler.sync(this); finish() }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         }
@@ -59,6 +59,7 @@ class AlarmEditActivity : BaseActivity() {
 
     private fun save() {
         prefs.saveAlarm(current())
+        Scheduler.sync(this, startSoon = true)
         if (prefs.alarms.any { it.enabled } && !prefs.enabled) {
             Toast.makeText(this, R.string.alarm_saved_enable, Toast.LENGTH_LONG).show()
         } else {

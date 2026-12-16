@@ -60,6 +60,14 @@ class Prefs(context: Context) {
         }
         set(v) = sp.edit().putString("alarms", JSONArray(v.map { it.toJson() }).toString()).apply()
 
+    /** True si hay al menos una alarma activa. */
+    val hasActiveAlarms: Boolean
+        get() = alarms.any { it.enabled }
+
+    /** La app solo trabaja en segundo plano si el interruptor general está activo y hay alarmas activas. */
+    val shouldRun: Boolean
+        get() = enabled && hasActiveAlarms
+
     fun saveAlarm(a: Alarm) {
         val list = alarms.toMutableList()
         val i = list.indexOfFirst { it.id == a.id }
