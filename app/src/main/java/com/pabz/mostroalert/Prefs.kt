@@ -111,10 +111,16 @@ class Prefs(context: Context) {
 
     /** Pubkeys de confianza descargadas de mostro.community (o la lista de respaldo). */
     var trustedPubkeys: Set<String>
-        get() = sp.getStringSet("trusted_pubkeys", null) ?: TrustedNodes.FALLBACK
+        get() = (sp.getStringSet("trusted_pubkeys", null) ?: TrustedNodes.FALLBACK) + TrustedNodes.OFFICIAL
         set(v) = sp.edit().putStringSet("trusted_pubkeys", v).apply()
 
     fun isTrustedNode(name: String) = nodePubkeys[name]?.let { it in trustedPubkeys } ?: false
+
+    /** Añade nodos conocidos (nombre -> pubkey). */
+    fun rememberNodes(names: Map<String, String>) {
+        nodePubkeys = nodePubkeys + names
+        knownNodes = knownNodes + names.keys
+    }
 
     fun remember(orders: List<Order>) {
         if (orders.isEmpty()) return

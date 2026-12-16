@@ -49,6 +49,24 @@ object NostrClient {
     /** Número de órdenes que devuelve un relay, o null si no responde. */
     suspend fun ping(url: String): Int? = fetchRelay(url, ordersFilter, 8000)?.size
 
+    /**
+     * Nombre de cada nodo (tag "y") a partir de sus órdenes recientes, en cualquier estado.
+     * Sirve para reconocer los nodos de confianza aunque ahora no tengan órdenes pendientes.
+     */
+    suspend fun fetchNodeNames(relays: List<String>, pubkeys: Collection<String>, timeoutMs: Long = 8000): Map<String, String> =
+        coroutineScope {
+            val filter = JSONObject()
+                .put("kinds", JSONArray().put(38383))
+                .put("authors", JSONArray(pubkeys.toList()))
+                .put("limit", 500)
+            val names = HashMap<String, String>()
+            relays.map { url -> async { fetchRelay(url, filter, timeoutMs) } }.awaitAll()
+                .filterNotNull().flatten()
+                .sortedBy { it.optLong("created_at") }
+                .forEach { ev -> Order.parse(ev)?.let { o -> names[o.node] = o.pubkey } }
+            names
+        }
+
     /** Pubkey del nodo oficial de Mostro (sus tasas de cambio son las que usa la app Mostro). */
     private const val MOSTRO_OFFICIAL = "82fa8cb978b43c79b2156585bac2c011176a21d2aead6d9f7c575c005be88390"
 

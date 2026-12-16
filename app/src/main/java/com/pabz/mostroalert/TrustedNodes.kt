@@ -14,6 +14,9 @@ object TrustedNodes {
     private const val SOURCE =
         "https://raw.githubusercontent.com/MostroP2P/community/main/src/config/communities.ts"
 
+    /** Nodo oficial de Mostro: siempre de confianza, aunque no aparezca en mostro.community. */
+    const val OFFICIAL = "82fa8cb978b43c79b2156585bac2c011176a21d2aead6d9f7c575c005be88390"
+
     /** Lista de respaldo (mostro.community a 16/12/2026), por si aún no se ha podido descargar. */
     val FALLBACK = setOf(
         "00000235a3e904cfe1213a8a54d6f1ec1bef7cc6bfaabd6193e82931ccf1366a", // Cuba
@@ -45,6 +48,17 @@ object TrustedNodes {
         }
     } catch (e: Exception) {
         false
+    }
+
+    /**
+     * Descarga la lista y aprende el nombre de cada nodo de confianza, aunque ahora
+     * no tenga órdenes pendientes. Llamar fuera del hilo principal.
+     */
+    suspend fun refreshAll(context: Context) {
+        refresh(context)
+        val prefs = Prefs(context)
+        val names = NostrClient.fetchNodeNames(prefs.relays, prefs.trustedPubkeys)
+        if (names.isNotEmpty()) prefs.rememberNodes(names)
     }
 
     /** Acepta hex de 64 caracteres o npub (bech32). */
