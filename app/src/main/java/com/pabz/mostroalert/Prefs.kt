@@ -156,7 +156,13 @@ class Prefs(context: Context) {
      * llamarse igual, y la confianza depende de la pubkey).
      */
     private fun migrateNodesToPubkeys() {
-        if (sp.getInt("nodes_v", 1) >= 2) return
+        if (sp.getInt("nodes_v", 1) >= 3) return
+        if (sp.getInt("nodes_v", 1) == 2) {
+            // v3: la búsqueda pasa a "todos los nodos de confianza" por defecto.
+            if (sp.contains("search") && searchSpec.nodesAll) searchSpec = searchSpec.copy(nodes = FilterSpec.TRUSTED)
+            sp.edit().putInt("nodes_v", 3).apply()
+            return
+        }
         val legacy = sp.getString("node_pubkeys", null)?.let { raw ->
             val o = JSONObject(raw); o.keys().asSequence().associateWith { o.getString(it) }
         } ?: emptyMap()
@@ -169,7 +175,8 @@ class Prefs(context: Context) {
         }
         if (sp.contains("search")) searchSpec = convert(searchSpec)
         alarms = alarms.map { it.copy(spec = convert(it.spec)) }
-        sp.edit().putInt("nodes_v", 2).apply()
+        if (sp.contains("search") && searchSpec.nodesAll) searchSpec = searchSpec.copy(nodes = FilterSpec.TRUSTED)
+        sp.edit().putInt("nodes_v", 3).apply()
     }
 
     fun migrate() {

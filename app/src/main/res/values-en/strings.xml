@@ -140,4 +140,9 @@
     <string name="trusted">Trusted</string>
     <string name="s_no_methods">no payment method (won\'t notify)</string>
     <string name="s_no_nodes">no node (won\'t notify)</string>
+    <string name="all_trusted_nodes">All trusted nodes</string>
+    <string name="all_nodes">All nodes</string>
+    <string name="danger_title">Untrusted nodes</string>
+    <string name="danger_text">You have included nodes that are not on the mostro.community trusted list (the ones shown in red).\n\nAnyone can run a Mostro node and publish orders, and an unknown node may be a scam: for example, it could hold funds during a dispute or impersonate another node by copying its name.\n\nUnless you know who runs the node, trade only with trusted nodes.</string>
+    <string name="understood">Got it</string>
 </resources>

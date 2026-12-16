@@ -34,7 +34,7 @@ object Checker {
         }
         prefs.remember(res.orders)
 
-        val alarms = prefs.alarms.filter { it.enabled }.map { it to it.spec.toFilters() }
+        val alarms = prefs.alarms.filter { it.enabled }.map { it to it.spec.toFilters(prefs.trustedPubkeys) }
         val now = System.currentTimeMillis() / 1000
         val seen = prefs.seen
         val fresh = if (prefs.initialized) res.orders.filter { it.key !in seen } else emptyList()

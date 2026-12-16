@@ -140,4 +140,9 @@
     <string name="trusted">De confianza</string>
     <string name="s_no_methods">ningún método (no avisará)</string>
     <string name="s_no_nodes">ningún nodo (no avisará)</string>
+    <string name="all_trusted_nodes">Todos los nodos de confianza</string>
+    <string name="all_nodes">Todos los nodos</string>
+    <string name="danger_title">Nodos que no son de confianza</string>
+    <string name="danger_text">Has incluido nodos que no están en la lista de confianza de mostro.community (los que aparecen en rojo).\n\nCualquiera puede montar un nodo Mostro y publicar órdenes, y un nodo desconocido puede ser una posible estafa: por ejemplo, retener los fondos durante una disputa o hacerse pasar por otro nodo copiando su nombre.\n\nSi no conoces bien a quien gestiona el nodo, opera solo con nodos de confianza.</string>
+    <string name="understood">Entendido</string>
 </resources>

@@ -40,6 +40,13 @@ class FilterForm(
         text(R.id.currencies).setOnClickListener { pickCurrencies() }
         text(R.id.methods).setOnClickListener { pickMethods() }
         text(R.id.nodes).setOnClickListener { pickNodes() }
+        text(R.id.nodesWarning).setOnClickListener {
+            AlertDialog.Builder(activity)
+                .setTitle("⚠️  " + activity.str(R.string.danger_title))
+                .setMessage(R.string.danger_text)
+                .setPositiveButton(R.string.understood, null)
+                .show()
+        }
     }
 
     fun load(spec: FilterSpec) {
@@ -87,7 +94,7 @@ class FilterForm(
             else -> (FilterSpec.split(methods).map { PaymentMethods.label(activity, it) } + FilterSpec.split(methodsOther))
                 .joinToString(", ").ifEmpty { none }
         }
-        text(R.id.nodes).text = if (nodes == FilterSpec.ALL) allM else nodeLabels(FilterSpec.split(nodes)).ifEmpty { none }
+        showNodes()
     }
 
     /** Ejecuta [block] con las listas conocidas; si aún no hay, consulta los relays primero. */
@@ -130,6 +137,40 @@ class FilterForm(
             .show()
     }
 
+    /**
+     * Caja de nodos: "Todos los nodos de confianza" en verde, "Todos los nodos" en rojo,
+     * o la lista con los de confianza en verde y el resto en rojo. Si entra algún nodo que no es
+     * de confianza, el borde se pone rojo y aparece el aviso ⚠️.
+     */
+    private fun showNodes() {
+        val box = text(R.id.nodes)
+        val selected = FilterSpec.split(nodes)
+        val risky: Boolean
+        when (nodes) {
+            FilterSpec.TRUSTED -> {
+                box.text = colored(activity.str(R.string.all_trusted_nodes), GREEN)
+                risky = false
+            }
+            FilterSpec.ALL -> {
+                box.text = colored(activity.str(R.string.all_nodes), RED)
+                risky = true
+            }
+            else -> {
+                box.text = if (selected.isEmpty()) activity.str(R.string.none_m) else nodeLabels(selected)
+                risky = selected.any { !prefs.isTrustedNode(it) }
+            }
+        }
+        box.setBackgroundResource(if (risky) R.drawable.picker_bg_danger else R.drawable.picker_bg)
+        text(R.id.nodesWarning).visibility = if (risky) View.VISIBLE else View.GONE
+    }
+
+    private fun colored(t: String, color: Int): CharSequence {
+        val sb = SpannableStringBuilder(t)
+        sb.setSpan(ForegroundColorSpan(color), 0, sb.length, 0)
+        sb.setSpan(StyleSpan(Typeface.BOLD), 0, sb.length, 0)
+        return sb
+    }
+
     /** Nombre para mostrar; si dos nodos se llaman igual, se añade el inicio de su pubkey. */
     private fun nodeDisplay(pubkey: String): String {
         val name = prefs.nodeName(pubkey)
@@ -144,7 +185,7 @@ class FilterForm(
             if (i > 0) sb.append(", ")
             val start = sb.length
             sb.append(nodeDisplay(pk))
-            if (prefs.isTrustedNode(pk)) sb.setSpan(ForegroundColorSpan(GREEN), start, sb.length, 0)
+            sb.setSpan(ForegroundColorSpan(if (prefs.isTrustedNode(pk)) GREEN else RED), start, sb.length, 0)
         }
         return sb
     }
@@ -159,7 +200,7 @@ class FilterForm(
         }
         val labels = options.map { pk ->
             val name = nodeDisplay(pk)
-            if (!prefs.isTrustedNode(pk)) name as CharSequence else {
+            if (!prefs.isTrustedNode(pk)) colored(name, RED) else {
                 val sb = SpannableStringBuilder(name)
                 sb.setSpan(ForegroundColorSpan(GREEN), 0, sb.length, 0)
                 sb.setSpan(StyleSpan(Typeface.BOLD), 0, sb.length, 0)
@@ -170,11 +211,21 @@ class FilterForm(
                 sb
             }
         }
+        val trustedOptions = options.filter { prefs.isTrustedNode(it) }.toSet()
+        val current = if (nodes == FilterSpec.TRUSTED) trustedOptions.joinToString("|") else nodes
         multiPick(
-            activity.str(R.string.nodes), options, labels, nodes,
+            activity.str(R.string.nodes), options, labels, current,
             extraLabel = activity.str(R.string.only_trusted),
             extraSelect = { prefs.isTrustedNode(it) },
-        ) { nodes = it; showPicks() }
+        ) { picked ->
+            val sel = FilterSpec.split(picked).toSet()
+            nodes = when {
+                picked == FilterSpec.ALL -> FilterSpec.ALL
+                sel.isNotEmpty() && sel == trustedOptions -> FilterSpec.TRUSTED
+                else -> picked
+            }
+            showPicks()
+        }
     }
 
     /** Primero los métodos habituales y después los demás que aparecen en las órdenes. */
@@ -256,6 +307,7 @@ class FilterForm(
 
     companion object {
         private const val GREEN = 0xFF43A047.toInt()
+        private const val RED = 0xFFE53935.toInt()
 
         val COMMON_CURRENCIES = setOf(
             "EUR", "USD", "GBP", "CHF", "ARS", "BRL", "BOB", "CLP", "COP", "CRC", "CUP",

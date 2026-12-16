@@ -45,6 +45,16 @@
     <TextView style="@style/Label" android:text="@string/lbl_methods" />
     <TextView android:id="@+id/methods" style="@style/Picker" />
 
-    <TextView style="@style/Label" android:text="@string/lbl_nodes" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:gravity="center_vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="12sp" android:textColor="@color/muted" android:textStyle="bold"
+            android:text="@string/lbl_nodes" />
+        <TextView android:id="@+id/nodesWarning" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginStart="8dp"
+            android:paddingStart="6dp" android:paddingEnd="6dp" android:text="⚠️"
+            android:textSize="16sp" android:visibility="gone"
+            android:contentDescription="@string/danger_title" />
+    </LinearLayout>
     <TextView android:id="@+id/nodes" style="@style/Picker" />
 </LinearLayout>

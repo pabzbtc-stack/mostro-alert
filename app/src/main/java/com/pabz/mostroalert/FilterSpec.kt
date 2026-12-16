@@ -16,12 +16,14 @@ data class FilterSpec(
     val maxAmount: String = "",
     val methods: String = ALL,      // métodos habituales (ver PaymentMethods); ALL = todos
     val methodsOther: String = "",  // otros métodos, texto exacto
-    val nodes: String = ALL,        // pubkeys separadas por "|"; ALL = todos; vacío = ninguno
+    val nodes: String = TRUSTED,    // pubkeys separadas por "|"; ALL = todos; TRUSTED = todos los de confianza; vacío = ninguno
 ) {
     val methodsAll get() = methods == ALL
     val nodesAll get() = nodes == ALL
+    val nodesTrusted get() = nodes == TRUSTED
 
-    fun toFilters() = Filters(
+    /** [trusted]: pubkeys de confianza actuales (para la opción "todos los de confianza"). */
+    fun toFilters(trusted: Set<String>) = Filters(
         type = type,
         currencies = split(currencies).map { it.uppercase() }.toSet(),
         minPremium = minPremium.num(),
@@ -30,7 +32,7 @@ data class FilterSpec(
         maxAmount = maxAmount.num(),
         methods = if (methodsAll) emptyList() else PaymentMethods.keywords(split(methods)),
         methodsExact = if (methodsAll) emptySet() else split(methodsOther).map { it.lowercase() }.toSet(),
-        nodes = if (nodesAll) emptySet() else split(nodes).toSet(),
+        nodes = when { nodesAll -> emptySet(); nodesTrusted -> trusted; else -> split(nodes).toSet() },
         methodsAll = methodsAll,
         nodesAll = nodesAll,
     )
@@ -50,7 +52,8 @@ data class FilterSpec(
             val pm = split(methods).map { PaymentMethods.label(c, it) } + split(methodsOther)
             parts += if (pm.isEmpty()) c.str(R.string.s_no_methods) else pm.joinToString(", ")
         }
-        if (!nodesAll) {
+        if (nodesTrusted) parts += c.str(R.string.all_trusted_nodes)
+        else if (!nodesAll) {
             val p = Prefs(c)
             val n = split(nodes).map { p.nodeName(it) }
             parts += if (n.isEmpty()) c.str(R.string.s_no_nodes) else c.str(R.string.s_nodes, n.joinToString(", "))
@@ -67,8 +70,10 @@ data class FilterSpec(
     companion object {
         /** Valor especial: todas las opciones (incluidas las que aparezcan más adelante). */
         const val ALL = "*"
+        /** Valor especial: todos los nodos de confianza (se actualiza con la lista de mostro.community). */
+        const val TRUSTED = "trusted"
 
-        fun split(s: String) = if (s == ALL) emptyList() else s.split("|").map { it.trim() }.filter { it.isNotEmpty() }
+        fun split(s: String) = if (s == ALL || s == TRUSTED) emptyList() else s.split("|").map { it.trim() }.filter { it.isNotEmpty() }
 
         private fun String.num(): Double? = trim().replace(",", ".").toDoubleOrNull()
 

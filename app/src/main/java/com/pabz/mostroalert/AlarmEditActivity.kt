@@ -74,7 +74,7 @@ class AlarmEditActivity : BaseActivity() {
         summary.visibility = View.VISIBLE
         summary.text = str(R.string.querying)
         list.removeAllViews()
-        val f = form.read().toFilters()
+        val f = form.read().toFilters(prefs.trustedPubkeys)
         scope.launch {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             val matching = res.orders.filter { f.matches(it) }

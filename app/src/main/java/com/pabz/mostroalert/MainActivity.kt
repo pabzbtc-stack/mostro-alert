@@ -194,7 +194,7 @@ class MainActivity : BaseActivity() {
         scope.launch {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             prefs.remember(res.orders)
-            val f = spec.toFilters()
+            val f = spec.toFilters(prefs.trustedPubkeys)
             val matching = res.orders.filter { f.matches(it) }
             summary.text = str(R.string.search_result, matching.size, res.orders.size, res.okRelays, prefs.relays.size)
             OrderViews.fill(this@MainActivity, list, matching, prefs.relays)
