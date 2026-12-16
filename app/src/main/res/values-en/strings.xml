@@ -72,7 +72,7 @@
     <string name="check_no_relay">%1$s · no relay responded</string>
     <string name="check_result">%1$s · %2$d orders, %3$d new alerts · %4$d/%5$d relays</string>
     <string name="channel_name">New orders</string>
-    <string name="notif_title">%1$s: %2$s %3$s · premium %4$s</string>
+    <string name="notif_title">%1$s: %2$s · premium %3$s</string>
     <string name="d_alarm">🔔 Alarm: %1$s</string>
     <string name="no_method">No method given</string>
     <string name="d_node">🏛 Node: %1$s</string>

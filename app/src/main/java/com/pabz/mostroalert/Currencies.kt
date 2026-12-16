@@ -9,7 +9,7 @@ object Currencies {
         "EUR" to "€", "USD" to "$", "GBP" to "£", "CHF" to "CHF", "ARS" to "$", "BRL" to "R$",
         "BOB" to "Bs", "CLP" to "$", "COP" to "$", "CRC" to "₡", "CUP" to "$", "DOP" to "RD$",
         "GTQ" to "Q", "MXN" to "$", "NIO" to "C$", "PEN" to "S/", "PYG" to "₲", "UYU" to "\$U",
-        "VES" to "Bs.", "USDT" to "₮", "BTC" to "₿", "JPY" to "¥", "CNY" to "¥", "INR" to "₹",
+        "VES" to "Bs.", "USDT" to "₮", "BTC" to "sats", "JPY" to "¥", "CNY" to "¥", "INR" to "₹",
         "KRW" to "₩", "RUB" to "₽", "TRY" to "₺", "NGN" to "₦", "KES" to "KSh", "ZAR" to "R",
         "CAD" to "$", "AUD" to "$", "NZD" to "$", "PHP" to "₱", "UAH" to "₴", "PLN" to "zł",
         "CZK" to "Kč", "SEK" to "kr", "NOK" to "kr", "DKK" to "kr", "HUF" to "Ft", "ILS" to "₪",
@@ -30,8 +30,8 @@ object Currencies {
     fun symbol(code: String): String = SYMBOLS[code]
         ?: try { Currency.getInstance(code).getSymbol(Locale.getDefault()) } catch (_: Exception) { code }
 
-    /** El euro se escribe con el símbolo detrás del importe; el resto, delante. */
-    fun symbolAfter(code: String) = code == "EUR"
+    /** El euro y los sats (BTC) se escriben detrás del importe; el resto, delante. */
+    fun symbolAfter(code: String) = code == "EUR" || code == "BTC"
 
     fun name(code: String): String = when (code) {
         "BTC" -> "Bitcoin on-chain"

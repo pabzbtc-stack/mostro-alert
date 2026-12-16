@@ -88,7 +88,7 @@ object Checker {
         )
         val hasMostro = canOpenInMostro(context, o, relays)
 
-        val title = context.str(R.string.notif_title, o.actionText(context), o.amountText, o.currency, o.premiumText)
+        val title = context.str(R.string.notif_title, o.actionText(context), o.amountWithCurrency, o.premiumText)
         val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         val details = buildList {
             add(context.str(R.string.d_alarm, alarmNames.joinToString(", ")))

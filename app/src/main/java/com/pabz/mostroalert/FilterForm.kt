@@ -36,6 +36,10 @@ class FilterForm(
     private fun edit(id: Int) = root.findViewById<EditText>(id)
     private fun text(id: Int) = root.findViewById<TextView>(id)
 
+    private val locale = activity.resources.configuration.locales[0]
+    private val minAmount = AmountFormatter(edit(R.id.minAmount), locale)
+    private val maxAmount = AmountFormatter(edit(R.id.maxAmount), locale)
+
     init {
         text(R.id.currencies).setOnClickListener { pickCurrencies() }
         text(R.id.methods).setOnClickListener { pickMethods() }
@@ -60,8 +64,8 @@ class FilterForm(
         nodes = spec.nodes
         edit(R.id.minPremium).setText(spec.minPremium)
         edit(R.id.maxPremium).setText(spec.maxPremium)
-        edit(R.id.minAmount).setText(spec.minAmount)
-        edit(R.id.maxAmount).setText(spec.maxAmount)
+        minAmount.setValue(spec.minAmount)
+        maxAmount.setValue(spec.maxAmount)
         showPicks()
     }
 
@@ -72,8 +76,8 @@ class FilterForm(
         currencies = currencies,
         minPremium = edit(R.id.minPremium).text.toString().trim(),
         maxPremium = edit(R.id.maxPremium).text.toString().trim(),
-        minAmount = edit(R.id.minAmount).text.toString().trim(),
-        maxAmount = edit(R.id.maxAmount).text.toString().trim(),
+        minAmount = minAmount.value(),
+        maxAmount = maxAmount.value(),
         methods = methods,
         methodsOther = methodsOther,
         nodes = nodes,

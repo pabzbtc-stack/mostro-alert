@@ -72,7 +72,7 @@
     <string name="check_no_relay">%1$s · ningún relay respondió</string>
     <string name="check_result">%1$s · %2$d órdenes, %3$d avisos nuevos · %4$d/%5$d relays</string>
     <string name="channel_name">Órdenes nuevas</string>
-    <string name="notif_title">%1$s: %2$s %3$s · prima %4$s</string>
+    <string name="notif_title">%1$s: %2$s · prima %3$s</string>
     <string name="d_alarm">🔔 Alarma: %1$s</string>
     <string name="no_method">Sin método indicado</string>
     <string name="d_node">🏛 Nodo: %1$s</string>

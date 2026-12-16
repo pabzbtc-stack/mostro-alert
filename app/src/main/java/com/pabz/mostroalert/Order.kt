@@ -28,8 +28,13 @@ data class Order(
 ) {
     val key: String get() = "$pubkey:$id"
 
+    /** Importe con separador de miles según el idioma (1.000 en español, 1,000 en inglés). */
     val amountText: String
-        get() = if (faMin == faMax) fmt(faMin) else "${fmt(faMin)}–${fmt(faMax)}"
+        get() = if (faMin == faMax) fmtAmount(faMin) else "${fmtAmount(faMin)}–${fmtAmount(faMax)}"
+
+    /** Importe con su moneda; las órdenes en BTC van en satoshis ("sats"). */
+    val amountWithCurrency: String
+        get() = if (currency == "BTC") "$amountText sats" else "$amountText $currency"
 
     val premiumText: String
         get() = (if (premium > 0) "+" else "") + fmt(premium) + "%"
@@ -51,6 +56,14 @@ data class Order(
         c.str(if (type == "sell") R.string.buy_btc else R.string.sell_btc)
 
     companion object {
+        private fun fmtAmount(d: Double): String {
+            val nf = java.text.NumberFormat.getNumberInstance()
+            nf.isGroupingUsed = true
+            nf.maximumFractionDigits = if (d == Math.floor(d)) 0 else 2
+            nf.minimumFractionDigits = nf.maximumFractionDigits
+            return nf.format(d)
+        }
+
         private fun fmt(d: Double): String =
             if (d == Math.floor(d)) d.toLong().toString() else "%.2f".format(d)
 

@@ -26,7 +26,7 @@ object OrderViews {
                 else -> Color.parseColor("#616161")
             }
         )
-        v.findViewById<TextView>(R.id.amount).text = "${o.amountText} ${o.currency}"
+        v.findViewById<TextView>(R.id.amount).text = o.amountWithCurrency
 
         val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         val lines = mutableListOf<String>()

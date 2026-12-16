@@ -22,14 +22,14 @@
             <TextView android:id="@+id/minPrefix" style="@style/Affix" />
             <EditText android:id="@+id/minAmount" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="wrap_content" android:textColor="@color/text"
-                android:hint="@string/min_m" android:inputType="numberDecimal" />
+                android:hint="@string/min_m" android:inputType="numberDecimal" android:digits="0123456789.," />
             <TextView android:id="@+id/minSuffix" style="@style/Affix" />
         </LinearLayout>
         <LinearLayout style="@style/Half" android:layout_marginStart="12dp" android:gravity="center_vertical">
             <TextView android:id="@+id/maxPrefix" style="@style/Affix" />
             <EditText android:id="@+id/maxAmount" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="wrap_content" android:textColor="@color/text"
-                android:hint="@string/max_m" android:inputType="numberDecimal" />
+                android:hint="@string/max_m" android:inputType="numberDecimal" android:digits="0123456789.," />
             <TextView android:id="@+id/maxSuffix" style="@style/Affix" />
         </LinearLayout>
     </LinearLayout>
