@@ -13,15 +13,25 @@
             android:text="@string/sell_btc" />
     </RadioGroup>
 
-    <TextView style="@style/Label" android:text="@string/lbl_currencies" />
+    <TextView style="@style/Label" android:text="@string/lbl_currency" />
     <TextView android:id="@+id/currencies" style="@style/Picker" />
 
     <TextView style="@style/Label" android:text="@string/lbl_amount" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <EditText android:id="@+id/minAmount" style="@style/Half" android:hint="@string/min_m"
-            android:inputType="numberDecimal" />
-        <EditText android:id="@+id/maxAmount" style="@style/Half" android:layout_marginStart="12dp"
-            android:hint="@string/max_m" android:inputType="numberDecimal" />
+        <LinearLayout style="@style/Half" android:gravity="center_vertical">
+            <TextView android:id="@+id/minPrefix" style="@style/Affix" />
+            <EditText android:id="@+id/minAmount" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:textColor="@color/text"
+                android:hint="@string/min_m" android:inputType="numberDecimal" />
+            <TextView android:id="@+id/minSuffix" style="@style/Affix" />
+        </LinearLayout>
+        <LinearLayout style="@style/Half" android:layout_marginStart="12dp" android:gravity="center_vertical">
+            <TextView android:id="@+id/maxPrefix" style="@style/Affix" />
+            <EditText android:id="@+id/maxAmount" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:textColor="@color/text"
+                android:hint="@string/max_m" android:inputType="numberDecimal" />
+            <TextView android:id="@+id/maxSuffix" style="@style/Affix" />
+        </LinearLayout>
     </LinearLayout>
 
     <TextView style="@style/Label" android:text="@string/lbl_premium" />

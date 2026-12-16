@@ -20,7 +20,7 @@
     <string name="frequency_help">Cuanto más corto, antes te enteras de una orden nueva y más batería gasta. Con el móvil en reposo, Android puede retrasar algunas revisiones.</string>
     <string name="frequency">Frecuencia de búsqueda</string>
     <string name="save_alarm">Guardar alarma</string>
-    <string name="lbl_amount">IMPORTE (EN LA MONEDA ELEGIDA)</string>
+    <string name="lbl_amount">IMPORTE</string>
     <string name="mode_system">Igual que el sistema</string>
     <string name="relays_help">La app consulta todos estos relays y junta las órdenes que encuentra.</string>
     <string name="sec_my_alarms">MIS ALARMAS</string>
@@ -127,4 +127,6 @@
     <string name="status_no_alarms">En pausa: no hay ninguna alarma activa, la app no funciona en segundo plano</string>
     <string name="frequency_inactive">Desactivada: activa al menos una alarma (y \"Vigilar órdenes nuevas\") para que la app revise los relays en segundo plano.</string>
     <string name="off_suffix">(sin alarmas activas)</string>
+    <string name="lbl_currency">MONEDA</string>
+    <string name="currency">Moneda</string>
 </resources>

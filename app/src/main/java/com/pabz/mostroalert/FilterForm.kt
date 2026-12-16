@@ -37,7 +37,8 @@ class FilterForm(
         root.findViewById<RadioGroup>(R.id.type).check(
             when (spec.type) { "sell" -> R.id.typeSell; "buy" -> R.id.typeBuy; else -> R.id.typeAny }
         )
-        currencies = spec.currencies
+        // Ahora solo se elige una moneda: si había varias guardadas, nos quedamos con la primera.
+        currencies = FilterSpec.split(spec.currencies).firstOrNull() ?: ""
         methods = spec.methods
         methodsOther = spec.methodsOther
         nodes = spec.nodes
@@ -68,7 +69,8 @@ class FilterForm(
         }
         val all = activity.str(R.string.all_f)
         val allM = activity.str(R.string.all_m)
-        show(R.id.currencies, FilterSpec.split(currencies), all)
+        text(R.id.currencies).text = if (currencies.isEmpty()) all else Currencies.label(currencies)
+        showAffixes()
         show(R.id.methods, FilterSpec.split(methods).map { PaymentMethods.label(activity, it) } + FilterSpec.split(methodsOther), allM)
         show(R.id.nodes, FilterSpec.split(nodes), allM)
     }
@@ -84,9 +86,33 @@ class FilterForm(
         }
     }
 
+    /** Símbolo de la moneda delante del importe (o detrás, en el caso del euro). */
+    private fun showAffixes() {
+        val code = currencies
+        val sym = if (code.isEmpty()) "" else Currencies.symbol(code)
+        val after = Currencies.symbolAfter(code)
+        for ((pre, suf) in listOf(R.id.minPrefix to R.id.minSuffix, R.id.maxPrefix to R.id.maxSuffix)) {
+            text(pre).text = sym
+            text(suf).text = sym
+            text(pre).visibility = if (sym.isNotEmpty() && !after) View.VISIBLE else View.GONE
+            text(suf).visibility = if (sym.isNotEmpty() && after) View.VISIBLE else View.GONE
+        }
+    }
+
+    /** Lista de una sola moneda, con su bandera. */
     private fun pickCurrencies() = withKnown {
-        val options = (COMMON_CURRENCIES + prefs.knownCurrencies).toSortedSet().toList()
-        multiPick(activity.str(R.string.currencies), options, currencies) { currencies = it; showPicks() }
+        val options = (COMMON_CURRENCIES + prefs.knownCurrencies).filter { it.isNotBlank() }.toSortedSet().toList()
+        val current = options.indexOf(currencies)
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.currency)
+            .setSingleChoiceItems(options.map { Currencies.label(it) }.toTypedArray(), current) { d, i ->
+                currencies = options[i]
+                showPicks()
+                d.dismiss()
+            }
+            .setNeutralButton(R.string.clear_filter) { _, _ -> currencies = ""; showPicks() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun pickNodes() = withKnown {
@@ -129,7 +155,7 @@ class FilterForm(
     companion object {
         val COMMON_CURRENCIES = setOf(
             "EUR", "USD", "GBP", "CHF", "ARS", "BRL", "BOB", "CLP", "COP", "CRC", "CUP",
-            "DOP", "GTQ", "MXN", "NIO", "PEN", "PYG", "UYU", "VES", "USDT"
+            "DOP", "GTQ", "MXN", "NIO", "PEN", "PYG", "UYU", "VES", "USDT", "BTC"
         )
     }
 }

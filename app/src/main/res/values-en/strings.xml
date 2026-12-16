@@ -20,7 +20,7 @@
     <string name="frequency_help">The shorter it is, the sooner you hear about a new order and the more battery it uses. While the phone is idle, Android may delay some checks.</string>
     <string name="frequency">Search frequency</string>
     <string name="save_alarm">Save alarm</string>
-    <string name="lbl_amount">AMOUNT (IN THE CHOSEN CURRENCY)</string>
+    <string name="lbl_amount">AMOUNT</string>
     <string name="mode_system">Same as system</string>
     <string name="relays_help">The app queries all these relays and merges the orders it finds.</string>
     <string name="sec_my_alarms">MY ALARMS</string>
@@ -127,4 +127,6 @@
     <string name="status_no_alarms">Paused: no alarm is active, the app does not run in the background</string>
     <string name="frequency_inactive">Disabled: turn on at least one alarm (and \"Watch for new orders\") for the app to check the relays in the background.</string>
     <string name="off_suffix">(no active alarms)</string>
+    <string name="lbl_currency">CURRENCY</string>
+    <string name="currency">Currency</string>
 </resources>
