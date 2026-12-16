@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.app.ActionBar
 import android.app.AlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,6 +39,7 @@ class MainActivity : BaseActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
 
+        setupActionBar()
         form = FilterForm(this, findViewById(R.id.searchForm), scope)
         form.load(prefs.searchSpec)
         findViewById<Button>(R.id.search).setOnClickListener { search() }
@@ -46,6 +48,21 @@ class MainActivity : BaseActivity() {
         findViewById<Button>(R.id.searchToAlarm).setOnClickListener {
             prefs.searchSpec = form.read()
             startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_FROM_SEARCH, true))
+        }
+    }
+
+    /** Título centrado y logo de la app a la izquierda, que abre las alarmas. */
+    private fun setupActionBar() {
+        val bar = actionBar ?: return
+        bar.setDisplayShowTitleEnabled(false)
+        bar.setDisplayShowHomeEnabled(false)
+        bar.setDisplayShowCustomEnabled(true)
+        val v = layoutInflater.inflate(R.layout.actionbar_main, null)
+        bar.setCustomView(v, ActionBar.LayoutParams(
+            ActionBar.LayoutParams.MATCH_PARENT, ActionBar.LayoutParams.MATCH_PARENT
+        ))
+        v.findViewById<View>(R.id.abLogo).setOnClickListener {
+            startActivity(Intent(this, AlarmsActivity::class.java))
         }
     }
 
