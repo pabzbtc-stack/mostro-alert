@@ -14,7 +14,7 @@
             android:textSize="13sp" />
 
         <TextView style="@style/Label" android:text="Revisar cada (minutos)" />
-        <EditText android:id="@+id/interval" style="@style/Field" android:inputType="number" />
+        <Spinner android:id="@+id/interval" style="@style/Field" />
 
         <TextView style="@style/Label" android:text="Tipo de orden" />
         <RadioGroup android:id="@+id/type" android:layout_width="match_parent"
@@ -27,8 +27,8 @@
                 android:layout_height="wrap_content" android:text="Compran BTC (yo vendo)" />
         </RadioGroup>
 
-        <TextView style="@style/Label" android:text="Monedas (ej: EUR, USD). Vacío = todas" />
-        <EditText android:id="@+id/currencies" style="@style/Field" android:inputType="textCapCharacters" />
+        <TextView style="@style/Label" android:text="Monedas" />
+        <TextView android:id="@+id/currencies" style="@style/Picker" />
 
         <TextView style="@style/Label" android:text="Prima (%) mínima y máxima" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
@@ -49,8 +49,8 @@
         <TextView style="@style/Label" android:text="Métodos de pago (ej: SEPA, Bizum). Vacío = todos" />
         <EditText android:id="@+id/methods" style="@style/Field" android:inputType="text" />
 
-        <TextView style="@style/Label" android:text="Nodos Mostro (ej: Europa, NostroMostro). Vacío = todos" />
-        <EditText android:id="@+id/nodes" style="@style/Field" android:inputType="text" />
+        <TextView style="@style/Label" android:text="Nodos Mostro" />
+        <TextView android:id="@+id/nodes" style="@style/Picker" />
 
         <TextView style="@style/Label" android:text="Relays (uno por línea)" />
         <EditText android:id="@+id/relays" style="@style/Field" android:inputType="textMultiLine|textUri"

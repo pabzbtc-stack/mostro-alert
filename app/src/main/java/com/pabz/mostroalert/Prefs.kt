@@ -51,14 +51,37 @@ class Prefs(context: Context) {
     val filters: Filters
         get() = Filters(
             type = fType,
-            currencies = Filters.list(fCurrencies).map { it.uppercase() }.toSet(),
+            currencies = fCurrencies.split("|", ",").map { it.trim() }.filter { it.isNotEmpty() }.map { it.uppercase() }.toSet(),
             minPremium = fMinPremium.num(),
             maxPremium = fMaxPremium.num(),
             minAmount = fMinAmount.num(),
             maxAmount = fMaxAmount.num(),
             methods = Filters.list(fMethods),
-            nodes = Filters.list(fNodes),
+            nodes = splitList(fNodes).map { it.lowercase() }.toSet(),
         )
+
+    /** Monedas y nodos vistos en las órdenes, para ofrecerlos en las listas. */
+    var knownCurrencies: Set<String>
+        get() = sp.getStringSet("known_cur", emptySet())!!
+        set(v) = sp.edit().putStringSet("known_cur", v).apply()
+    var knownNodes: Set<String>
+        get() = sp.getStringSet("known_nodes", emptySet())!!
+        set(v) = sp.edit().putStringSet("known_nodes", v).apply()
+
+    /** Versión 1 guardaba monedas y nodos como texto libre: lo convertimos al formato de listas. */
+    fun migrate() {
+        if (sp.getInt("schema", 1) >= 2) return
+        fCurrencies = fCurrencies.split(",", "|").map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+            .joinToString("|")
+        fNodes = ""
+        sp.edit().putInt("schema", 2).apply()
+    }
+
+    fun remember(orders: List<Order>) {
+        if (orders.isEmpty()) return
+        knownCurrencies = knownCurrencies + orders.map { it.currency }.filter { it.isNotBlank() }
+        knownNodes = knownNodes + orders.map { it.node }.filter { it.isNotBlank() }
+    }
 
     var lastCheck: String
         get() = sp.getString("last_check", "")!!
@@ -76,6 +99,9 @@ class Prefs(context: Context) {
     var initialized: Boolean
         get() = sp.getBoolean("initialized", false)
         set(v) = sp.edit().putBoolean("initialized", v).apply()
+
+    // Separador "|" porque los nombres de nodo pueden llevar comas.
+    private fun splitList(text: String) = text.split("|").map { it.trim() }.filter { it.isNotEmpty() }
 
     private fun String.num(): Double? = trim().replace(",", ".").toDoubleOrNull()
 

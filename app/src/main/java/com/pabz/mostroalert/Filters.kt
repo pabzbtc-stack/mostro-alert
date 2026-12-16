@@ -9,7 +9,7 @@ data class Filters(
     val minAmount: Double? = null,
     val maxAmount: Double? = null,
     val methods: List<String> = emptyList(), // palabras clave, basta con que coincida una
-    val nodes: List<String> = emptyList(),   // palabras clave del nombre del nodo
+    val nodes: Set<String> = emptySet(),     // nombres exactos de nodo (en minúsculas)
 ) {
     fun matches(o: Order): Boolean {
         if (type.isNotEmpty() && o.type != type) return false
@@ -24,8 +24,7 @@ data class Filters(
             if (methods.none { k -> pm.any { it.contains(k) } }) return false
         }
         if (nodes.isNotEmpty()) {
-            val n = o.node.lowercase()
-            if (nodes.none { n.contains(it) }) return false
+            if (o.node.lowercase() !in nodes) return false
         }
         return true
     }

@@ -37,6 +37,7 @@ object Checker {
             return Outcome(emptyList(), emptyList(), emptyList(), 0)
         }
 
+        prefs.remember(res.orders)
         val seen = prefs.seen
         val fresh = if (prefs.initialized) matching.filter { it.key !in seen } else emptyList()
         for (o in res.orders) seen[o.key] = now
