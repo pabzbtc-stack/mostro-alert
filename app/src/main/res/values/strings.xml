@@ -223,4 +223,5 @@
     <string name="mk_trade_now">Hoy valen %1$s (%2$s)</string>
     <string name="mk_delete_title">Borrar compra</string>
     <string name="mk_delete_q">¿Quitar del registro la compra de %1$s (%2$s)?</string>
+    <string name="mk_scan_detail">Revisadas %1$d claves · %2$d mensajes descifrados · %3$d órdenes · %4$d compras completadas. Los relays solo guardan los mensajes de Mostro unos 30 días.</string>
 </resources>

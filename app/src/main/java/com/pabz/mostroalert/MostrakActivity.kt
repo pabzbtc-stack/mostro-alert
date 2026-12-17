@@ -124,7 +124,8 @@ class MostrakActivity : BaseActivity() {
             status.text = when {
                 res == null -> str(R.string.mk_scan_error)
                 res.okRelays == 0 -> str(R.string.mk_scan_no_relay)
-                else -> str(R.string.mk_scan_done, res.newTrades, res.total, res.lastIndex)
+                else -> str(R.string.mk_scan_done, res.newTrades, res.total, res.lastIndex) + "\n" +
+                    str(R.string.mk_scan_detail, res.scanned, res.messages, res.orders, res.buys)
             }
         }
     }

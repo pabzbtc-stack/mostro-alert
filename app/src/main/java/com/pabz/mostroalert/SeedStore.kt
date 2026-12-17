@@ -21,18 +21,43 @@ object SeedStore {
 
     private fun sp(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun secretKey(): SecretKey {
+    private fun secretKey(): SecretKey = keyFor(ALIAS)
+
+    private const val DATA_ALIAS = "mostrak_data_key"
+    private const val DATA_KEY = "data"
+
+    private fun keyFor(alias: String): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (ks.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+        (ks.getEntry(alias, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         gen.init(
-            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256)
                 .build()
         )
         return gen.generateKey()
+    }
+
+    /** Datos de MOSTRAK (compras, etc.) cifrados con su propia clave del Keystore. */
+    fun saveData(c: Context, plain: String) {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, keyFor(DATA_ALIAS))
+        val ct = cipher.doFinal(plain.toByteArray())
+        val enc = Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(ct, Base64.NO_WRAP)
+        sp(c).edit().putString(DATA_KEY, enc).commit()
+    }
+
+    fun loadData(c: Context): String? = try {
+        val (iv, ct) = sp(c).getString(DATA_KEY, null)!!.split(":").map { Base64.decode(it, Base64.NO_WRAP) }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, keyFor(DATA_ALIAS), GCMParameterSpec(128, iv))
+        String(cipher.doFinal(ct))
+    } catch (e: Exception) { null }
+
+    fun clearData(c: Context) {
+        sp(c).edit().remove(DATA_KEY).commit()
     }
 
     fun has(c: Context) = sp(c).contains(KEY)
@@ -54,7 +79,7 @@ object SeedStore {
     } catch (e: Exception) { null }
 
     fun clear(c: Context) {
-        sp(c).edit().clear().commit()
+        sp(c).edit().remove(KEY).commit()
         try {
             KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(ALIAS)
         } catch (_: Exception) { }

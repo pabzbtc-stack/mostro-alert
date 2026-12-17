@@ -32,11 +32,17 @@ data class Trade(
  */
 object Mostrak {
     private const val ACCOUNT_PATH = "m/44'/1237'/38383'/0"
-    private const val BATCH = 10
-    private const val GAP = 20
-    private const val MAX_INDEX = 2000
+    private const val BATCH = 50
+    /** Siempre se revisan al menos estas claves: las operaciones antiguas pueden haber desaparecido de los relays. */
+    private const val MIN_SCAN = 300
+    /** Claves seguidas sin mensajes tras la última activa antes de parar. */
+    private const val GAP = 50
+    private const val MAX_INDEX = 3000
 
-    class ScanResult(val newTrades: Int, val total: Int, val lastIndex: Int, val okRelays: Int)
+    class ScanResult(
+        val newTrades: Int, val total: Int, val lastIndex: Int, val okRelays: Int,
+        val scanned: Int, val messages: Int, val orders: Int, val buys: Int,
+    )
 
     /** Datos que vamos juntando de cada orden a partir de sus mensajes. */
     private class Acc(val id: String) {
@@ -63,8 +69,10 @@ object Mostrak {
 
         var lastActive = 0
         var okRelays = 0
+        var messages = 0
         var start = 1
-        while (start <= MAX_INDEX && start <= lastActive + GAP + 1) {
+        val minScan = maxOf(MIN_SCAN, prefs.mostrakLastIndex + GAP)
+        while (start <= MAX_INDEX && (start <= minScan || start <= lastActive + GAP + 1)) {
             val keys = HashMap<String, Key>()
             for (i in start until start + BATCH) {
                 val k = account.child(i.toLong()).key
@@ -73,11 +81,11 @@ object Mostrak {
             val pubs = JSONArray(keys.keys.toList())
             val incoming = JSONObject().put("kinds", JSONArray().put(14).put(1059)).put("#p", pubs).put("limit", 2000)
             val outgoing = JSONObject().put("kinds", JSONArray().put(14)).put("authors", pubs).put("limit", 2000)
-            val (inEv, ok1) = NostrClient.query(relays, incoming)
-            val (outEv, ok2) = NostrClient.query(relays, outgoing)
-            okRelays = maxOf(okRelays, ok1, ok2)
-            for (ev in inEv + outEv) {
+            val (events, ok) = NostrClient.query(relays, listOf(incoming, outgoing), 15000)
+            okRelays = maxOf(okRelays, ok)
+            for (ev in events) {
                 val m = try { open(ev, keys, ::conv) } catch (e: Exception) { null } ?: continue
+                messages++
                 lastActive = maxOf(lastActive, m.index)
                 absorb(accs, m)
             }
@@ -121,7 +129,10 @@ object Mostrak {
         prefs.mostrakTrades = merged.filter { it.orderId !in deleted }.sortedByDescending { it.at }
         prefs.mostrakLastIndex = maxOf(prefs.mostrakLastIndex, lastActive)
         prefs.mostrakLastScan = System.currentTimeMillis()
-        return ScanResult(found.count { it.orderId !in known }, prefs.mostrakTrades.size, lastActive, okRelays)
+        return ScanResult(
+            found.count { it.orderId !in known }, prefs.mostrakTrades.size, lastActive, okRelays,
+            start - 1, messages, accs.size, buys.size,
+        )
     }
 
     private class Msg(val index: Int, val fromMe: Boolean, val node: String, val at: Long, val body: JSONArray)

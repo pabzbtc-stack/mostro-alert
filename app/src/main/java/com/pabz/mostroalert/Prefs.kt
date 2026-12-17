@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 class Prefs(context: Context) {
+    private val appContext: Context = context.applicationContext ?: context
     private val sp = context.getSharedPreferences("mostroalert", Context.MODE_PRIVATE)
 
     /** Interruptor general de las alarmas. */
@@ -78,31 +79,58 @@ class Prefs(context: Context) {
         if (fresh.isNotEmpty()) nodeFees = nodeFees + fresh
     }
 
+    /**
+     * Estado de MOSTRAK (compras, órdenes quitadas, último índice y última búsqueda).
+     * Se guarda cifrado con AES-256-GCM y una clave del Android Keystore, fuera de la copia de seguridad.
+     */
+    private fun mkState(): JSONObject {
+        val raw = SeedStore.loadData(appContext)
+        if (raw != null) return try { JSONObject(raw) } catch (e: Exception) { JSONObject() }
+        // Migración: datos de la versión anterior, guardados sin cifrar.
+        val st = JSONObject()
+        if (sp.contains("mostrak_trades") || sp.contains("mostrak_last_scan")) {
+            st.put("trades", JSONArray(sp.getString("mostrak_trades", "[]")))
+            st.put("deleted", JSONArray(sp.getStringSet("mostrak_deleted", emptySet())!!.toList()))
+            st.put("lastIndex", sp.getInt("mostrak_last_index", 0))
+            st.put("lastScan", sp.getLong("mostrak_last_scan", 0L))
+            SeedStore.saveData(appContext, st.toString())
+            sp.edit().remove("mostrak_trades").remove("mostrak_deleted")
+                .remove("mostrak_last_index").remove("mostrak_last_scan").apply()
+        }
+        return st
+    }
+
+    private fun mkEdit(block: (JSONObject) -> Unit) {
+        val st = mkState()
+        block(st)
+        SeedStore.saveData(appContext, st.toString())
+    }
+
     /** Compras registradas en MOSTRAK. */
     var mostrakTrades: List<Trade>
         get() = try {
-            val arr = JSONArray(sp.getString("mostrak_trades", "[]"))
+            val arr = mkState().optJSONArray("trades") ?: JSONArray()
             (0 until arr.length()).map { Trade.fromJson(arr.getJSONObject(it)) }
         } catch (e: Exception) { emptyList() }
-        set(v) = sp.edit().putString("mostrak_trades", JSONArray(v.map { it.toJson() }).toString()).apply()
+        set(v) = mkEdit { it.put("trades", JSONArray(v.map { t -> t.toJson() })) }
 
     /** Órdenes que el usuario quitó a mano, para no volver a añadirlas al buscar. */
     var mostrakDeleted: Set<String>
-        get() = sp.getStringSet("mostrak_deleted", emptySet())!!.toSet()
-        set(v) = sp.edit().putStringSet("mostrak_deleted", v).apply()
+        get() {
+            val arr = mkState().optJSONArray("deleted") ?: return emptySet()
+            return (0 until arr.length()).map { arr.getString(it) }.toSet()
+        }
+        set(v) = mkEdit { it.put("deleted", JSONArray(v.toList())) }
 
     var mostrakLastIndex: Int
-        get() = sp.getInt("mostrak_last_index", 0)
-        set(v) = sp.edit().putInt("mostrak_last_index", v).apply()
+        get() = mkState().optInt("lastIndex", 0)
+        set(v) = mkEdit { it.put("lastIndex", v) }
 
     var mostrakLastScan: Long
-        get() = sp.getLong("mostrak_last_scan", 0L)
-        set(v) = sp.edit().putLong("mostrak_last_scan", v).apply()
+        get() = mkState().optLong("lastScan", 0L)
+        set(v) = mkEdit { it.put("lastScan", v) }
 
-    fun clearMostrak() {
-        sp.edit().remove("mostrak_trades").remove("mostrak_deleted")
-            .remove("mostrak_last_index").remove("mostrak_last_scan").apply()
-    }
+    fun clearMostrak() = SeedStore.clearData(appContext)
 
     /** Parámetros de la sección de búsqueda. */
     var searchSpec: FilterSpec

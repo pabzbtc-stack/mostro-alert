@@ -223,4 +223,5 @@
     <string name="mk_trade_now">Worth %1$s today (%2$s)</string>
     <string name="mk_delete_title">Delete purchase</string>
     <string name="mk_delete_q">Remove the purchase of %1$s (%2$s) from the log?</string>
+    <string name="mk_scan_detail">Checked %1$d keys · %2$d messages decrypted · %3$d orders · %4$d completed purchases. Relays keep Mostro messages for about 30 days only.</string>
 </resources>

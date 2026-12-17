@@ -151,21 +151,30 @@ object NostrClient {
 
     /** Consulta un filtro en todos los relays; devuelve los eventos sin duplicados y cuántos relays respondieron. */
     suspend fun query(relays: List<String>, filter: JSONObject, timeoutMs: Long = 10000): Pair<List<JSONObject>, Int> =
+        query(relays, listOf(filter), timeoutMs)
+
+    /** Igual, con varios filtros en la misma consulta (REQ con varios filtros). */
+    suspend fun query(relays: List<String>, filters: List<JSONObject>, timeoutMs: Long = 10000): Pair<List<JSONObject>, Int> =
         coroutineScope {
-            val per = relays.map { url -> async { fetchRelay(url, filter, timeoutMs) } }.awaitAll()
+            val per = relays.map { url -> async { fetchRelay(url, filters, timeoutMs) } }.awaitAll()
             val byId = LinkedHashMap<String, JSONObject>()
             per.filterNotNull().flatten().forEach { ev -> byId.putIfAbsent(ev.optString("id"), ev) }
             byId.values.toList() to per.count { it != null }
         }
 
     /** Devuelve los eventos de un relay, o null si no respondió. */
-    private suspend fun fetchRelay(url: String, filter: JSONObject, timeoutMs: Long): List<JSONObject>? {
+    private suspend fun fetchRelay(url: String, filter: JSONObject, timeoutMs: Long): List<JSONObject>? =
+        fetchRelay(url, listOf(filter), timeoutMs)
+
+    private suspend fun fetchRelay(url: String, filters: List<JSONObject>, timeoutMs: Long): List<JSONObject>? {
         val events = ArrayList<JSONObject>()
         val ok = withTimeoutOrNull(timeoutMs) {
             suspendCancellableCoroutine<Boolean> { cont ->
                 val ws = http.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
                     override fun onOpen(webSocket: WebSocket, response: Response) {
-                        webSocket.send(JSONArray().put("REQ").put("mostroalert").put(filter).toString())
+                        val req = JSONArray().put("REQ").put("mostroalert")
+                        filters.forEach { req.put(it) }
+                        webSocket.send(req.toString())
                     }
 
                     override fun onMessage(webSocket: WebSocket, text: String) {
