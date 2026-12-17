@@ -34,10 +34,9 @@ class MostrakActivity : BaseActivity() {
         setContentView(R.layout.activity_mostrak)
         prefs = Prefs(this)
         prices = prefs.cachedPrices
-        findViewById<Button>(R.id.addSeed).setOnClickListener { askSeed() }
+        findViewById<Button>(R.id.addSeed).setOnClickListener { startActivity(android.content.Intent(this, SeedActivity::class.java)) }
         findViewById<Button>(R.id.scan).setOnClickListener { scan() }
         findViewById<Button>(R.id.addManual).setOnClickListener { addManual() }
-        findViewById<Button>(R.id.removeSeed).setOnClickListener { removeSeed() }
         findViewById<View>(R.id.summaryCard).onHold { pickSummaryCurrency() }
         findViewById<View>(R.id.moreTrades).setOnClickListener { toggleTrades() }
     }
@@ -45,6 +44,8 @@ class MostrakActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        // Palabras recién añadidas en Ajustes: primera búsqueda automática.
+        if (SeedStore.has(this) && prefs.mostrakLastScan == 0L) scan()
         scope.launch {
             val r = withContext(Dispatchers.IO) { NostrClient.fetchRates(prefs.relays) }
             if (r != null) {
@@ -52,57 +53,6 @@ class MostrakActivity : BaseActivity() {
                 refresh()
             }
         }
-    }
-
-    // ---------- Palabras de recuperación ----------
-
-    private fun askSeed() {
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        val input = EditText(this).apply {
-            hint = str(R.string.mk_seed_hint)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
-                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-            minLines = 3
-            gravity = Gravity.TOP
-            setTextColor(getColor(R.color.text))
-        }
-        val box = LinearLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
-        val dlg = AlertDialog.Builder(this)
-            .setTitle(R.string.mk_add_seed)
-            .setMessage(R.string.mk_seed_msg)
-            .setView(box)
-            .setPositiveButton(R.string.save, null)
-            .setNegativeButton(R.string.cancel, null)
-            .create()
-        dlg.setOnShowListener {
-            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val phrase = input.text.toString()
-                when (val p = Bip39.problem(phrase)) {
-                    null -> {
-                        SeedStore.save(this, phrase)
-                        input.setText("")
-                        dlg.dismiss()
-                        refresh()
-                        scan()
-                    }
-                    "count" -> input.error = str(R.string.mk_err_count)
-                    "checksum" -> input.error = str(R.string.mk_err_checksum)
-                    else -> input.error = str(R.string.mk_err_word, p)
-                }
-            }
-        }
-        dlg.show()
-    }
-
-    private fun removeSeed() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.mk_remove_seed)
-            .setMessage(R.string.mk_remove_q)
-            .setPositiveButton(R.string.mk_remove_keep) { _, _ -> SeedStore.clear(this); refresh() }
-            .setNeutralButton(R.string.mk_remove_all) { _, _ -> SeedStore.clear(this); prefs.clearMostrak(); refresh() }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun scan() {
@@ -219,7 +169,6 @@ class MostrakActivity : BaseActivity() {
         val trades = prefs.mostrakTrades
         findViewById<View>(R.id.setupCard).visibility = if (hasSeed) View.GONE else View.VISIBLE
         findViewById<View>(R.id.scan).visibility = if (hasSeed) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.removeSeed).visibility = if (hasSeed) View.VISIBLE else View.GONE
         findViewById<View>(R.id.tradesCard).visibility = if (hasSeed || trades.isNotEmpty()) View.VISIBLE else View.GONE
         if (!scanning) {
             val last = prefs.mostrakLastScan

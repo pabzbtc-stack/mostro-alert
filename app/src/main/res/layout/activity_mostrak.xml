@@ -49,8 +49,6 @@
                 android:textColor="@color/muted" android:textSize="12sp" />
             <Button android:id="@+id/scan" style="@style/ButtonPrimary" android:text="@string/mk_scan" />
             <Button android:id="@+id/addManual" style="@style/ButtonSecondary" android:text="@string/mk_add_manual" />
-            <Button android:id="@+id/removeSeed" style="@style/ButtonSecondary" android:background="@drawable/btn_danger"
-                android:textColor="@color/red" android:text="@string/mk_remove_seed" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

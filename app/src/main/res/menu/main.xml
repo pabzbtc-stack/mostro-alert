@@ -2,12 +2,5 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/menu_alarms" android:title="@string/alarms" android:showAsAction="never" />
     <item android:id="@+id/menu_mostrak" android:title="@string/mostrak" android:showAsAction="never" />
-    <item android:id="@+id/menu_settings" android:title="@string/settings" android:showAsAction="never">
-        <menu>
-            <item android:id="@+id/menu_relays" android:title="@string/relays" />
-            <item android:id="@+id/menu_frequency" android:title="@string/frequency" />
-            <item android:id="@+id/menu_mode" android:title="@string/menu_mode" />
-            <item android:id="@+id/menu_language" android:title="@string/language" />
-        </menu>
-    </item>
+    <item android:id="@+id/menu_settings" android:title="@string/settings" android:showAsAction="never" />
 </menu>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingBottom="24dp">
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/SectionTitle" android:text="@string/sec_connection" />
+            <LinearLayout android:id="@+id/listConnection" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/SectionTitle" android:text="@string/sec_app" />
+            <LinearLayout android:id="@+id/listApp" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/SectionTitle" android:text="@string/sec_privacy" />
+            <LinearLayout android:id="@+id/listPrivacy" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

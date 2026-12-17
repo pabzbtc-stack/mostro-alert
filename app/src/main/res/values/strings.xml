@@ -239,4 +239,17 @@
     <string name="mk_d_order">Orden: %1$s</string>
     <string name="mk_d_manual">Añadida a mano</string>
     <string name="settings">Ajustes</string>
+    <string name="sec_connection">CONEXIÓN</string>
+    <string name="sec_app">APLICACIÓN</string>
+    <string name="sec_privacy">PRIVACIDAD</string>
+    <string name="set_relays_sub">%1$d de %2$d activos</string>
+    <string name="seed_title_menu">Palabras secretas</string>
+    <string name="seed_title">PALABRAS SECRETAS</string>
+    <string name="seed_saved">✅ Palabras guardadas en este móvil (cifradas)</string>
+    <string name="seed_none">No hay palabras guardadas</string>
+    <string name="seed_change">Cambiar palabras</string>
+    <string name="seed_saved_toast">Palabras guardadas. Abre el Resumen de operaciones para buscar tus compras.</string>
+    <string name="seed_why">Son las 12 palabras de tu cuenta de Mostro. El Resumen de operaciones las usa para encontrar y descifrar tus compras.</string>
+    <string name="seed_export_title">CÓMO EXPORTARLAS DESDE MOSTRO</string>
+    <string name="seed_export_steps">1. Abre la app de Mostro.\n2. Abre el menú lateral (☰) y entra en «Cuenta».\n3. En el apartado «Palabras secretas», pulsa «Mostrar».\n4. Copia las 12 palabras en orden, separadas por espacios, y pégalas aquí con «Añadir 12 palabras».\n\nConsejos:\n• Hazlo en un lugar privado: quien tenga estas palabras controla tu cuenta de Mostro.\n• Si las copias al portapapeles, bórralo después.\n• Si cambias de usuario en Mostro («Generar nuevo usuario»), tendrás palabras nuevas y deberás volver a añadirlas aquí.</string>
 </resources>
