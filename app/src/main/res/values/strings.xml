@@ -170,7 +170,7 @@
     <string name="ni_ln_pubkey">Pubkey Lightning</string>
     <string name="ni_network">Red</string>
     <string name="ni_identity">Identidad Nostr</string>
-    <string name="nodes_hint">Mantén pulsado un nodo 1 segundo para ver su información</string>
+    <string name="nodes_hint">Mantén pulsado un nodo para ver su información</string>
     <string name="bd_title">💰 Desglose del pago (sobre el total)</string>
     <string name="bd_btc">₿ Compra bitcoin a precio de mercado: %1$s (%2$s)</string>
     <string name="bd_premium">📈 Prima: %1$s (%2$s)</string>

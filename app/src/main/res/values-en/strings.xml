@@ -170,7 +170,7 @@
     <string name="ni_ln_pubkey">Lightning pubkey</string>
     <string name="ni_network">Network</string>
     <string name="ni_identity">Nostr identity</string>
-    <string name="nodes_hint">Hold a node for 1 second to see its details</string>
+    <string name="nodes_hint">Hold a node to see its details</string>
     <string name="bd_title">💰 Payment breakdown (of the total)</string>
     <string name="bd_btc">₿ Buys bitcoin at market price: %1$s (%2$s)</string>
     <string name="bd_premium">📈 Premium: %1$s (%2$s)</string>

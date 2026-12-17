@@ -130,8 +130,6 @@ class MainActivity : BaseActivity() {
 
     private fun showPrice(failed: Boolean = false) {
         val code = prefs.priceCurrency
-        val cur = findViewById<TextView>(R.id.priceCurrency)
-        cur.text = Currencies.flag(code) + " " + code
         val price = rates?.prices?.get(code)
         val priceView = findViewById<TextView>(R.id.price)
         val info = findViewById<TextView>(R.id.priceInfo)
@@ -155,7 +153,8 @@ class MainActivity : BaseActivity() {
         val options = (listOf("USD", "EUR") + common.sorted() + available.sorted())
             .filter { it in available }.distinct()
         if (options.isEmpty()) return
-        val size = findViewById<TextView>(R.id.priceCurrency).textSize
+        val size = android.util.TypedValue.applyDimension(
+            android.util.TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
         AlertDialog.Builder(this)
             .setTitle(R.string.price_currency)
             .setSingleChoiceItems(
