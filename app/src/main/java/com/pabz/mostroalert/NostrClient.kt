@@ -68,6 +68,31 @@ object NostrClient {
             names
         }
 
+    /** Comisión de cada nodo (tag "fee" de su evento de info, kind 38385), p. ej. 0.006 = 0,6 %. */
+    suspend fun fetchNodeFees(relays: List<String>, pubkeys: Collection<String>, timeoutMs: Long = 8000): Map<String, Double> =
+        coroutineScope {
+            if (pubkeys.isEmpty()) return@coroutineScope emptyMap()
+            val filter = JSONObject()
+                .put("kinds", JSONArray().put(38385))
+                .put("authors", JSONArray(pubkeys.toList()))
+                .put("limit", pubkeys.size * 3)
+            val fees = HashMap<String, Pair<Long, Double>>()
+            relays.map { url -> async { fetchRelay(url, filter, timeoutMs) } }.awaitAll()
+                .filterNotNull().flatten().forEach { ev ->
+                    val tags = ev.optJSONArray("tags") ?: return@forEach
+                    for (i in 0 until tags.length()) {
+                        val t = tags.optJSONArray(i) ?: continue
+                        if (t.length() > 1 && t.getString(0) == "fee") {
+                            val fee = t.getString(1).toDoubleOrNull() ?: continue
+                            val at = ev.optLong("created_at")
+                            val pk = ev.getString("pubkey")
+                            if ((fees[pk]?.first ?: -1) < at) fees[pk] = at to fee
+                        }
+                    }
+                }
+            fees.mapValues { it.value.second }
+        }
+
     /** Información pública de un nodo: evento de info (kind 38385) y perfil (kind 0). */
     class NodeInfo(val tags: Map<String, List<String>>, val profile: JSONObject?)
 

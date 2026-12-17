@@ -57,6 +57,27 @@ class Prefs(context: Context) {
         get() = sp.getString("rates_cache", null)
         set(v) = sp.edit().putString("rates_cache", v).apply()
 
+    /** Precios de BTC guardados (moneda -> precio), de la última consulta de tasas. */
+    val cachedPrices: Map<String, Double>
+        get() = try {
+            val o = JSONObject(ratesCache ?: "{}").getJSONObject("prices")
+            o.keys().asSequence().associateWith { o.getDouble(it) }
+        } catch (e: Exception) { emptyMap() }
+
+    /** Comisión conocida de cada nodo (pubkey -> fracción, 0.006 = 0,6 %). */
+    var nodeFees: Map<String, Double>
+        get() = try {
+            val o = JSONObject(sp.getString("node_fees", "{}")!!)
+            o.keys().asSequence().associateWith { o.getDouble(it) }
+        } catch (e: Exception) { emptyMap() }
+        set(v) = sp.edit().putString("node_fees", JSONObject(v as Map<*, *>).toString()).apply()
+
+    /** Actualiza las comisiones de los nodos indicados (bloqueante en red: llamar desde IO). */
+    suspend fun refreshFees(pubkeys: Collection<String>) {
+        val fresh = NostrClient.fetchNodeFees(relays, pubkeys.toSet())
+        if (fresh.isNotEmpty()) nodeFees = nodeFees + fresh
+    }
+
     /** Parámetros de la sección de búsqueda. */
     var searchSpec: FilterSpec
         get() = FilterSpec.fromJson(sp.getString("search", null)?.let { JSONObject(it) })

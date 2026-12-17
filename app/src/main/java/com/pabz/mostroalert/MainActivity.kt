@@ -197,6 +197,7 @@ class MainActivity : BaseActivity() {
             val f = spec.toFilters(prefs.trustedPubkeys)
             val matching = res.orders.filter { f.matches(it) }
             summary.text = str(R.string.search_result, matching.size, res.orders.size, res.okRelays, prefs.relays.size)
+            withContext(Dispatchers.IO) { prefs.refreshFees(matching.map { it.pubkey }) }
             OrderViews.fill(this@MainActivity, list, matching, prefs.relays)
         }
     }

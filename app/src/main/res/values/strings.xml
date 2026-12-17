@@ -171,4 +171,11 @@
     <string name="ni_network">Red</string>
     <string name="ni_identity">Identidad Nostr</string>
     <string name="nodes_hint">Mantén pulsado un nodo 2 segundos para ver su información</string>
+    <string name="bd_title">💰 Desglose del pago (sobre el total)</string>
+    <string name="bd_btc">₿ Compra bitcoin a precio de mercado: %1$s (%2$s)</string>
+    <string name="bd_premium">📈 Prima: %1$s (%2$s)</string>
+    <string name="bd_premium_you_pay">📈 Prima que pagas: %1$s (%2$s)</string>
+    <string name="bd_premium_in_favor">📉 Prima a tu favor: %1$s (%2$s)</string>
+    <string name="bd_fee">🏷️ Tarifa del nodo: %1$s (%2$s) · tu mitad de %3$s</string>
+    <string name="bd_fee_unknown">🏷️ Tarifa del nodo: desconocida</string>
 </resources>

@@ -40,12 +40,73 @@ object OrderViews {
         lines += activity.str(R.string.d_published, df.format(Date(o.createdAt * 1000)))
         o.expiresAt?.let { lines += activity.str(R.string.d_expires, df.format(Date(it * 1000))) }
         v.findViewById<TextView>(R.id.details).text = lines.joinToString("\n")
+        v.findViewById<TextView>(R.id.breakdown).text = breakdown(activity, o)
 
         if (Checker.canOpenInMostro(activity, o, relays)) {
             v.findViewById<TextView>(R.id.open).visibility = View.VISIBLE
             v.setOnClickListener { activity.startActivity(Checker.mostroIntent(o, relays)) }
         }
         return v
+    }
+
+    /**
+     * Desglose del importe pagado: parte que compra BTC a precio de mercado, prima y
+     * comisión del nodo (cada parte paga la mitad de la comisión, cobrada sobre los sats).
+     * Si T es el total, M = T / (1 + prima) es su valor a precio de mercado,
+     * prima = T − M, comisión = M × fee / 2 y BTC efectivo = M − comisión.
+     */
+    private fun breakdown(a: Activity, o: Order): String {
+        val prefs = Prefs(a)
+        var p = o.premium
+        if (o.sats > 0) {
+            // Orden con sats fijos: la prima real sale del precio de mercado
+            val price = if (o.currency == "BTC") 1e8 else prefs.cachedPrices[o.currency]
+            if (price != null && price > 0 && o.faMin > 0) {
+                val market = o.sats * price / 1e8
+                p = (o.faMin / market - 1) * 100
+            }
+        }
+        val fee = prefs.nodeFees[o.pubkey]
+        val half = (fee ?: 0.0) / 2
+        fun parts(t: Double): Triple<Double, Double, Double> {
+            val m = t / (1 + p / 100)
+            val f = m * half
+            return Triple(m - f, t - m, f)
+        }
+        val lo = parts(o.faMin)
+        val hi = parts(o.faMax)
+        val ranged = o.faMin != o.faMax
+        fun money(x: Double, y: Double) =
+            if (ranged) "${fmtMoney(x, o.currency)}–${fmtMoney(y, o.currency)}" else fmtMoney(x, o.currency)
+        val total = o.faMax.takeIf { it > 0 } ?: 1.0
+        fun pct(x: Double) = fmtPct(x / total * 100)
+
+        val premLbl = when {
+            p == 0.0 -> R.string.bd_premium
+            (p > 0) == (o.type == "sell") -> R.string.bd_premium_you_pay
+            else -> R.string.bd_premium_in_favor
+        }
+        val out = mutableListOf(a.str(R.string.bd_title))
+        out += a.str(R.string.bd_btc, money(lo.first, hi.first), pct(hi.first))
+        out += a.str(premLbl, money(Math.abs(lo.second), Math.abs(hi.second)), pct(Math.abs(hi.second)))
+        out += if (fee == null) a.str(R.string.bd_fee_unknown)
+        else a.str(R.string.bd_fee, money(lo.third, hi.third), pct(hi.third), fmtPct(fee * 100))
+        return out.joinToString("\n")
+    }
+
+    private fun fmtMoney(d: Double, cur: String): String {
+        val nf = java.text.NumberFormat.getNumberInstance()
+        nf.isGroupingUsed = true
+        nf.maximumFractionDigits = if (cur == "BTC") 0 else 2
+        nf.minimumFractionDigits = nf.maximumFractionDigits
+        return if (cur == "BTC") "${nf.format(d)} sats" else "${nf.format(d)} $cur"
+    }
+
+    private fun fmtPct(d: Double): String {
+        val nf = java.text.NumberFormat.getNumberInstance()
+        nf.maximumFractionDigits = 2
+        nf.minimumFractionDigits = 0
+        return nf.format(d) + " %"
     }
 
     /** Ordena y pinta una lista de órdenes; devuelve el texto de resumen. */

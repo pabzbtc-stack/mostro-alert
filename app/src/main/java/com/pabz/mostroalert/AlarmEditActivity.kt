@@ -79,6 +79,7 @@ class AlarmEditActivity : BaseActivity() {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             val matching = res.orders.filter { f.matches(it) }
             summary.text = str(R.string.preview_result, matching.size)
+            withContext(Dispatchers.IO) { prefs.refreshFees(matching.map { it.pubkey }) }
             OrderViews.fill(this@AlarmEditActivity, list, matching, prefs.relays)
         }
     }
