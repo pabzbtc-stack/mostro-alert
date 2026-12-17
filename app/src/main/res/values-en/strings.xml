@@ -178,4 +178,6 @@
     <string name="bd_premium_in_favor">📉 Premium in your favour: %1$s (%2$s)</string>
     <string name="bd_fee">🏷️ Node fee: %1$s (%2$s) · your half of %3$s</string>
     <string name="bd_fee_unknown">🏷️ Node fee: unknown</string>
+    <string name="order_details">Order details</string>
+    <string name="close">Close</string>
 </resources>

@@ -178,4 +178,6 @@
     <string name="bd_premium_in_favor">📉 Prima a tu favor: %1$s (%2$s)</string>
     <string name="bd_fee">🏷️ Tarifa del nodo: %1$s (%2$s) · tu mitad de %3$s</string>
     <string name="bd_fee_unknown">🏷️ Tarifa del nodo: desconocida</string>
+    <string name="order_details">Detalles de la orden</string>
+    <string name="close">Cerrar</string>
 </resources>

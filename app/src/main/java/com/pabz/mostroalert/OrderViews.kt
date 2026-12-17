@@ -4,7 +4,10 @@ import android.app.Activity
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
+import android.app.AlertDialog
+import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import java.text.DateFormat
 import java.util.Date
@@ -28,24 +31,15 @@ object OrderViews {
         )
         v.findViewById<TextView>(R.id.amount).text = o.amountWithCurrency
 
-        val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-        val lines = mutableListOf<String>()
-        lines += "💳 " + o.methods.joinToString(", ").ifEmpty { activity.str(R.string.no_method) }
-        lines += activity.str(R.string.d_node, o.node)
-        lines += "⭐ " + o.ratingText(activity)
-        o.makerName?.let { lines += "👤 $it" }
-        lines += "⚡ " + (if (o.sats > 0) activity.str(R.string.sats, o.sats) else activity.str(R.string.sats_market)) +
-            listOf(o.layer, o.network).filter { it.isNotEmpty() && it != "mainnet" }.joinToString("") { " · $it" }
-        o.bond?.takeIf { it != "0" }?.let { lines += activity.str(R.string.d_bond, it) }
-        lines += activity.str(R.string.d_published, df.format(Date(o.createdAt * 1000)))
-        o.expiresAt?.let { lines += activity.str(R.string.d_expires, df.format(Date(it * 1000))) }
-        v.findViewById<TextView>(R.id.details).text = lines.joinToString("\n")
-        v.findViewById<TextView>(R.id.breakdown).text = breakdown(activity, o)
+        v.findViewById<TextView>(R.id.breakdown).text = breakdown(activity, o).joinToString("\n")
 
         if (Checker.canOpenInMostro(activity, o, relays)) {
-            v.findViewById<TextView>(R.id.open).visibility = View.VISIBLE
-            v.setOnClickListener { activity.startActivity(Checker.mostroIntent(o, relays)) }
+            v.findViewById<ImageButton>(R.id.open).apply {
+                visibility = View.VISIBLE
+                setOnClickListener { activity.startActivity(Checker.mostroIntent(o, relays)) }
+            }
         }
+        holdToOpen(v) { showDetails(activity, o, relays) }
         return v
     }
 
@@ -55,7 +49,7 @@ object OrderViews {
      * Si T es el total, M = T / (1 + prima) es su valor a precio de mercado,
      * prima = T − M, comisión = M × fee / 2 y BTC efectivo = M − comisión.
      */
-    private fun breakdown(a: Activity, o: Order): String {
+    private fun breakdown(a: Activity, o: Order): List<String> {
         val prefs = Prefs(a)
         var p = o.premium
         if (o.sats > 0) {
@@ -86,12 +80,12 @@ object OrderViews {
             (p > 0) == (o.type == "sell") -> R.string.bd_premium_you_pay
             else -> R.string.bd_premium_in_favor
         }
-        val out = mutableListOf(a.str(R.string.bd_title))
+        val out = mutableListOf<String>()
         out += a.str(R.string.bd_btc, money(lo.first, hi.first), pct(hi.first))
         out += a.str(premLbl, money(Math.abs(lo.second), Math.abs(hi.second)), pct(Math.abs(hi.second)))
         out += if (fee == null) a.str(R.string.bd_fee_unknown)
         else a.str(R.string.bd_fee, money(lo.third, hi.third), pct(hi.third), fmtPct(fee * 100))
-        return out.joinToString("\n")
+        return out
     }
 
     private fun fmtMoney(d: Double, cur: String): String {
@@ -107,6 +101,71 @@ object OrderViews {
         nf.maximumFractionDigits = 2
         nf.minimumFractionDigits = 0
         return nf.format(d) + " %"
+    }
+
+    /** Ventana con toda la información de la orden (al mantener pulsada la tarjeta 2 s). */
+    private fun showDetails(activity: Activity, o: Order, relays: List<String>) {
+        val prefs = Prefs(activity)
+        val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+        val lines = mutableListOf<String>()
+        lines += "${o.actionText(activity).uppercase()} · ${o.amountWithCurrency}"
+        lines += activity.str(R.string.premium_lbl, o.premiumText)
+        lines += ""
+        lines += activity.str(R.string.bd_title)
+        lines += breakdown(activity, o)
+        lines += ""
+        lines += "💳 " + o.methods.joinToString(", ").ifEmpty { activity.str(R.string.no_method) }
+        lines += activity.str(R.string.d_node, o.node) + if (prefs.isTrustedNode(o.pubkey)) " ✅" else " ⚠️"
+        lines += "⭐ " + o.ratingText(activity)
+        o.makerName?.let { lines += "👤 $it" }
+        lines += "⚡ " + (if (o.sats > 0) activity.str(R.string.sats, o.sats) else activity.str(R.string.sats_market)) +
+            listOf(o.layer, o.network).filter { it.isNotEmpty() && it != "mainnet" }.joinToString("") { " · $it" }
+        o.bond?.takeIf { it != "0" }?.let { lines += activity.str(R.string.d_bond, it) }
+        lines += activity.str(R.string.d_published, df.format(Date(o.createdAt * 1000)))
+        o.expiresAt?.let { lines += activity.str(R.string.d_expires, df.format(Date(it * 1000))) }
+        lines += "🆔 ${o.id}"
+
+        val pad = (20 * activity.resources.displayMetrics.density).toInt()
+        val text = TextView(activity).apply {
+            setPadding(pad, pad / 2, pad, pad / 2)
+            textSize = 14f
+            setTextColor(activity.getColor(R.color.text))
+            setTextIsSelectable(true)
+            setLineSpacing(0f, 1.15f)
+            this.text = lines.joinToString("\n")
+        }
+        val scroll = ScrollView(activity).apply { addView(text) }
+        val b = AlertDialog.Builder(activity)
+            .setTitle(R.string.order_details)
+            .setView(scroll)
+            .setNegativeButton(R.string.close, null)
+        if (Checker.canOpenInMostro(activity, o, relays))
+            b.setPositiveButton(R.string.open_in_mostro_link) { _, _ -> activity.startActivity(Checker.mostroIntent(o, relays)) }
+        b.show()
+    }
+
+    /** Ejecuta action si se mantiene pulsada la vista 2 segundos sin moverse. */
+    private fun holdToOpen(v: View, action: () -> Unit) {
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        val slop = android.view.ViewConfiguration.get(v.context).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        val pending = Runnable {
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            action()
+        }
+        v.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = e.x; downY = e.y
+                    handler.postDelayed(pending, 2000)
+                }
+                android.view.MotionEvent.ACTION_MOVE ->
+                    if (Math.abs(e.x - downX) > slop || Math.abs(e.y - downY) > slop) handler.removeCallbacks(pending)
+                else -> handler.removeCallbacks(pending)
+            }
+            true
+        }
     }
 
     /** Ordena y pinta una lista de órdenes; devuelve el texto de resumen. */
