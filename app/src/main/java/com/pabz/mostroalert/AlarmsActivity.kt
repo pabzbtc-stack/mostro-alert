@@ -1,6 +1,7 @@
 package com.pabz.mostroalert
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -57,8 +58,20 @@ class AlarmsActivity : BaseActivity() {
                 Scheduler.sync(this, startSoon = on)
                 updateStatus()
             }
-            v.setOnClickListener {
+            v.onHold(onTap = {
                 startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_ID, a.id))
+            }) {
+                AlertDialog.Builder(this)
+                    .setTitle(a.name)
+                    .setMessage(str(R.string.delete_alarm_q, a.name))
+                    .setPositiveButton(R.string.delete_alarm) { _, _ ->
+                        prefs.deleteAlarm(a.id)
+                        Scheduler.sync(this)
+                        updateStatus()
+                        showAlarms()
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
             }
             list.addView(v)
         }

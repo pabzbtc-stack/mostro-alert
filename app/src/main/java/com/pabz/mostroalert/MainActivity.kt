@@ -43,7 +43,7 @@ class MainActivity : BaseActivity() {
         form = FilterForm(this, findViewById(R.id.searchForm), scope)
         form.load(prefs.searchSpec)
         findViewById<Button>(R.id.search).setOnClickListener { search() }
-        findViewById<View>(R.id.priceBox).setOnClickListener { pickPriceCurrency() }
+        findViewById<View>(R.id.priceBox).onHold { pickPriceCurrency() }
         loadCachedRates()
         // Actualizar la lista de nodos de confianza de mostro.community al abrir la app.
         scope.launch(Dispatchers.IO) { TrustedNodes.refreshAll(applicationContext) }

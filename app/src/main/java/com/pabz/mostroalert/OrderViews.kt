@@ -39,7 +39,7 @@ object OrderViews {
                 setOnClickListener { activity.startActivity(Checker.mostroIntent(o, relays)) }
             }
         }
-        holdToOpen(v) { showDetails(activity, o, relays) }
+        v.onHold { showDetails(activity, o, relays) }
         return v
     }
 
@@ -103,7 +103,7 @@ object OrderViews {
         return nf.format(d) + " %"
     }
 
-    /** Ventana con toda la información de la orden (al mantener pulsada la tarjeta 0,7 s). */
+    /** Ventana con toda la información de la orden (al mantener pulsada la tarjeta). */
     private fun showDetails(activity: Activity, o: Order, relays: List<String>) {
         val prefs = Prefs(activity)
         val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
@@ -142,30 +142,6 @@ object OrderViews {
         if (Checker.canOpenInMostro(activity, o, relays))
             b.setPositiveButton(R.string.open_in_mostro_link) { _, _ -> activity.startActivity(Checker.mostroIntent(o, relays)) }
         b.show()
-    }
-
-    /** Ejecuta action si se mantiene pulsada la vista 0,7 segundos sin moverse. */
-    private fun holdToOpen(v: View, action: () -> Unit) {
-        val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        val slop = android.view.ViewConfiguration.get(v.context).scaledTouchSlop
-        var downX = 0f
-        var downY = 0f
-        val pending = Runnable {
-            v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-            action()
-        }
-        v.setOnTouchListener { _, e ->
-            when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> {
-                    downX = e.x; downY = e.y
-                    handler.postDelayed(pending, 700)
-                }
-                android.view.MotionEvent.ACTION_MOVE ->
-                    if (Math.abs(e.x - downX) > slop || Math.abs(e.y - downY) > slop) handler.removeCallbacks(pending)
-                else -> handler.removeCallbacks(pending)
-            }
-            true
-        }
     }
 
     /** Ordena y pinta una lista de órdenes; devuelve el texto de resumen. */

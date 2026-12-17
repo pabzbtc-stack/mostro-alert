@@ -339,7 +339,7 @@ class FilterForm(
                             fired = true
                             list.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                             action(pos)
-                        }.also { handler.postDelayed(it, 700) }
+                        }.also { handler.postDelayed(it, HOLD_MS) }
                     }
                     false
                 }
