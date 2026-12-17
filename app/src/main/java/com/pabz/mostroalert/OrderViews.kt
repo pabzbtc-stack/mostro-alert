@@ -103,7 +103,7 @@ object OrderViews {
         return nf.format(d) + " %"
     }
 
-    /** Ventana con toda la información de la orden (al mantener pulsada la tarjeta 2 s). */
+    /** Ventana con toda la información de la orden (al mantener pulsada la tarjeta 1 s). */
     private fun showDetails(activity: Activity, o: Order, relays: List<String>) {
         val prefs = Prefs(activity)
         val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
@@ -144,7 +144,7 @@ object OrderViews {
         b.show()
     }
 
-    /** Ejecuta action si se mantiene pulsada la vista 2 segundos sin moverse. */
+    /** Ejecuta action si se mantiene pulsada la vista 1 segundo sin moverse. */
     private fun holdToOpen(v: View, action: () -> Unit) {
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         val slop = android.view.ViewConfiguration.get(v.context).scaledTouchSlop
@@ -158,7 +158,7 @@ object OrderViews {
             when (e.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     downX = e.x; downY = e.y
-                    handler.postDelayed(pending, 2000)
+                    handler.postDelayed(pending, 1000)
                 }
                 android.view.MotionEvent.ACTION_MOVE ->
                     if (Math.abs(e.x - downX) > slop || Math.abs(e.y - downY) > slop) handler.removeCallbacks(pending)

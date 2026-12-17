@@ -319,7 +319,7 @@ class FilterForm(
             .show()
     }
 
-    /** Mantener pulsado un elemento 2 segundos abre [action] (sin marcar ni desmarcar el elemento). */
+    /** Mantener pulsado un elemento 1 segundo abre [action] (sin marcar ni desmarcar el elemento). */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun holdToOpen(list: ListView, action: (Int) -> Unit) {
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -339,7 +339,7 @@ class FilterForm(
                             fired = true
                             list.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                             action(pos)
-                        }.also { handler.postDelayed(it, 2000) }
+                        }.also { handler.postDelayed(it, 1000) }
                     }
                     false
                 }
