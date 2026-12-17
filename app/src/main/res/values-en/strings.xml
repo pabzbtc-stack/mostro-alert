@@ -238,4 +238,5 @@
     <string name="mk_d_node">Node: %1$s</string>
     <string name="mk_d_order">Order: %1$s</string>
     <string name="mk_d_manual">Added manually</string>
+    <string name="settings">Settings</string>
 </resources>
