@@ -8,6 +8,6 @@
     <ImageButton android:id="@+id/abLogo" android:layout_width="48dp" android:layout_height="48dp"
         android:layout_gravity="start|center_vertical"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:scaleType="centerCrop" android:src="@drawable/ic_launcher_foreground"
+        android:padding="6dp" android:scaleType="fitCenter" android:src="@drawable/ic_logo"
         android:contentDescription="@string/alarms" />
 </FrameLayout>
