@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Mostrak</string>
+    <string name="app_name">Mostrack</string>
     <string name="new_alarm_btn">+ New alert</string>
     <string name="sec_alarm">ALERT</string>
     <string name="sec_appearance">APPEARANCE</string>
