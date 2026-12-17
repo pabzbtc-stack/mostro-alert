@@ -208,12 +208,12 @@
     <string name="mk_m_sats">Sats received</string>
     <string name="mk_m_invalid">Invalid value</string>
     <string name="mk_summary">SUMMARY (IN %1$s)</string>
-    <string name="mk_invested">💶 Money invested</string>
-    <string name="mk_sats">₿ Sats acquired</string>
-    <string name="mk_value_now">📈 Current value</string>
+    <string name="mk_invested">Money invested</string>
+    <string name="mk_sats">Sats acquired</string>
+    <string name="mk_value_now">Current price</string>
     <string name="mk_pl">Profit / loss</string>
     <string name="mk_avg_price">Average buy price</string>
-    <string name="mk_btc_price">Current price</string>
+    <string name="mk_btc_price">Bitcoin price</string>
     <string name="mk_summary_note">Purchases in other currencies are converted using the current bitcoin price in each currency.</string>
     <string name="mk_skipped">No price for: %1$s (not included in the total).</string>
     <string name="mk_trades">PURCHASES</string>
@@ -224,4 +224,18 @@
     <string name="mk_delete_title">Delete purchase</string>
     <string name="mk_delete_q">Remove the purchase of %1$s (%2$s) from the log?</string>
     <string name="mk_scan_detail">Checked %1$d keys · %2$d messages decrypted · %3$d orders · %4$d completed purchases. Relays keep Mostro messages for about 30 days only.</string>
+    <string name="mk_more">See all purchases (%1$d) ▾</string>
+    <string name="mk_less">Show only the latest ▴</string>
+    <string name="mk_summary_currency">Summary currency</string>
+    <string name="mk_d_title">Purchase details</string>
+    <string name="mk_d_date">Date: %1$s</string>
+    <string name="mk_d_paid">Money paid: %1$s</string>
+    <string name="mk_d_sats">Sats received: %1$s</string>
+    <string name="mk_d_price">Price paid: %1$s/BTC</string>
+    <string name="mk_d_now">Current price of those sats: %1$s</string>
+    <string name="mk_d_pl">Profit / loss: %1$s (%2$s)</string>
+    <string name="mk_d_btc">Bitcoin price today: %1$s/BTC</string>
+    <string name="mk_d_node">Node: %1$s</string>
+    <string name="mk_d_order">Order: %1$s</string>
+    <string name="mk_d_manual">Added manually</string>
 </resources>

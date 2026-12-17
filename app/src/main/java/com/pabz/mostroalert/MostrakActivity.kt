@@ -25,6 +25,7 @@ class MostrakActivity : BaseActivity() {
     private lateinit var prefs: Prefs
     private var prices: Map<String, Double> = emptyMap()
     private var scanning = false
+    private var expanded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +38,8 @@ class MostrakActivity : BaseActivity() {
         findViewById<Button>(R.id.scan).setOnClickListener { scan() }
         findViewById<Button>(R.id.addManual).setOnClickListener { addManual() }
         findViewById<Button>(R.id.removeSeed).setOnClickListener { removeSeed() }
+        findViewById<View>(R.id.summaryCard).onHold { pickSummaryCurrency() }
+        findViewById<View>(R.id.moreTrades).setOnClickListener { toggleTrades() }
     }
 
     override fun onResume() {
@@ -233,7 +236,7 @@ class MostrakActivity : BaseActivity() {
         }
 
         // Total en la moneda del precio (cada divisa convertida con los precios actuales de BTC)
-        val pc = prefs.priceCurrency
+        val pc = prefs.mostrakCurrency
         val summaryCard = findViewById<View>(R.id.summaryCard)
         summaryCard.visibility = if (trades.isEmpty()) View.GONE else View.VISIBLE
         val summary = findViewById<LinearLayout>(R.id.summary)
@@ -279,12 +282,15 @@ class MostrakActivity : BaseActivity() {
             }
         }
 
-        // Lista de operaciones
+        // Lista de compras: solo la última, o todas si se despliega
         val list = findViewById<LinearLayout>(R.id.tradeList)
         list.removeAllViews()
         findViewById<View>(R.id.noTrades).visibility = if (trades.isEmpty()) View.VISIBLE else View.GONE
+        val more = findViewById<TextView>(R.id.moreTrades)
+        more.visibility = if (trades.size > 1) View.VISIBLE else View.GONE
+        more.text = if (expanded) str(R.string.mk_less) else str(R.string.mk_more, trades.size)
         val df = DateFormat.getDateInstance(DateFormat.SHORT)
-        for (t in trades) {
+        for (t in if (expanded) trades else trades.take(1)) {
             val v = layoutInflater.inflate(R.layout.item_trade, list, false)
             v.findViewById<TextView>(R.id.top).text = str(
                 R.string.mk_trade_top, df.format(Date(t.at * 1000)), money(t.fiatAmount, t.fiatCode), sats(t.sats)
@@ -299,9 +305,72 @@ class MostrakActivity : BaseActivity() {
                 bottom.setTextColor(plColor(pl))
             }
             bottom.text = line2
-            v.onHold { confirmDelete(t) }
+            v.onHold(onTap = { toggleTrades() }) { showTrade(t) }
             list.addView(v)
         }
+    }
+
+    private fun toggleTrades() {
+        if (prefs.mostrakTrades.size <= 1) return
+        expanded = !expanded
+        refresh()
+    }
+
+    private fun pickSummaryCurrency() {
+        val available = prices.keys.filter { it != "BTC" }
+        val common = FilterForm.COMMON_CURRENCIES.filter { it in available }
+        val options = (listOf("USD", "EUR") + common.sorted() + available.sorted()).filter { it in available }.distinct()
+        if (options.isEmpty()) return
+        val size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mk_summary_currency)
+            .setSingleChoiceItems(
+                options.map { Currencies.labelWithIcon(this, it, size) }.toTypedArray(),
+                options.indexOf(prefs.mostrakCurrency)
+            ) { d, i ->
+                prefs.mostrakCurrency = options[i]
+                refresh()
+                d.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** Ventana con todos los detalles de una compra y la opción de borrarla. */
+    private fun showTrade(t: Trade) {
+        val df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+        val lines = mutableListOf<String>()
+        lines += str(R.string.mk_d_date, df.format(Date(t.at * 1000)))
+        lines += str(R.string.mk_d_paid, money(t.fiatAmount, t.fiatCode))
+        lines += str(R.string.mk_d_sats, sats(t.sats))
+        lines += str(R.string.mk_d_price, money(t.fiatAmount / (t.sats / 1e8), t.fiatCode))
+        prices[t.fiatCode]?.let { p ->
+            val now = t.sats * p / 1e8
+            val pl = now - t.fiatAmount
+            lines += str(R.string.mk_d_now, money(now, t.fiatCode))
+            lines += str(R.string.mk_d_pl, money(pl, t.fiatCode), pct(pl / t.fiatAmount * 100))
+            lines += str(R.string.mk_d_btc, money(p, t.fiatCode))
+        }
+        if (t.manual) lines += str(R.string.mk_d_manual)
+        else {
+            if (t.node.isNotEmpty()) lines += str(R.string.mk_d_node, prefs.nodeName(t.node))
+            lines += str(R.string.mk_d_order, t.orderId)
+        }
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val text = TextView(this).apply {
+            setPadding(pad, pad / 2, pad, pad / 2)
+            textSize = 14f
+            setTextColor(getColor(R.color.text))
+            setTextIsSelectable(true)
+            setLineSpacing(0f, 1.2f)
+            this.text = lines.joinToString("\n")
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mk_d_title)
+            .setView(android.widget.ScrollView(this).apply { addView(text) })
+            .setPositiveButton(R.string.close, null)
+            .setNeutralButton(R.string.mk_delete_title) { _, _ -> confirmDelete(t) }
+            .show()
     }
 
     private fun confirmDelete(t: Trade) {

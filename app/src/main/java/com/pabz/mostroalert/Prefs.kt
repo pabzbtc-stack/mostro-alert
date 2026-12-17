@@ -132,6 +132,11 @@ class Prefs(context: Context) {
 
     fun clearMostrak() = SeedStore.clearData(appContext)
 
+    /** Moneda del resumen de operaciones (por defecto, la del precio). */
+    var mostrakCurrency: String
+        get() = sp.getString("mk_cur", null) ?: priceCurrency
+        set(v) = sp.edit().putString("mk_cur", v).apply()
+
     /** Parámetros de la sección de búsqueda. */
     var searchSpec: FilterSpec
         get() = FilterSpec.fromJson(sp.getString("search", null)?.let { JSONObject(it) })

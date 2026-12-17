@@ -18,7 +18,8 @@
         </LinearLayout>
 
         <!-- Resumen total -->
-        <LinearLayout android:id="@+id/summaryCard" style="@style/Card">
+        <LinearLayout android:id="@+id/summaryCard" style="@style/Card"
+            android:foreground="?android:attr/selectableItemBackground">
             <TextView android:id="@+id/summaryTitle" style="@style/SectionTitle" />
             <LinearLayout android:id="@+id/summary" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical" />
@@ -36,6 +37,10 @@
             <TextView style="@style/SectionTitle" android:text="@string/mk_trades" />
             <LinearLayout android:id="@+id/tradeList" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical" />
+            <TextView android:id="@+id/moreTrades" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:paddingTop="10dp" android:paddingBottom="4dp"
+                android:gravity="center" android:textColor="@color/orange" android:textSize="14sp"
+                android:textStyle="bold" android:visibility="gone" />
             <TextView android:id="@+id/noTrades" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="10dp"
                 android:text="@string/mk_no_trades" android:textColor="@color/muted" android:textSize="13sp" />

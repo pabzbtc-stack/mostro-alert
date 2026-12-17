@@ -208,12 +208,12 @@
     <string name="mk_m_sats">Sats recibidos</string>
     <string name="mk_m_invalid">Valor no válido</string>
     <string name="mk_summary">RESUMEN (EN %1$s)</string>
-    <string name="mk_invested">💶 Dinero invertido</string>
-    <string name="mk_sats">₿ Sats adquiridos</string>
-    <string name="mk_value_now">📈 Valor actual</string>
+    <string name="mk_invested">Dinero invertido</string>
+    <string name="mk_sats">Sats adquiridos</string>
+    <string name="mk_value_now">Precio actual</string>
     <string name="mk_pl">Ganancia / pérdida</string>
     <string name="mk_avg_price">Precio medio de compra</string>
-    <string name="mk_btc_price">Precio actual</string>
+    <string name="mk_btc_price">Precio de bitcoin</string>
     <string name="mk_summary_note">Las compras en otras monedas se convierten con el precio actual de bitcoin en cada moneda.</string>
     <string name="mk_skipped">Sin precio para: %1$s (no incluidas en el total).</string>
     <string name="mk_trades">COMPRAS</string>
@@ -224,4 +224,18 @@
     <string name="mk_delete_title">Borrar compra</string>
     <string name="mk_delete_q">¿Quitar del registro la compra de %1$s (%2$s)?</string>
     <string name="mk_scan_detail">Revisadas %1$d claves · %2$d mensajes descifrados · %3$d órdenes · %4$d compras completadas. Los relays solo guardan los mensajes de Mostro unos 30 días.</string>
+    <string name="mk_more">Ver todas las compras (%1$d) ▾</string>
+    <string name="mk_less">Ver solo la última ▴</string>
+    <string name="mk_summary_currency">Moneda del resumen</string>
+    <string name="mk_d_title">Detalles de la compra</string>
+    <string name="mk_d_date">Fecha: %1$s</string>
+    <string name="mk_d_paid">Dinero pagado: %1$s</string>
+    <string name="mk_d_sats">Sats recibidos: %1$s</string>
+    <string name="mk_d_price">Precio pagado: %1$s/BTC</string>
+    <string name="mk_d_now">Precio actual de esos sats: %1$s</string>
+    <string name="mk_d_pl">Ganancia / pérdida: %1$s (%2$s)</string>
+    <string name="mk_d_btc">Precio de bitcoin hoy: %1$s/BTC</string>
+    <string name="mk_d_node">Nodo: %1$s</string>
+    <string name="mk_d_order">Orden: %1$s</string>
+    <string name="mk_d_manual">Añadida a mano</string>
 </resources>
