@@ -78,6 +78,32 @@ class Prefs(context: Context) {
         if (fresh.isNotEmpty()) nodeFees = nodeFees + fresh
     }
 
+    /** Compras registradas en MOSTRAK. */
+    var mostrakTrades: List<Trade>
+        get() = try {
+            val arr = JSONArray(sp.getString("mostrak_trades", "[]"))
+            (0 until arr.length()).map { Trade.fromJson(arr.getJSONObject(it)) }
+        } catch (e: Exception) { emptyList() }
+        set(v) = sp.edit().putString("mostrak_trades", JSONArray(v.map { it.toJson() }).toString()).apply()
+
+    /** Órdenes que el usuario quitó a mano, para no volver a añadirlas al buscar. */
+    var mostrakDeleted: Set<String>
+        get() = sp.getStringSet("mostrak_deleted", emptySet())!!.toSet()
+        set(v) = sp.edit().putStringSet("mostrak_deleted", v).apply()
+
+    var mostrakLastIndex: Int
+        get() = sp.getInt("mostrak_last_index", 0)
+        set(v) = sp.edit().putInt("mostrak_last_index", v).apply()
+
+    var mostrakLastScan: Long
+        get() = sp.getLong("mostrak_last_scan", 0L)
+        set(v) = sp.edit().putLong("mostrak_last_scan", v).apply()
+
+    fun clearMostrak() {
+        sp.edit().remove("mostrak_trades").remove("mostrak_deleted")
+            .remove("mostrak_last_index").remove("mostrak_last_scan").apply()
+    }
+
     /** Parámetros de la sección de búsqueda. */
     var searchSpec: FilterSpec
         get() = FilterSpec.fromJson(sp.getString("search", null)?.let { JSONObject(it) })

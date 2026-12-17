@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="8dp" android:background="@drawable/picker_bg"
+    android:orientation="vertical" android:padding="12dp">
+    <TextView android:id="@+id/top" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="@color/text"
+        android:textSize="15sp" android:textStyle="bold" />
+    <TextView android:id="@+id/bottom" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:lineSpacingExtra="2dp" android:textColor="@color/text2" android:textSize="13sp" />
+</LinearLayout>

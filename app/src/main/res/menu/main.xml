@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menu_mostrak" android:title="@string/mostrak" android:showAsAction="never" />
     <item android:id="@+id/menu_alarms" android:title="@string/alarms" android:showAsAction="never" />
     <item android:id="@+id/menu_relays" android:title="@string/relays" android:showAsAction="never" />
     <item android:id="@+id/menu_frequency" android:title="@string/frequency" android:showAsAction="never" />

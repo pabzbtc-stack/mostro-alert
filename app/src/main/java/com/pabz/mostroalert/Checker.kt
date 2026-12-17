@@ -15,6 +15,7 @@ import java.text.DateFormat
 import java.util.Date
 
 object Checker {
+    private const val MOSTRAK_EVERY_MS = 12 * 60 * 60 * 1000L
     private const val CHANNEL = "orders"
     private const val KEEP_SEEN_SECONDS = 3 * 24 * 3600L
 
@@ -53,6 +54,13 @@ object Checker {
         prefs.lastCheck = context.str(
             R.string.check_result, time, res.orders.size, sent, res.okRelays, prefs.relays.size
         )
+
+        // MOSTRAK: registra las operaciones nuevas antes de que los relays borren sus mensajes.
+        if (SeedStore.has(context) && System.currentTimeMillis() - prefs.mostrakLastScan > MOSTRAK_EVERY_MS) {
+            try {
+                SeedStore.load(context)?.let { Mostrak.scan(context, it) }
+            } catch (_: Exception) { }
+        }
     }
 
     fun ensureChannel(context: Context) {

@@ -40,6 +40,8 @@
         <activity android:name=".AlarmEditActivity" android:exported="false"
             android:label="@string/alarm" android:windowSoftInputMode="adjustResize" />
 
+        <activity android:name=".MostrakActivity" android:exported="false" android:label="@string/mostrak" />
+
         <receiver android:name=".AlarmReceiver" android:exported="false" />
 
         <receiver android:name=".BootReceiver" android:exported="true">

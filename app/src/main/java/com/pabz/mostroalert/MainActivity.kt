@@ -171,6 +171,7 @@ class MainActivity : BaseActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val target = when (item.itemId) {
+            R.id.menu_mostrak -> MostrakActivity::class.java
             R.id.menu_alarms -> AlarmsActivity::class.java
             R.id.menu_relays -> RelaysActivity::class.java
             R.id.menu_frequency -> FrequencyActivity::class.java

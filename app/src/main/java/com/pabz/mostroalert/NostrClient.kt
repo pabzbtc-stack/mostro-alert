@@ -149,6 +149,15 @@ object NostrClient {
         query(official = true) ?: query(official = false)
     }
 
+    /** Consulta un filtro en todos los relays; devuelve los eventos sin duplicados y cuántos relays respondieron. */
+    suspend fun query(relays: List<String>, filter: JSONObject, timeoutMs: Long = 10000): Pair<List<JSONObject>, Int> =
+        coroutineScope {
+            val per = relays.map { url -> async { fetchRelay(url, filter, timeoutMs) } }.awaitAll()
+            val byId = LinkedHashMap<String, JSONObject>()
+            per.filterNotNull().flatten().forEach { ev -> byId.putIfAbsent(ev.optString("id"), ev) }
+            byId.values.toList() to per.count { it != null }
+        }
+
     /** Devuelve los eventos de un relay, o null si no respondió. */
     private suspend fun fetchRelay(url: String, filter: JSONObject, timeoutMs: Long): List<JSONObject>? {
         val events = ArrayList<JSONObject>()

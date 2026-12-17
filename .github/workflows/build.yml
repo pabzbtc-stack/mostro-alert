@@ -20,6 +20,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Pruebas de criptografía
+        run: gradle --no-daemon testReleaseUnitTest
       - name: Compilar
         run: gradle --no-daemon assembleRelease
       - name: Renombrar APK
