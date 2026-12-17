@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/icono.png" width="160" alt="Icono de Mostro Alert"></p>
+<p align="center"><img src="docs/icono.png" width="160" alt="Icono de Mostrak"></p>
 
-# Mostro Alert
+# Mostrak
 
 App Android de uso personal que revisa cada pocos minutos las órdenes pendientes de
 [Mostro](https://github.com/MostroP2P) publicadas en relays de Nostr (eventos kind 38383, NIP-69)
