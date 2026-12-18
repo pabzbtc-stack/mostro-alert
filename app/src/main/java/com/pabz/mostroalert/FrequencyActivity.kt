@@ -10,7 +10,7 @@ class FrequencyActivity : BaseActivity() {
         setContentView(R.layout.activity_frequency)
         val prefs = Prefs(this)
         val group = findViewById<RadioGroup>(R.id.options)
-        val current = INTERVALS.firstOrNull { it >= prefs.intervalMinutes } ?: INTERVALS.last()
+        val current = if (prefs.intervalMinutes == 0) 0 else INTERVALS.firstOrNull { it >= prefs.intervalMinutes } ?: INTERVALS.last()
         INTERVALS.forEachIndexed { i, minutes ->
             val rb = RadioButton(this)
             rb.id = 1000 + i
@@ -21,8 +21,8 @@ class FrequencyActivity : BaseActivity() {
             group.addView(rb)
             if (minutes == current) rb.isChecked = true
         }
-        // Sin alarmas activas no hay nada que revisar: la frecuencia queda desactivada.
-        val active = prefs.shouldRun
+        // Sin alertas activas no hay nada que revisar: la frecuencia queda desactivada.
+        val active = prefs.hasActiveAlarms
         for (k in 0 until group.childCount) group.getChildAt(k).isEnabled = active
         findViewById<android.widget.TextView>(R.id.inactive).visibility =
             if (active) android.view.View.GONE else android.view.View.VISIBLE
@@ -33,8 +33,10 @@ class FrequencyActivity : BaseActivity() {
     }
 
     companion object {
-        val INTERVALS = listOf(1, 2, 3, 5, 10, 15, 30, 60, 120, 360)
+        /** 0 = no buscar en segundo plano. */
+        val INTERVALS = listOf(0, 1, 2, 3, 5, 10, 15, 30, 60, 120, 360)
         fun label(c: android.content.Context, m: Int): String = when {
+            m == 0 -> c.str(R.string.freq_never)
             m == 1 -> c.str(R.string.min_1)
             m < 60 -> c.str(R.string.min_n, m)
             m == 60 -> c.str(R.string.hour_1)

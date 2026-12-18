@@ -16,7 +16,7 @@ class Prefs(context: Context) {
 
     var intervalMinutes: Int
         get() = sp.getInt("interval", 5)
-        set(v) = sp.edit().putInt("interval", v.coerceIn(1, 1440)).apply()
+        set(v) = sp.edit().putInt("interval", v.coerceIn(0, 1440)).apply()
 
     /** "es", "en" o "system". */
     var language: String
@@ -155,9 +155,9 @@ class Prefs(context: Context) {
     val hasActiveAlarms: Boolean
         get() = alarms.any { it.enabled }
 
-    /** La app solo trabaja en segundo plano si el interruptor general está activo y hay alarmas activas. */
+    /** La app solo trabaja en segundo plano si hay alertas activas y la frecuencia no es "No buscar" (0). */
     val shouldRun: Boolean
-        get() = enabled && hasActiveAlarms
+        get() = hasActiveAlarms && intervalMinutes > 0
 
     fun saveAlarm(a: Alarm) {
         val list = alarms.toMutableList()

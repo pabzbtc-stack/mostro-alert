@@ -75,6 +75,7 @@ class AlarmsActivity : BaseActivity() {
         val active = prefs.alarms.count { it.enabled }
         val estado = when {
             active == 0 -> str(R.string.status_no_alarms)
+            prefs.intervalMinutes == 0 -> str(R.string.status_never)
             else -> str(R.string.status_on, FrequencyActivity.label(this, prefs.intervalMinutes), active)
         }
         findViewById<View>(R.id.battery).visibility = if (prefs.shouldRun) View.VISIBLE else View.GONE

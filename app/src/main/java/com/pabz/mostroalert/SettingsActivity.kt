@@ -25,8 +25,8 @@ class SettingsActivity : BaseActivity() {
         add(conn, str(R.string.relays), str(R.string.set_relays_sub, active, prefs.relayList.size), RelaysActivity::class.java)
         add(
             conn, str(R.string.frequency),
-            if (prefs.shouldRun) FrequencyActivity.label(this, prefs.intervalMinutes) else str(R.string.off_suffix),
-            FrequencyActivity::class.java, enabled = prefs.shouldRun
+            if (prefs.hasActiveAlarms) FrequencyActivity.label(this, prefs.intervalMinutes) else str(R.string.off_suffix),
+            FrequencyActivity::class.java, enabled = prefs.hasActiveAlarms
         )
         add(
             app, str(R.string.menu_mode),

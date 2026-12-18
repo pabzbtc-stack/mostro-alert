@@ -274,4 +274,6 @@
     <string name="mk_d_sold_now">Esos sats valdrían hoy: %1$s</string>
     <string name="mk_d_title_sell">Detalles de la venta</string>
     <string name="menu">Menú</string>
+    <string name="freq_never">No buscar</string>
+    <string name="status_never">En pausa: la frecuencia de búsqueda está en «No buscar», la app no revisa los relays en segundo plano</string>
 </resources>
