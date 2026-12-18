@@ -41,16 +41,16 @@ class MainActivity : BaseActivity() {
         form = FilterForm(this, findViewById(R.id.searchForm), scope)
         form.load(prefs.searchSpec)
         findViewById<Button>(R.id.search).setOnClickListener { search() }
-        // Tirar hacia abajo desde arriba: actualiza el precio y repite la búsqueda.
+        // Tirar hacia abajo desde arriba: actualiza el precio de Bitcoin.
         val refresh = findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.refresh)
         refresh.setColorSchemeColors(0xFFF7931A.toInt())
         refresh.setOnRefreshListener {
             scope.launch {
                 updateRates()
-                search().join()
                 refresh.isRefreshing = false
             }
         }
+        setupPullUp()
         findViewById<View>(R.id.priceBox).onHold { pickPriceCurrency() }
         loadCachedRates()
         // Actualizar la lista de nodos de confianza de mostro.community al abrir la app.
@@ -75,6 +75,33 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, AlarmsActivity::class.java))
         }
         v.findViewById<View>(R.id.abMenu).setOnClickListener { SideMenu.show(this) }
+    }
+
+    private var searching = false
+
+    /** Tirar hacia arriba al llegar al final de la página: repite la búsqueda. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun setupPullUp() {
+        val scroll = findViewById<android.widget.ScrollView>(R.id.scroll)
+        val threshold = 90 * resources.displayMetrics.density
+        var startY = -1f
+        scroll.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> startY = -1f
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    // Empieza a contar cuando ya no se puede bajar más.
+                    if (scroll.canScrollVertically(1)) startY = -1f
+                    else if (startY < 0) startY = e.rawY
+                    else if (startY - e.rawY > threshold && !searching) {
+                        startY = Float.MAX_VALUE / 2
+                        scroll.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                        search()
+                    }
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> startY = -1f
+            }
+            false
+        }
     }
 
     override fun onResume() {
@@ -176,6 +203,8 @@ class MainActivity : BaseActivity() {
         summary.visibility = View.VISIBLE
         summary.text = str(R.string.querying)
         list.removeAllViews()
+        searching = true
+        findViewById<View>(R.id.pullHint).visibility = View.GONE
         return scope.launch {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             prefs.remember(res.orders)
@@ -184,6 +213,8 @@ class MainActivity : BaseActivity() {
             summary.text = str(R.string.search_result, matching.size, res.orders.size, res.okRelays, prefs.relays.size)
             withContext(Dispatchers.IO) { prefs.refreshFees(matching.map { it.pubkey }) }
             OrderViews.fill(this@MainActivity, list, matching, prefs.relays)
+            searching = false
+            findViewById<View>(R.id.pullHint).visibility = View.VISIBLE
         }
     }
 }

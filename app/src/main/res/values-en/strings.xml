@@ -312,4 +312,5 @@
     <string name="mk_lbl_hide">Don\'t show this order</string>
     <string name="mk_lbl_none">No label</string>
     <string name="mk_lbl_clear">Remove label</string>
+    <string name="pull_up_hint">Pull up to search again</string>
 </resources>
