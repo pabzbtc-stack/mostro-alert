@@ -320,4 +320,10 @@
     <string name="toggle_on">%1$s: on</string>
     <string name="toggle_off">%1$s: off</string>
     <string name="saved_short">saved</string>
+    <string name="my_orders">My orders</string>
+    <string name="my_sec">PUBLISHED ORDERS NOT TAKEN</string>
+    <string name="my_need_seed">To see the orders you published, add your 12 Mostro words.</string>
+    <string name="my_scanning">Searching your published orders…</string>
+    <string name="my_none">You have no pending published orders · %1$s</string>
+    <string name="my_result">%1$d published active orders · %2$s</string>
 </resources>

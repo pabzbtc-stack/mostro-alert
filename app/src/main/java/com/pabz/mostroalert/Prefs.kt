@@ -148,6 +148,14 @@ class Prefs(context: Context) {
             it.put("trash", JSONArray(v.map { (t, l) -> JSONObject().put("trade", t.toJson()).put("label", l) }))
         }
 
+    /** Ids de las órdenes que publicaste tú (para «Mis operaciones»). */
+    var mostrakMyOrders: Set<String>
+        get() {
+            val arr = mkState().optJSONArray("mine") ?: return emptySet()
+            return (0 until arr.length()).map { arr.getString(it) }.toSet()
+        }
+        set(v) = mkEdit { it.put("mine", JSONArray(v.toList())) }
+
     /** Órdenes que el usuario quitó a mano, para no volver a añadirlas al buscar. */
     var mostrakDeleted: Set<String>
         get() {

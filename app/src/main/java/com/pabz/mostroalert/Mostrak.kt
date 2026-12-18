@@ -59,6 +59,9 @@ object Mostrak {
         var holdAmount = 0L
         var completed = false
         var at = 0L
+        /** La publicaste tú (Mostro te confirmó la orden nueva). */
+        var maker = false
+        var status = ""
     }
 
     private class Key(val index: Int, val priv: ByteArray)
@@ -104,6 +107,7 @@ object Mostrak {
                 NostrClient.query(relays, f).first.sortedBy { it.optLong("created_at") }.forEach { ev ->
                     val tags = tagMap(ev)
                     val a = accs[tags["d"] ?: return@forEach] ?: return@forEach
+                    tags["s"]?.let { a.status = it }
                     if (tags["s"] == "success") { a.completed = true; if (a.at == 0L) a.at = ev.optLong("created_at") }
                     if (a.fiatCode == null) a.fiatCode = tags["f"]
                     if (a.fiatAmount <= 0) a.fiatAmount = tags["fa"]?.toDoubleOrNull() ?: 0.0
@@ -112,6 +116,10 @@ object Mostrak {
                 }
             }
         }
+
+        // Órdenes que publicaste tú: «Mis operaciones» consulta luego su estado.
+        val made = accs.values.filter { it.maker }.map { it.id }
+        if (made.isNotEmpty()) prefs.mostrakMyOrders = prefs.mostrakMyOrders + made
 
         val done = accs.values.filter { it.buyer != null && it.completed }
         val buys = done.filter { it.buyer == true }
@@ -151,6 +159,33 @@ object Mostrak {
             found.count { it.orderId !in known }, prefs.mostrakTrades.size, lastActive, okRelays,
             start - 1, messages, accs.size, buys.size, done.size - buys.size,
         )
+    }
+
+    /** Tus órdenes publicadas que siguen pendientes (nadie las ha tomado). */
+    suspend fun myPending(context: Context): Pair<List<Order>, Int> {
+        val prefs = Prefs(context)
+        val ids = prefs.mostrakMyOrders
+        if (ids.isEmpty()) return emptyList<Order>() to prefs.relays.size
+        val latest = HashMap<String, Order>()
+        var ok = 0
+        ids.toList().chunked(100).forEach { chunk ->
+            val f = JSONObject().put("kinds", JSONArray().put(38383)).put("#d", JSONArray(chunk)).put("limit", 1000)
+            val (events, n) = NostrClient.query(prefs.relays, f)
+            ok = maxOf(ok, n)
+            for (ev in events) {
+                val o = Order.parse(ev) ?: continue
+                val prev = latest[o.id]
+                if (prev == null || o.createdAt > prev.createdAt) latest[o.id] = o
+            }
+        }
+        val now = System.currentTimeMillis() / 1000
+        // Las que ya no están pendientes o caducaron se olvidan.
+        val alive = latest.values.filter { it.status == "pending" && (it.expiresAt ?: Long.MAX_VALUE) > now }
+        if (ok > 0) {
+            val gone = latest.values.filter { it !in alive }.map { it.id }.toSet()
+            if (gone.isNotEmpty()) prefs.mostrakMyOrders = prefs.mostrakMyOrders - gone
+        }
+        return alive.sortedByDescending { it.createdAt } to ok
     }
 
     private class Msg(val index: Int, val fromMe: Boolean, val node: String, val at: Long, val body: JSONArray)
@@ -208,12 +243,13 @@ object Mostrak {
             o.optString("fiat_code").takeIf { it.isNotEmpty() && it != "null" }?.let { a.fiatCode = it }
             o.optDouble("fiat_amount").takeIf { !it.isNaN() && it > 0 }?.let { a.fiatAmount = it }
             o.optLong("amount").takeIf { it > 0 }?.let { if (action != "add-invoice" && action != "pay-invoice") a.amount = it }
-            if (m.fromMe && action == "new-order") a.buyer = o.optString("kind") == "buy"
+            if (action == "new-order") a.buyer = o.optString("kind") == "buy"
         }
         // Orden de rango: el importe elegido viaja en el payload al tomarla
         payload?.optDouble("amount")?.takeIf { !it.isNaN() && it > 0 && order == null && m.fromMe }
             ?.let { if (a.fiatAmount <= 0) a.fiatAmount = it }
         when (action) {
+            "new-order" -> a.maker = true
             "take-sell" -> if (m.fromMe) a.buyer = true
             "take-buy" -> if (m.fromMe) a.buyer = false
             "add-invoice" -> if (!m.fromMe) {

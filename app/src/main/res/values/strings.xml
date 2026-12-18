@@ -320,4 +320,10 @@
     <string name="toggle_on">%1$s: activado</string>
     <string name="toggle_off">%1$s: desactivado</string>
     <string name="saved_short">guardado</string>
+    <string name="my_orders">Mis operaciones</string>
+    <string name="my_sec">ÓRDENES PUBLICADAS SIN TOMAR</string>
+    <string name="my_need_seed">Para ver las órdenes que has publicado, añade tus 12 palabras de Mostro.</string>
+    <string name="my_scanning">Buscando tus órdenes publicadas…</string>
+    <string name="my_none">No tienes órdenes publicadas pendientes · %1$s</string>
+    <string name="my_result">%1$d órdenes publicadas y activas · %2$s</string>
 </resources>

@@ -47,6 +47,7 @@
         <activity android:name=".SoundActivity" android:exported="false" android:label="@string/sound_title" />
         <activity android:name=".SeedActivity" android:exported="false" android:label="@string/seed_title_menu" />
         <activity android:name=".MostrakActivity" android:exported="false" android:label="@string/mostrak" />
+        <activity android:name=".MyOrdersActivity" android:exported="false" android:label="@string/my_orders" />
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
 
