@@ -11,7 +11,7 @@ import kotlinx.coroutines.cancel
 
 /** Base de todas las pantallas: aplica el modo claro/oscuro elegido y gestiona la flecha de volver. */
 open class BaseActivity : Activity() {
-    protected val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var appliedMode = ""
 
     override fun attachBaseContext(newBase: Context) {

@@ -1,97 +1,138 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp"
-        android:paddingBottom="24dp">
-
-        <LinearLayout style="@style/Card">
-            <TextView style="@style/SectionTitle" android:text="@string/po_sec_new" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp"
+            android:paddingBottom="16dp">
             <TextView android:id="@+id/needSeed" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
                 android:text="@string/po_need_seed" android:textColor="@color/orange" android:textSize="13sp"
                 android:visibility="gone" />
+            <LinearLayout style="@style/Card">
+                <TextView android:id="@+id/stepNum" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="@color/muted" android:textSize="12sp"
+                    android:textStyle="bold" />
+                <ProgressBar android:id="@+id/stepBar" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
+                    android:max="6" android:progressTint="@color/orange" />
+                <TextView android:id="@+id/stepTitle" style="@style/SectionTitle" android:layout_marginTop="12dp" />
 
-            <TextView style="@style/Label" android:text="@string/po_node" />
-            <TextView android:id="@+id/node" style="@style/Picker" />
+                <!-- Paso 1: nodo -->
+                <LinearLayout android:id="@+id/step1" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:text="@string/po_s1_help"
+                        android:textColor="@color/muted" android:textSize="12sp" />
+                    <RadioGroup android:id="@+id/nodes" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+                </LinearLayout>
 
-            <RadioGroup android:id="@+id/kind" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
-                <RadioButton android:id="@+id/kindBuy" style="@style/Segment" android:text="@string/po_kind_buy" />
-                <RadioButton android:id="@+id/kindSell" style="@style/Segment" android:layout_marginStart="6dp"
-                    android:text="@string/po_kind_sell" />
-            </RadioGroup>
+                <!-- Paso 2: moneda -->
+                <LinearLayout android:id="@+id/step2" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <TextView android:id="@+id/currency" style="@style/Picker" android:layout_marginTop="10dp" />
+                    <TextView android:id="@+id/currencyInfo" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:textColor="@color/muted" android:textSize="12sp" />
+                </LinearLayout>
 
-            <TextView style="@style/Label" android:text="@string/currency" />
-            <TextView android:id="@+id/currency" style="@style/Picker" />
+                <!-- Paso 3: importe -->
+                <LinearLayout android:id="@+id/step3" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <RadioGroup android:id="@+id/kind" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                        <RadioButton android:id="@+id/kindBuy" style="@style/Segment" android:text="@string/po_kind_buy" />
+                        <RadioButton android:id="@+id/kindSell" style="@style/Segment" android:layout_marginStart="6dp"
+                            android:text="@string/po_kind_sell" />
+                    </RadioGroup>
+                    <Switch android:id="@+id/range" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                        android:text="@string/po_range" android:textColor="@color/text" android:textSize="14sp" />
+                    <TextView android:id="@+id/amountLabel" style="@style/Label" android:text="@string/po_amount" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+                        <EditText android:id="@+id/amount" style="@style/Field" android:layout_width="0dp"
+                            android:layout_weight="1" android:inputType="number" />
+                        <EditText android:id="@+id/amountMax" style="@style/Field" android:layout_width="0dp"
+                            android:layout_weight="1" android:layout_marginStart="8dp" android:inputType="number"
+                            android:hint="@string/po_max" android:visibility="gone" />
+                    </LinearLayout>
+                </LinearLayout>
 
-            <Switch android:id="@+id/range" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="12dp"
-                android:text="@string/po_range" android:textColor="@color/text" android:textSize="14sp" />
-            <TextView android:id="@+id/amountLabel" style="@style/Label" android:text="@string/po_amount" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <EditText android:id="@+id/amount" style="@style/Field" android:layout_width="0dp"
-                    android:layout_weight="1" android:inputType="number" />
-                <EditText android:id="@+id/amountMax" style="@style/Field" android:layout_width="0dp"
-                    android:layout_weight="1" android:layout_marginStart="8dp" android:inputType="number"
-                    android:hint="@string/po_max" android:visibility="gone" />
+                <!-- Paso 4: prima -->
+                <LinearLayout android:id="@+id/step4" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" android:gravity="center_vertical" android:orientation="horizontal">
+                        <Button android:id="@+id/premMinus" style="@style/ButtonSecondary" android:layout_width="56dp"
+                            android:layout_marginTop="0dp" android:text="−" />
+                        <EditText android:id="@+id/premium" style="@style/Field" android:layout_width="0dp"
+                            android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp"
+                            android:gravity="center" android:inputType="numberSigned" android:text="0" />
+                        <Button android:id="@+id/premPlus" style="@style/ButtonSecondary" android:layout_width="56dp"
+                            android:layout_marginTop="0dp" android:text="+" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/estimate" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                        android:background="@drawable/picker_bg" android:lineSpacingExtra="3dp" android:padding="12dp"
+                        android:textColor="@color/text" android:textSize="14sp" />
+                </LinearLayout>
+
+                <!-- Paso 5: métodos de pago -->
+                <LinearLayout android:id="@+id/step5" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <EditText android:id="@+id/methods" style="@style/Field" android:layout_marginTop="10dp"
+                        android:inputType="text" android:hint="@string/po_methods_hint" />
+                    <Button android:id="@+id/pickMethods" style="@style/ButtonSecondary" android:text="@string/po_pick_methods" />
+                </LinearLayout>
+
+                <!-- Paso 6: cuándo -->
+                <LinearLayout android:id="@+id/step6" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <TextView android:id="@+id/summary" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:background="@drawable/picker_bg" android:lineSpacingExtra="3dp" android:padding="12dp"
+                        android:textColor="@color/text" android:textSize="14sp" />
+                    <RadioGroup android:id="@+id/when" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="10dp">
+                        <RadioButton android:id="@+id/whenNow" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:minHeight="44dp" android:text="@string/po_when_now"
+                            android:textColor="@color/text" android:textSize="15sp" />
+                        <RadioButton android:id="@+id/whenBelow" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:minHeight="44dp" android:text="@string/po_when_below"
+                            android:textColor="@color/text" android:textSize="15sp" />
+                        <RadioButton android:id="@+id/whenAbove" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:minHeight="44dp" android:text="@string/po_when_above"
+                            android:textColor="@color/text" android:textSize="15sp" />
+                        <RadioButton android:id="@+id/whenSave" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:minHeight="44dp" android:text="@string/po_when_save"
+                            android:textColor="@color/text" android:textSize="15sp" />
+                    </RadioGroup>
+                    <EditText android:id="@+id/condPrice" style="@style/Field" android:inputType="numberDecimal"
+                        android:hint="@string/po_cond_price" android:visibility="gone" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:gravity="center_vertical" android:orientation="horizontal">
+                        <TextView style="@style/Label" android:layout_width="wrap_content" android:text="@string/po_copies" />
+                        <EditText android:id="@+id/copies" style="@style/Field" android:layout_width="80dp"
+                            android:layout_marginStart="10dp" android:inputType="number" android:text="1" />
+                    </LinearLayout>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" android:text="@string/po_help"
+                        android:textColor="@color/muted" android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
-
-            <TextView style="@style/Label" android:text="@string/po_methods" />
-            <EditText android:id="@+id/methods" style="@style/Field" android:inputType="text"
-                android:hint="@string/po_methods_hint" />
-
-            <TextView style="@style/Label" android:text="@string/po_premium" />
-            <EditText android:id="@+id/premium" style="@style/Field" android:inputType="numberSigned"
-                android:text="0" />
-            <TextView android:id="@+id/premiumInfo" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                android:textColor="@color/muted" android:textSize="12sp" />
-
-            <TextView style="@style/Label" android:text="@string/po_cond" />
-            <RadioGroup android:id="@+id/cond" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="horizontal">
-                <RadioButton android:id="@+id/condNow" style="@style/Segment" android:text="@string/po_cond_now" />
-                <RadioButton android:id="@+id/condBelow" style="@style/Segment" android:layout_marginStart="6dp"
-                    android:text="@string/po_cond_below" />
-                <RadioButton android:id="@+id/condAbove" style="@style/Segment" android:layout_marginStart="6dp"
-                    android:text="@string/po_cond_above" />
-            </RadioGroup>
-            <EditText android:id="@+id/condPrice" style="@style/Field" android:inputType="numberDecimal"
-                android:hint="@string/po_cond_price" android:visibility="gone" />
-
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <TextView style="@style/Label" android:layout_width="wrap_content" android:text="@string/po_copies" />
-                <EditText android:id="@+id/copies" style="@style/Field" android:layout_width="80dp"
-                    android:layout_marginStart="10dp" android:inputType="number" android:text="1" />
-            </LinearLayout>
-
-            <Button android:id="@+id/add" style="@style/ButtonSecondary" android:text="@string/po_add" />
-        </LinearLayout>
-
-        <LinearLayout android:id="@+id/draftCard" style="@style/Card">
-            <TextView android:id="@+id/draftTitle" style="@style/SectionTitle" />
-            <LinearLayout android:id="@+id/draftList" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical" />
-            <Button android:id="@+id/publish" style="@style/ButtonPrimary" android:text="@string/po_publish" />
             <TextView android:id="@+id/status" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp" android:paddingStart="4dp"
                 android:textColor="@color/muted" android:textSize="12sp" />
         </LinearLayout>
-
-        <LinearLayout android:id="@+id/schedCard" style="@style/Card">
-            <TextView android:id="@+id/schedTitle" style="@style/SectionTitle" />
-            <LinearLayout android:id="@+id/schedList" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="@string/po_sched_help"
-                android:textColor="@color/muted" android:textSize="12sp" />
-        </LinearLayout>
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="14dp" android:paddingStart="4dp" android:paddingEnd="4dp"
-            android:text="@string/po_help" android:textColor="@color/muted" android:textSize="12sp" />
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingBottom="12dp">
+        <Button android:id="@+id/back" style="@style/ButtonSecondary" android:layout_width="0dp"
+            android:layout_weight="1" android:text="@string/po_back" />
+        <Button android:id="@+id/next" style="@style/ButtonPrimary" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_marginStart="10dp" android:text="@string/po_next" />
     </LinearLayout>
-</ScrollView>
+</LinearLayout>

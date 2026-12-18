@@ -49,6 +49,7 @@ object SideMenu {
         item(R.drawable.ic_chart, R.string.mostrak, MostrakActivity::class.java)
         item(R.drawable.ic_my_orders, R.string.my_orders, MyOrdersActivity::class.java)
         item(R.drawable.ic_publish, R.string.po_title, PublishActivity::class.java)
+        item(R.drawable.ic_unpublished, R.string.up_title, UnpublishedActivity::class.java)
         item(R.drawable.ic_settings, R.string.settings, SettingsActivity::class.java)
 
         // Deslizar hacia la derecha lo cierra

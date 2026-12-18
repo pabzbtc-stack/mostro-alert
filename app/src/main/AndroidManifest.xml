@@ -41,6 +41,7 @@
         <activity android:name=".AlarmsActivity" android:exported="false" android:label="@string/alarms" />
         <activity android:name=".RelaysActivity" android:exported="false" android:label="@string/relays"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".UnpublishedActivity" android:exported="false" android:label="@string/up_title" />
         <activity android:name=".FrequencyActivity" android:exported="false" android:label="@string/frequency" />
         <activity android:name=".ModeActivity" android:exported="false" android:label="@string/mode" />
         <activity android:name=".LanguageActivity" android:exported="false" android:label="@string/language" />
