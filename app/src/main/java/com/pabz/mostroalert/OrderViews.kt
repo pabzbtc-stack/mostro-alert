@@ -25,6 +25,15 @@ object OrderViews {
         premium.setTextColor(premiumColor(o))
         v.findViewById<TextView>(R.id.amount).text = o.amountWithCurrency
 
+        // Arriba a la derecha: cuánto valen hoy los sats frente al dinero de la orden.
+        val gain = v.findViewById<TextView>(R.id.gain)
+        val g = gainPct(activity, o)
+        if (g == null) gain.visibility = View.GONE
+        else {
+            gain.text = (if (g > 0) "+" else "") + fmtPct(g)
+            gain.setTextColor(gainColor(o, g))
+        }
+
         // Compras: sats que recibes y lo que valen hoy. Ventas: sats que envías y lo que cuestan hoy.
         v.findViewById<TextView>(R.id.breakdown).text =
             tradeInfo(activity, o)
@@ -127,6 +136,32 @@ object OrderViews {
         sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, sb.length, 0)
         return sb
     }
+
+    /**
+     * Ventaja de la operación, en %, a precio actual y con tu mitad de la comisión.
+     * Compras: valor de los sats que recibes frente a lo que pagas.
+     * Ventas: lo que recibes frente al valor de los sats que envías.
+     */
+    fun gainPct(a: Activity, o: Order): Double? {
+        val prefs = Prefs(a)
+        val price = if (o.currency == "BTC") 1e8 else prefs.cachedPrices[o.currency] ?: return null
+        if (price <= 0 || o.faMax <= 0) return null
+        val half = (prefs.nodeFees[o.pubkey] ?: 0.0) / 2
+        val buying = o.type == "sell"
+        val gross = if (o.sats > 0) o.sats.toDouble() else o.faMax / (1 + o.premium / 100) / price * 1e8
+        val value = gross * (if (buying) 1 - half else 1 + half) * price / 1e8
+        if (value <= 0) return null
+        return if (buying) (value / o.faMax - 1) * 100 else (o.faMax / value - 1) * 100
+    }
+
+    /** Compras: verde ≥ 0, naranja hasta −6 %, rojo por debajo. Ventas: verde ≥ 0, rojo por debajo. */
+    fun gainColor(o: Order, g: Double): Int = Color.parseColor(
+        when {
+            g >= 0 -> "#43A047"
+            o.type == "sell" && g >= -6 -> "#FB8C00"
+            else -> "#E53935"
+        }
+    )
 
     private fun fmtMoney(d: Double, cur: String): String {
         val nf = java.text.NumberFormat.getNumberInstance()
