@@ -96,6 +96,52 @@ object Secp256k1 {
     /** Clave pública x-only de Nostr (32 bytes). */
     fun xOnly(priv: ByteArray): ByteArray = pubCompressed(priv).copyOfRange(1, 33)
 
+    private val G get() = J(GX, GY, BigInteger.ONE)
+
+    private fun sha256(vararg parts: ByteArray): ByteArray {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        parts.forEach { md.update(it) }
+        return md.digest()
+    }
+
+    private fun tagged(tag: String, vararg parts: ByteArray): ByteArray {
+        val t = sha256(tag.toByteArray())
+        return sha256(t, t, *parts)
+    }
+
+    /** Firma Schnorr BIP-340 de un mensaje de 32 bytes. */
+    fun schnorrSign(msg: ByteArray, priv: ByteArray, aux: ByteArray = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }): ByteArray {
+        require(msg.size == 32 && aux.size == 32)
+        val d0 = int(priv)
+        require(d0.signum() > 0 && d0 < N)
+        val (px, py) = affine(mul(G, d0))
+        val d = if (py.testBit(0)) N.subtract(d0) else d0
+        val t = bytes32(d).zip(tagged("BIP0340/aux", aux)) { a, b -> (a.toInt() xor b.toInt()).toByte() }.toByteArray()
+        val pxb = bytes32(px)
+        val k0 = int(tagged("BIP0340/nonce", t, pxb, msg)).mod(N)
+        require(k0.signum() != 0)
+        val (rx, ry) = affine(mul(G, k0))
+        val k = if (ry.testBit(0)) N.subtract(k0) else k0
+        val rxb = bytes32(rx)
+        val e = int(tagged("BIP0340/challenge", rxb, pxb, msg)).mod(N)
+        return rxb + bytes32(k.add(e.multiply(d)).mod(N))
+    }
+
+    /** Verificación BIP-340 (para las pruebas). */
+    fun schnorrVerify(msg: ByteArray, pubX: ByteArray, sig: ByteArray): Boolean = try {
+        val p = lift(int(pubX), false)
+        val r = int(sig.copyOfRange(0, 32))
+        val s = int(sig.copyOfRange(32, 64))
+        if (r >= P || s >= N) false else {
+            val e = int(tagged("BIP0340/challenge", sig.copyOfRange(0, 32), pubX, msg)).mod(N)
+            val rr = add(mul(G, s), mul(p, N.subtract(e)))
+            if (rr.inf) false else {
+                val (x, y) = affine(rr)
+                !y.testBit(0) && x == r
+            }
+        }
+    } catch (e: Exception) { false }
+
     /** Coordenada x de priv · P, con P dado como x-only (y par), como pide NIP-44. */
     fun ecdhX(priv: ByteArray, pubX: ByteArray): ByteArray {
         val (x, _) = affine(mul(lift(int(pubX), false), int(priv)))

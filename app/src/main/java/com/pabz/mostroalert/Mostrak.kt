@@ -62,6 +62,8 @@ object Mostrak {
         /** La publicaste tú (Mostro te confirmó la orden nueva). */
         var maker = false
         var status = ""
+        /** Índice de la clave de operación (para cancelarla). */
+        var index = 0
     }
 
     private class Key(val index: Int, val priv: ByteArray)
@@ -118,8 +120,11 @@ object Mostrak {
         }
 
         // Órdenes que publicaste tú: «Mis operaciones» consulta luego su estado.
-        val made = accs.values.filter { it.maker }.map { it.id }
-        if (made.isNotEmpty()) prefs.mostrakMyOrders = prefs.mostrakMyOrders + made
+        val made = accs.values.filter { it.maker }
+        if (made.isNotEmpty()) {
+            prefs.mostrakMyOrders = prefs.mostrakMyOrders + made.map { it.id }
+            prefs.myOrderIndex = prefs.myOrderIndex + made.filter { it.index > 0 }.associate { it.id to it.index }
+        }
 
         val done = accs.values.filter { it.buyer != null && it.completed }
         val buys = done.filter { it.buyer == true }
@@ -239,6 +244,7 @@ object Mostrak {
         if (id.isEmpty() || id == "null") return
         val a = accs.getOrPut(id) { Acc(id) }
         if (a.node.isEmpty()) a.node = m.node
+        if (a.index == 0) a.index = m.index
         order?.let { o ->
             o.optString("fiat_code").takeIf { it.isNotEmpty() && it != "null" }?.let { a.fiatCode = it }
             o.optDouble("fiat_amount").takeIf { !it.isNaN() && it > 0 }?.let { a.fiatAmount = it }

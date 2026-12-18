@@ -156,6 +156,14 @@ class Prefs(context: Context) {
         }
         set(v) = mkEdit { it.put("mine", JSONArray(v.toList())) }
 
+    /** Índice de la clave de operación de cada orden tuya (id -> índice). */
+    var myOrderIndex: Map<String, Int>
+        get() {
+            val o = mkState().optJSONObject("mineIdx") ?: return emptyMap()
+            return o.keys().asSequence().associateWith { o.getInt(it) }
+        }
+        set(v) = mkEdit { st -> st.put("mineIdx", JSONObject().also { o -> v.forEach { (k, i) -> o.put(k, i) } }) }
+
     /** Órdenes que el usuario quitó a mano, para no volver a añadirlas al buscar. */
     var mostrakDeleted: Set<String>
         get() {

@@ -326,4 +326,17 @@
     <string name="my_scanning">Buscando tus órdenes publicadas…</string>
     <string name="my_none">No tienes órdenes publicadas pendientes · %1$s</string>
     <string name="my_result">%1$d órdenes publicadas y activas · %2$s</string>
+    <string name="my_cancel">Cancelar orden</string>
+    <string name="my_cancel_title">Cancelar orden</string>
+    <string name="my_cancel_q">¿Cancelar tu orden «%1$s %2$s»? Desaparecerá de Mostro y nadie podrá tomarla.</string>
+    <string name="my_cancel_ok">Cancelar orden</string>
+    <string name="my_canceling">Cancelando la orden…</string>
+    <string name="my_canceled">Orden cancelada</string>
+    <string name="my_cancel_noindex">No encuentro la clave de esta orden. Tira hacia abajo para volver a buscar e inténtalo de nuevo.</string>
+    <string name="po_err_timeout">Mostro no ha respondido a tiempo. Comprueba en Mis operaciones si se hizo.</string>
+    <string name="po_err_index">Mostro rechazó el índice de la clave. Vuelve a intentarlo.</string>
+    <string name="po_err_range">El importe está fuera de los límites del nodo.</string>
+    <string name="po_err_currency">El nodo no acepta esa moneda.</string>
+    <string name="po_err_status">La orden ya no se puede cancelar (quizá alguien la tomó).</string>
+    <string name="po_err_other">Mostro respondió: %1$s</string>
 </resources>

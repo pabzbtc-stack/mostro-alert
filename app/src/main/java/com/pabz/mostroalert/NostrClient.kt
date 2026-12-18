@@ -162,6 +162,38 @@ object NostrClient {
             byId.values.toList() to per.count { it != null }
         }
 
+    /** Publica un evento en todos los relays; devuelve cuántos lo aceptaron. */
+    suspend fun publish(relays: List<String>, eventJson: String, eventId: String, timeoutMs: Long = 10000): Int =
+        coroutineScope {
+            relays.map { url -> async { publishOne(url, eventJson, eventId, timeoutMs) } }.awaitAll().count { it }
+        }
+
+    private suspend fun publishOne(url: String, eventJson: String, eventId: String, timeoutMs: Long): Boolean =
+        withTimeoutOrNull(timeoutMs) {
+            suspendCancellableCoroutine<Boolean> { cont ->
+                val ws = http.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
+                    override fun onOpen(webSocket: WebSocket, response: Response) {
+                        webSocket.send("[\"EVENT\",$eventJson]")
+                    }
+
+                    override fun onMessage(webSocket: WebSocket, text: String) {
+                        try {
+                            val msg = JSONArray(text)
+                            if (msg.getString(0) == "OK" && msg.getString(1) == eventId) {
+                                webSocket.close(1000, null)
+                                if (cont.isActive) cont.resume(msg.optBoolean(2))
+                            }
+                        } catch (_: Exception) { }
+                    }
+
+                    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                        if (cont.isActive) cont.resume(false)
+                    }
+                })
+                cont.invokeOnCancellation { ws.cancel() }
+            }
+        } ?: false
+
     /** Devuelve los eventos de un relay, o null si no respondió. */
     private suspend fun fetchRelay(url: String, filter: JSONObject, timeoutMs: Long): List<JSONObject>? =
         fetchRelay(url, listOf(filter), timeoutMs)

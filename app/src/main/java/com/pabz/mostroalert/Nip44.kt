@@ -28,6 +28,26 @@ object Nip44 {
         return out.toByteArray().copyOf(len)
     }
 
+    private fun paddedLen(len: Int): Int {
+        if (len <= 32) return 32
+        val next = Integer.highestOneBit(len - 1) shl 1
+        val chunk = if (next <= 256) 32 else next / 8
+        return chunk * ((len - 1) / chunk + 1)
+    }
+
+    /** Cifra con NIP-44 v2. El nonce es aleatorio salvo en las pruebas. */
+    fun encrypt(plain: String, convKey: ByteArray, nonce: ByteArray = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }): String {
+        val pt = plain.toByteArray(Charsets.UTF_8)
+        require(pt.size in 1..65535)
+        val padded = ByteArray(2 + paddedLen(pt.size))
+        padded[0] = (pt.size shr 8).toByte(); padded[1] = pt.size.toByte()
+        System.arraycopy(pt, 0, padded, 2, pt.size)
+        val keys = expand(convKey, nonce, 76)
+        val ct = chacha20(keys.copyOfRange(0, 32), keys.copyOfRange(32, 44), padded)
+        val mac = hmac256(keys.copyOfRange(44, 76), nonce + ct)
+        return Base64.getEncoder().encodeToString(byteArrayOf(2) + nonce + ct + mac)
+    }
+
     /** Devuelve el texto en claro, o lanza una excepción si el MAC o el formato no cuadran. */
     fun decrypt(payload: String, convKey: ByteArray): String {
         require(payload.isNotEmpty() && payload[0] != '#') { "versión no soportada" }

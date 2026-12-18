@@ -326,4 +326,17 @@
     <string name="my_scanning">Searching your published orders…</string>
     <string name="my_none">You have no pending published orders · %1$s</string>
     <string name="my_result">%1$d published active orders · %2$s</string>
+    <string name="my_cancel">Cancel order</string>
+    <string name="my_cancel_title">Cancel order</string>
+    <string name="my_cancel_q">Cancel your order «%1$s %2$s»? It will disappear from Mostro and nobody will be able to take it.</string>
+    <string name="my_cancel_ok">Cancel order</string>
+    <string name="my_canceling">Canceling the order…</string>
+    <string name="my_canceled">Order canceled</string>
+    <string name="my_cancel_noindex">Can\'t find this order\'s key. Pull down to search again and retry.</string>
+    <string name="po_err_timeout">Mostro did not answer in time. Check My orders to see if it went through.</string>
+    <string name="po_err_index">Mostro rejected the key index. Try again.</string>
+    <string name="po_err_range">The amount is outside the node\'s limits.</string>
+    <string name="po_err_currency">The node does not accept that currency.</string>
+    <string name="po_err_status">The order can no longer be canceled (maybe someone took it).</string>
+    <string name="po_err_other">Mostro answered: %1$s</string>
 </resources>

@@ -58,4 +58,44 @@ class CryptoTest {
             Nip44.decrypt("ArIJia3D3cQc0sQ1lSwNWakTFdjFIY1QQFc/w3SVQ6yvbG2S0x4Yu86QGwPTy7mP3961I1XqB6SFFTzqDZZavhxoWMj7mEVGMQIsh2RLWI5EYQaQDIePSnXPlzf7CIt+voTD", ck)
         )
     }
+
+    @Test fun nip44EncryptVector() {
+        val ck = Nip44.conversationKey(
+            "0000000000000000000000000000000000000000000000000000000000000001".unhex(),
+            Secp256k1.xOnly("0000000000000000000000000000000000000000000000000000000000000002".unhex())
+        )
+        val nonce = "0000000000000000000000000000000000000000000000000000000000000001".unhex()
+        assertEquals(
+            "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABee0G5VSK0/9YypIObAtDKfYEAjD35uVkHyB0F4DwrcNaCXlCWZKaArsGrY6M9wnuTMxWfp1RTN9Xga8no+kF5Vsb",
+            Nip44.encrypt("a", ck, nonce)
+        )
+        val long = "x".repeat(300)
+        assertEquals(long, Nip44.decrypt(Nip44.encrypt(long, ck), ck))
+    }
+
+    @Test fun bip340Vectors() {
+        val sig0 = Secp256k1.schnorrSign(ByteArray(32), "0000000000000000000000000000000000000000000000000000000000000003".unhex(), ByteArray(32))
+        assertEquals("e907831f80848d1069a5371b402410364bdf1c5f8307b0084c55f1ce2dca821525f66a4a85ea8b71e482a74f382d2ce5ebeee8fdb2172f477df4900d310536c0", sig0.hex())
+        val priv1 = "b7e151628aed2a6abf7158809cf4f3c762e7160f38b4da56a784d9045190cfef".unhex()
+        assertEquals("dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659", Secp256k1.xOnly(priv1).hex())
+        val msg1 = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89".unhex()
+        val sig1 = Secp256k1.schnorrSign(msg1, priv1, "0000000000000000000000000000000000000000000000000000000000000001".unhex())
+        assertEquals("6896bd60eeae296db48a229ff71dfe071bde413e6d43f917dc8dcf8c78de33418906d11ac976abccb20b091292bff4ea897efcb639ea871cfa95f6de339e4b0a", sig1.hex())
+        assertEquals(true, Secp256k1.schnorrVerify(msg1, Secp256k1.xOnly(priv1), sig1))
+        val random = Secp256k1.schnorrSign(msg1, priv1)
+        assertEquals(true, Secp256k1.schnorrVerify(msg1, Secp256k1.xOnly(priv1), random))
+    }
+
+    @Test fun nostrEventId() {
+        // Serialización NIP-01 y PoW NIP-13.
+        val priv = "0000000000000000000000000000000000000000000000000000000000000003".unhex()
+        val ev = Nostr.sign(priv, 14, listOf(listOf("p", "ab")), "hola \"/\n", 1700000000, difficulty = 8)
+        assertEquals(true, ev.id.startsWith("00"))
+        assertEquals(true, Secp256k1.schnorrVerify(ev.id.unhex(), Secp256k1.xOnly(priv), ev.sig.unhex()))
+        // Id NIP-01 recalculado a mano.
+        val ser = "[0,\"" + ev.pubkey + "\",1700000000,14," + Json.str(ev.tags) + "," + Json.str(ev.content) + "]"
+        val md = java.security.MessageDigest.getInstance("SHA-256").digest(ser.toByteArray())
+        assertEquals(md.hex(), ev.id)
+        assertEquals("[\"a\\\"b\",1,null,{\"k\":\"x/y\"}]", Json.str(listOf("a\"b", 1, null, linkedMapOf("k" to "x/y"))))
+    }
 }
