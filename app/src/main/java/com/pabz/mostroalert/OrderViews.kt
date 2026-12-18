@@ -14,7 +14,10 @@ import java.util.Date
 
 /** Tarjeta con los detalles de una orden (layout item_order). */
 object OrderViews {
-    fun card(activity: Activity, parent: LinearLayout, o: Order, relays: List<String>): View {
+    fun card(
+        activity: Activity, parent: LinearLayout, o: Order, relays: List<String>,
+        onSwipeLeft: ((reset: () -> Unit) -> Unit)? = null,
+    ): View {
         val v = LayoutInflater.from(activity).inflate(R.layout.item_order, parent, false)
         val action = v.findViewById<TextView>(R.id.action)
         action.text = o.actionText(activity).uppercase()
@@ -44,7 +47,7 @@ object OrderViews {
                 setOnClickListener { activity.startActivity(Checker.mostroIntent(o, relays)) }
             }
         }
-        v.onHold { showDetails(activity, o, relays) }
+        v.onHold(onSwipeLeft = onSwipeLeft) { showDetails(activity, o, relays) }
         return v
     }
 

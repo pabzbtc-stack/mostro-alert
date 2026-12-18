@@ -62,12 +62,14 @@ class MyOrdersActivity : BaseActivity() {
         }
     }
 
-    private fun confirmCancel(o: Order) {
+    private fun confirmCancel(o: Order, reset: () -> Unit) {
         android.app.AlertDialog.Builder(this)
+            .setIcon(R.drawable.ic_trash_big)
             .setTitle(R.string.my_cancel_title)
             .setMessage(str(R.string.my_cancel_q, o.actionText(this), o.amountWithCurrency))
-            .setPositiveButton(R.string.my_cancel_ok) { _, _ -> cancel(o) }
-            .setNegativeButton(R.string.close, null)
+            .setPositiveButton(R.string.my_cancel_ok) { _, _ -> cancel(o); reset() }
+            .setNegativeButton(R.string.cancel) { _, _ -> reset() }
+            .setOnCancelListener { reset() }
             .show()
     }
 
@@ -107,26 +109,15 @@ class MyOrdersActivity : BaseActivity() {
         val list = findViewById<LinearLayout>(R.id.list)
         list.removeAllViews()
         for (o in orders) {
-            list.addView(OrderViews.card(this, list, o, prefs.relays))
-            list.addView(TextView(this).apply {
-                text = str(R.string.my_cancel)
-                setTextColor(getColor(R.color.red))
-                textSize = 13f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                val pad = (8 * resources.displayMetrics.density).toInt()
-                setPadding(pad, pad, pad, pad)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { gravity = android.view.Gravity.END }
-                setOnClickListener { confirmCancel(o) }
-            })
+            // Deslizar a la izquierda para cancelar la orden en Mostro (con confirmación).
+            list.addView(OrderViews.card(this, list, o, prefs.relays) { reset -> confirmCancel(o, reset) })
         }
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
         findViewById<TextView>(R.id.status).text = when {
             !final -> str(R.string.my_scanning)
             ok == 0 -> str(R.string.mk_scan_no_relay)
             orders.isEmpty() -> str(R.string.my_none, time)
-            else -> str(R.string.my_result, orders.size, time)
+            else -> str(R.string.my_result, orders.size, time) + "\n" + str(R.string.my_swipe_hint)
         }
     }
 }

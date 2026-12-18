@@ -425,4 +425,5 @@
     <string name="up_new">+ New order</string>
     <string name="up_publish_one">Publish now</string>
     <string name="up_publish_q">%1$d saved orders will be published on Mostro. Continue?</string>
+    <string name="my_swipe_hint">Swipe an order to the left to cancel it.</string>
 </resources>

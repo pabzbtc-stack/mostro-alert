@@ -425,4 +425,5 @@
     <string name="up_new">+ Nueva orden</string>
     <string name="up_publish_one">Publicar ahora</string>
     <string name="up_publish_q">Se publicarán %1$d órdenes guardadas en Mostro. ¿Continuar?</string>
+    <string name="my_swipe_hint">Desliza una orden hacia la izquierda para cancelarla.</string>
 </resources>
