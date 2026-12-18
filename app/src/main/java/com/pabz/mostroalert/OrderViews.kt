@@ -25,7 +25,9 @@ object OrderViews {
         premium.setTextColor(premiumColor(o))
         v.findViewById<TextView>(R.id.amount).text = o.amountWithCurrency
 
-        v.findViewById<TextView>(R.id.breakdown).text = breakdown(activity, o).joinToString("\n")
+        // Si compras (orden de venta): sats que recibes y lo que valen hoy. Si vendes: desglose del pago.
+        v.findViewById<TextView>(R.id.breakdown).text =
+            if (o.type == "sell") buyInfo(activity, o) else breakdown(activity, o).joinToString("\n")
 
         if (Checker.canOpenInMostro(activity, o, relays)) {
             v.findViewById<ImageButton>(R.id.open).apply {
@@ -80,6 +82,46 @@ object OrderViews {
         out += if (fee == null) a.str(R.string.bd_fee_unknown)
         else a.str(R.string.bd_fee, money(lo.third, hi.third), pct(hi.third), fmtPct(fee * 100))
         return out
+    }
+
+    /**
+     * Para órdenes en las que compras: sats que recibes (ya restada tu mitad de la comisión)
+     * y su valor al precio actual de BTC, en color según lo que pagas:
+     * verde si vale lo mismo o más, naranja si vale hasta un 6 % menos, rojo si vale menos aún.
+     */
+    private fun buyInfo(a: Activity, o: Order): CharSequence {
+        val prefs = Prefs(a)
+        val price = if (o.currency == "BTC") 1e8 else prefs.cachedPrices[o.currency]
+        val half = (prefs.nodeFees[o.pubkey] ?: 0.0) / 2
+        if (price == null || price <= 0) return a.str(R.string.buy_no_price)
+        // Sats brutos de la orden para un importe t.
+        fun gross(t: Double): Double =
+            if (o.sats > 0) o.sats.toDouble() else t / (1 + o.premium / 100) / price * 1e8
+        fun net(t: Double) = gross(t) * (1 - half)
+        val ranged = o.faMin != o.faMax && o.sats <= 0
+        val nf = java.text.NumberFormat.getIntegerInstance()
+        val satsTxt = if (ranged) "${nf.format(Math.round(net(o.faMin)))}–${nf.format(Math.round(net(o.faMax)))}"
+        else nf.format(Math.round(net(o.faMax)))
+        val vLo = net(o.faMin) * price / 1e8
+        val vHi = net(o.faMax) * price / 1e8
+        val valueTxt = if (ranged) "${fmtMoney(vLo, o.currency)}–${fmtMoney(vHi, o.currency)}" else fmtMoney(vHi, o.currency)
+        val paid = o.faMax.takeIf { it > 0 } ?: return a.str(R.string.buy_sats, satsTxt)
+        val ratio = vHi / paid
+        val color = Color.parseColor(
+            when {
+                ratio >= 1.0 -> "#43A047"
+                ratio >= 0.94 -> "#FB8C00"
+                else -> "#E53935"
+            }
+        )
+        val line1 = a.str(R.string.buy_sats, satsTxt)
+        val line2 = a.str(R.string.buy_value, valueTxt)
+        val sb = android.text.SpannableStringBuilder(line1).append("\n")
+        val start = sb.length
+        sb.append(line2)
+        sb.setSpan(android.text.style.ForegroundColorSpan(color), start, sb.length, 0)
+        sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, sb.length, 0)
+        return sb
     }
 
     private fun fmtMoney(d: Double, cur: String): String {

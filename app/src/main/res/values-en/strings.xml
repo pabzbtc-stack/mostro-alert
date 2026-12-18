@@ -298,4 +298,7 @@
     <string name="tone_sirena">Siren</string>
     <string name="tone_rugido_monstruo">Monster roar</string>
     <string name="tone_monstruo_hambriento">Hungry monster</string>
+    <string name="buy_sats">You buy: %1$s sats</string>
+    <string name="buy_value">Current value: %1$s</string>
+    <string name="buy_no_price">BTC price not available</string>
 </resources>
