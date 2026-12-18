@@ -45,7 +45,7 @@ class PublishActivity : BaseActivity() {
         node = prefs.raw("po_node") ?: NostrClient.MOSTRO_OFFICIAL
 
         findViewById<RadioGroup>(R.id.kind).check(R.id.kindBuy)
-        findViewById<RadioGroup>(R.id.when).check(R.id.whenNow)
+        findViewById<RadioGroup>(R.id.whenGroup).check(R.id.whenNow)
         findViewById<EditText>(R.id.methods).setText(prefs.raw("po_methods") ?: "")
         findViewById<TextView>(R.id.currency).setOnClickListener { pickCurrency() }
         findViewById<Switch>(R.id.range).setOnCheckedChangeListener { _, on ->
@@ -53,7 +53,7 @@ class PublishActivity : BaseActivity() {
             findViewById<EditText>(R.id.amount).hint = if (on) str(R.string.po_min) else ""
             findViewById<TextView>(R.id.amountLabel).text = str(if (on) R.string.po_amount_range else R.string.po_amount)
         }
-        findViewById<RadioGroup>(R.id.when).setOnCheckedChangeListener { _, id ->
+        findViewById<RadioGroup>(R.id.whenGroup).setOnCheckedChangeListener { _, id ->
             findViewById<View>(R.id.condPrice).visibility =
                 if (id == R.id.whenBelow || id == R.id.whenAbove) View.VISIBLE else View.GONE
             updateNextLabel()
@@ -100,7 +100,7 @@ class PublishActivity : BaseActivity() {
     }
 
     private fun updateNextLabel() {
-        val w = findViewById<RadioGroup>(R.id.when).checkedRadioButtonId
+        val w = findViewById<RadioGroup>(R.id.whenGroup).checkedRadioButtonId
         findViewById<Button>(R.id.next).text = str(
             when {
                 step < 6 -> R.string.po_next
@@ -259,7 +259,7 @@ class PublishActivity : BaseActivity() {
         val am = amounts() ?: return null
         val p = premium() ?: return null
         val m = methods().ifEmpty { return null }
-        val whenId = findViewById<RadioGroup>(R.id.when).checkedRadioButtonId
+        val whenId = findViewById<RadioGroup>(R.id.whenGroup).checkedRadioButtonId
         val op = when (whenId) { R.id.whenBelow -> "below"; R.id.whenAbove -> "above"; else -> "" }
         val cp = findViewById<EditText>(R.id.condPrice).text.toString().replace(",", ".").toDoubleOrNull() ?: 0.0
         val copies = (findViewById<EditText>(R.id.copies).text.toString().toIntOrNull() ?: 1).coerceIn(1, 20)
@@ -283,7 +283,7 @@ class PublishActivity : BaseActivity() {
         val orders = build() ?: return
         if (orders.first().condOp.isNotEmpty() && orders.first().condPrice <= 0) return toast(R.string.po_err_cond)
         prefs.setRaw("po_methods", orders.first().methods)
-        when (findViewById<RadioGroup>(R.id.when).checkedRadioButtonId) {
+        when (findViewById<RadioGroup>(R.id.whenGroup).checkedRadioButtonId) {
             R.id.whenSave -> {
                 Publisher.setDraft(this, Publisher.draft(this) + orders)
                 Toast.makeText(this, R.string.po_saved, Toast.LENGTH_LONG).show()

@@ -94,7 +94,7 @@
                         android:layout_height="wrap_content" android:layout_marginTop="8dp"
                         android:background="@drawable/picker_bg" android:lineSpacingExtra="3dp" android:padding="12dp"
                         android:textColor="@color/text" android:textSize="14sp" />
-                    <RadioGroup android:id="@+id/when" android:layout_width="match_parent"
+                    <RadioGroup android:id="@+id/whenGroup" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="10dp">
                         <RadioButton android:id="@+id/whenNow" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:minHeight="44dp" android:text="@string/po_when_now"
