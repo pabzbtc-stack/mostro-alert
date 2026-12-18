@@ -319,4 +319,5 @@
     <string name="alarm_notify">Notification</string>
     <string name="toggle_on">%1$s: on</string>
     <string name="toggle_off">%1$s: off</string>
+    <string name="saved_short">saved</string>
 </resources>

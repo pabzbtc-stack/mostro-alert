@@ -22,6 +22,22 @@ class AlarmEditActivity : BaseActivity() {
     private var soundOn = true
     private var vibrateOn = true
 
+    /** En una alerta ya guardada, cada cambio de los iconos se guarda al momento (solo los iconos). */
+    private fun saveToggles() {
+        if (isNew) return
+        val stored = prefs.alarms.firstOrNull { it.id == alarm.id } ?: return
+        val any = notifyOn || soundOn || vibrateOn
+        val updated = stored.copy(
+            enabled = any,
+            notify = if (any) notifyOn else stored.notify,
+            sound = if (any) soundOn else stored.sound,
+            vibrate = if (any) vibrateOn else stored.vibrate,
+        )
+        prefs.saveAlarm(updated)
+        alarm = alarm.copy(notify = updated.notify, sound = updated.sound, vibrate = updated.vibrate)
+        Scheduler.sync(this)
+    }
+
     /** Icono que se enciende (naranja) o apaga (gris) al pulsarlo. */
     private fun setupToggle(id: Int, get: () -> Boolean, set: (Boolean) -> Unit) {
         val b = findViewById<android.widget.ImageButton>(id)
@@ -35,8 +51,10 @@ class AlarmEditActivity : BaseActivity() {
         b.setOnClickListener {
             set(!get())
             paint()
+            saveToggles()
             val name = b.contentDescription
-            Toast.makeText(this, str(if (get()) R.string.toggle_on else R.string.toggle_off, name), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(if (get()) R.string.toggle_on else R.string.toggle_off, name) +
+                if (isNew) "" else " · " + str(R.string.saved_short), Toast.LENGTH_SHORT).show()
         }
     }
 
