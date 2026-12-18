@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +18,27 @@ class AlarmEditActivity : BaseActivity() {
     private lateinit var form: FilterForm
     private lateinit var alarm: Alarm
     private var isNew = true
+    private var notifyOn = true
+    private var soundOn = true
+    private var vibrateOn = true
+
+    /** Icono que se enciende (naranja) o apaga (gris) al pulsarlo. */
+    private fun setupToggle(id: Int, get: () -> Boolean, set: (Boolean) -> Unit) {
+        val b = findViewById<android.widget.ImageButton>(id)
+        fun paint() {
+            b.imageTintList = android.content.res.ColorStateList.valueOf(
+                if (get()) getColor(R.color.orange) else 0xFF9E9E9E.toInt()
+            )
+            b.alpha = if (get()) 1f else 0.7f
+        }
+        paint()
+        b.setOnClickListener {
+            set(!get())
+            paint()
+            val name = b.contentDescription
+            Toast.makeText(this, str(if (get()) R.string.toggle_on else R.string.toggle_off, name), Toast.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,9 +54,13 @@ class AlarmEditActivity : BaseActivity() {
         title = if (isNew) str(R.string.new_alarm) else alarm.name
 
         findViewById<EditText>(R.id.name).setText(alarm.name)
-        findViewById<Switch>(R.id.enabled).isChecked = alarm.enabled
-        findViewById<Switch>(R.id.sound).isChecked = alarm.sound
-        findViewById<Switch>(R.id.vibrate).isChecked = alarm.vibrate
+        // Una alerta desactivada desde la lista se muestra con los tres iconos apagados.
+        notifyOn = alarm.enabled && alarm.notify
+        soundOn = alarm.enabled && alarm.sound
+        vibrateOn = alarm.enabled && alarm.vibrate
+        setupToggle(R.id.notify, { notifyOn }) { notifyOn = it }
+        setupToggle(R.id.sound, { soundOn }) { soundOn = it }
+        setupToggle(R.id.vibrate, { vibrateOn }) { vibrateOn = it }
         form = FilterForm(this, findViewById(R.id.form), scope)
         form.load(alarm.spec)
 
@@ -55,9 +79,11 @@ class AlarmEditActivity : BaseActivity() {
 
     private fun current() = alarm.copy(
         name = findViewById<EditText>(R.id.name).text.toString().trim().ifEmpty { str(R.string.alarm) },
-        enabled = findViewById<Switch>(R.id.enabled).isChecked,
-        sound = findViewById<Switch>(R.id.sound).isChecked,
-        vibrate = findViewById<Switch>(R.id.vibrate).isChecked,
+        // Con los tres apagados la alerta queda desactivada; se guardan tal cual.
+        enabled = notifyOn || soundOn || vibrateOn,
+        notify = if (notifyOn || soundOn || vibrateOn) notifyOn else alarm.notify,
+        sound = if (notifyOn || soundOn || vibrateOn) soundOn else alarm.sound,
+        vibrate = if (notifyOn || soundOn || vibrateOn) vibrateOn else alarm.vibrate,
         spec = form.read(),
     )
 

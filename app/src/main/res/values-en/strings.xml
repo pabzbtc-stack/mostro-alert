@@ -316,4 +316,7 @@
     <string name="mk_restore_title">Restore trade</string>
     <string name="mk_restore_q">Restore the trade of %1$s (%2$s)? It will return to the list and count in the summary.</string>
     <string name="mk_restore_ok">Restore</string>
+    <string name="alarm_notify">Notification</string>
+    <string name="toggle_on">%1$s: on</string>
+    <string name="toggle_off">%1$s: off</string>
 </resources>

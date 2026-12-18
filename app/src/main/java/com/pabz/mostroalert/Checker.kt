@@ -51,7 +51,8 @@ object Checker {
         for (o in fresh.sortedBy { it.createdAt }) {
             val matched = alarms.filter { (_, f) -> f.matches(o) }.map { it.first }
             if (matched.isEmpty()) continue
-            if (sent < 15) notifyOrder(context, o, matched.map { it.name }, prefs.relays)
+            val notifying = matched.filter { it.notify }
+            if (notifying.isNotEmpty() && sent < 15) notifyOrder(context, o, notifying.map { it.name }, prefs.relays)
             sent++
             wantSound = wantSound || matched.any { it.sound }
             wantVibrate = wantVibrate || matched.any { it.vibrate }
@@ -61,7 +62,7 @@ object Checker {
         )
 
         // Un solo tono y una sola vibración por revisión, aunque haya varias órdenes.
-        if (sent > 0 && notificationsAllowed(context) && (wantSound || wantVibrate)) {
+        if (sent > 0 && (wantSound || wantVibrate)) {
             AlertSound.alert(context, wantSound, wantVibrate)
         }
 

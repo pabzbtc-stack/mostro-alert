@@ -48,7 +48,11 @@ class AlarmsActivity : BaseActivity() {
             val toggle = v.findViewById<Switch>(R.id.toggle)
             toggle.isChecked = a.enabled
             toggle.setOnCheckedChangeListener { _, on ->
-                prefs.saveAlarm(a.copy(enabled = on))
+                // Al activar una alerta con los tres avisos apagados, vuelve a notificar.
+                prefs.saveAlarm(
+                    if (on && !a.notify && !a.sound && !a.vibrate) a.copy(enabled = true, notify = true)
+                    else a.copy(enabled = on)
+                )
                 Scheduler.sync(this, startSoon = on)
                 updateStatus()
             }

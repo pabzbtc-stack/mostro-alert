@@ -316,4 +316,7 @@
     <string name="mk_restore_title">Recuperar operación</string>
     <string name="mk_restore_q">¿Recuperar la operación de %1$s (%2$s)? Volverá a la lista y contará en el resumen.</string>
     <string name="mk_restore_ok">Recuperar</string>
+    <string name="alarm_notify">Notificación</string>
+    <string name="toggle_on">%1$s: activado</string>
+    <string name="toggle_off">%1$s: desactivado</string>
 </resources>
