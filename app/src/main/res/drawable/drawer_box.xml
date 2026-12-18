@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Caja redondeada con degradado que agrupa las opciones del menú lateral -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <corners android:radius="18dp" />
+            <gradient android:angle="315" android:startColor="#33FFFFFF" android:endColor="#0DFFFFFF" />
+        </shape>
+    </item>
+    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+        <shape>
+            <corners android:radius="17dp" />
+            <gradient android:angle="270" android:startColor="#FF303544" android:endColor="#FF232733" />
+        </shape>
+    </item>
+</layer-list>

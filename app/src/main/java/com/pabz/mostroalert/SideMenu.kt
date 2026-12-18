@@ -33,6 +33,16 @@ object SideMenu {
                 dlg.dismiss()
                 activity.startActivity(Intent(activity, target))
             }
+            if (items.childCount > 0) {
+                // Separador fino entre opciones, dentro de la caja
+                items.addView(View(activity).apply {
+                    setBackgroundColor(0x14FFFFFF)
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply {
+                        val m = (16 * activity.resources.displayMetrics.density).toInt()
+                        marginStart = m; marginEnd = m
+                    }
+                })
+            }
             items.addView(v)
         }
         item(R.drawable.ic_bell, R.string.alarms, AlarmsActivity::class.java)
