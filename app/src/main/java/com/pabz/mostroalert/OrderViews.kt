@@ -22,13 +22,7 @@ object OrderViews {
 
         val premium = v.findViewById<TextView>(R.id.premium)
         premium.text = activity.str(R.string.premium_lbl, o.premiumText)
-        premium.setTextColor(
-            when {
-                o.premium > 0 -> Color.parseColor("#C62828")
-                o.premium < 0 -> Color.parseColor("#2E7D32")
-                else -> Color.parseColor("#616161")
-            }
-        )
+        premium.setTextColor(premiumColor(o))
         v.findViewById<TextView>(R.id.amount).text = o.amountWithCurrency
 
         v.findViewById<TextView>(R.id.breakdown).text = breakdown(activity, o).joinToString("\n")
@@ -144,10 +138,28 @@ object OrderViews {
         b.show()
     }
 
+    /**
+     * Color de la prima según lo que te conviene.
+     * Si vendes (orden de compra): > 10 % verde oscuro, 0–10 % verde claro, 0 a −5 % rojo claro, < −5 % rojo oscuro.
+     * Si compras (orden de venta): lo mismo al revés.
+     */
+    fun premiumColor(o: Order): Int {
+        val p = if (o.type == "buy") o.premium else -o.premium
+        return Color.parseColor(
+            when {
+                p > 10 -> "#1B5E20"
+                p >= 0 -> "#43A047"
+                p >= -5 -> "#E57373"
+                else -> "#B71C1C"
+            }
+        )
+    }
+
     /** Ordena y pinta una lista de órdenes; devuelve el texto de resumen. */
     fun fill(activity: Activity, list: LinearLayout, orders: List<Order>, relays: List<String>) {
         list.removeAllViews()
-        orders.sortedWith(compareBy({ it.currency }, { it.type }, { it.premium }))
+        // Primero lo más conveniente para ti: si vendes, prima de mayor a menor; si compras, de menor a mayor.
+        orders.sortedWith(compareBy({ it.currency }, { it.type }, { if (it.type == "buy") -it.premium else it.premium }))
             .forEach { list.addView(card(activity, list, it, relays)) }
     }
 }
