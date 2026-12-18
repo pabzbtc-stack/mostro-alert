@@ -8,7 +8,7 @@ import android.view.View
 import android.view.ViewConfiguration
 
 /** Tiempo de pulsación que abre las ventanas emergentes. */
-const val HOLD_MS = 700L
+const val HOLD_MS = 500L
 
 /**
  * Ejecuta [action] al mantener pulsada la vista [HOLD_MS] sin moverse.
