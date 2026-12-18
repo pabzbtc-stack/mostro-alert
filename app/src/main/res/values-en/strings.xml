@@ -301,4 +301,6 @@
     <string name="buy_sats">You buy: %1$s sats</string>
     <string name="buy_value">Current value: %1$s</string>
     <string name="buy_no_price">BTC price not available</string>
+    <string name="sell_sats">You send: %1$s sats</string>
+    <string name="sell_value">Current value: %1$s</string>
 </resources>
