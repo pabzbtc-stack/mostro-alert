@@ -30,14 +30,7 @@
             <include android:id="@+id/form" layout="@layout/filter_form" />
         </LinearLayout>
         <Button android:id="@+id/save" style="@style/ButtonPrimary" android:text="@string/save_alarm" />
-        <Button android:id="@+id/preview" style="@style/ButtonSecondary" android:text="@string/preview_alarm" />
         <Button android:id="@+id/delete" style="@style/ButtonSecondary" android:background="@drawable/btn_danger"
             android:textColor="@color/red" android:text="@string/delete_alarm" />
-        <TextView android:id="@+id/previewSummary" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="14dp"
-            android:textColor="@color/muted" android:textSize="13sp" android:textStyle="bold"
-            android:visibility="gone" />
-        <LinearLayout android:id="@+id/previewList" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:orientation="vertical" />
     </LinearLayout>
 </ScrollView>

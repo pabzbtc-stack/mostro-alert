@@ -65,7 +65,6 @@ class AlarmEditActivity : BaseActivity() {
         form.load(alarm.spec)
 
         findViewById<Button>(R.id.save).setOnClickListener { save() }
-        findViewById<Button>(R.id.preview).setOnClickListener { preview() }
         val delete = findViewById<Button>(R.id.delete)
         delete.visibility = if (isNew) View.GONE else View.VISIBLE
         delete.setOnClickListener {
@@ -96,22 +95,6 @@ class AlarmEditActivity : BaseActivity() {
             Toast.makeText(this, R.string.alarm_saved, Toast.LENGTH_SHORT).show()
         }
         finish()
-    }
-
-    private fun preview() {
-        val summary = findViewById<TextView>(R.id.previewSummary)
-        val list = findViewById<LinearLayout>(R.id.previewList)
-        summary.visibility = View.VISIBLE
-        summary.text = str(R.string.querying)
-        list.removeAllViews()
-        val f = form.read().toFilters(prefs.trustedPubkeys)
-        scope.launch {
-            val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
-            val matching = res.orders.filter { f.matches(it) }
-            summary.text = str(R.string.preview_result, matching.size)
-            withContext(Dispatchers.IO) { prefs.refreshFees(matching.map { it.pubkey }) }
-            OrderViews.fill(this@AlarmEditActivity, list, matching, prefs.relays)
-        }
     }
 
     companion object {
