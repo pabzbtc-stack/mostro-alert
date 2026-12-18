@@ -60,7 +60,7 @@
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
     <string name="clear_filter">Clear filter</string>
-    <string name="alarm_saved_enable">Alert saved. Turn on \"Watch for new orders\" to get notifications.</string>
+    <string name="alarm_saved_enable">Alert saved</string>
     <string name="alarm_saved">Alert saved</string>
     <string name="querying">Querying relays…</string>
     <string name="preview_result">%1$d current orders match this alert. It will only notify about new ones.</string>
@@ -125,7 +125,7 @@
     <string name="disabled">Disabled</string>
     <string name="relay_min_on">At least one relay must stay active</string>
     <string name="status_no_alarms">Paused: no alert is active, the app does not run in the background</string>
-    <string name="frequency_inactive">Disabled: turn on at least one alert (and \"Watch for new orders\") for the app to check the relays in the background.</string>
+    <string name="frequency_inactive">Disabled: turn on at least one alert for the app to check the relays in the background.</string>
     <string name="off_suffix">(no active alerts)</string>
     <string name="lbl_currency">CURRENCY</string>
     <string name="currency">Currency</string>

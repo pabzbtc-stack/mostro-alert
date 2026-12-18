@@ -23,13 +23,7 @@ class AlarmsActivity : BaseActivity() {
         setContentView(R.layout.activity_alarms)
         prefs = Prefs(this)
 
-        val enabled = findViewById<Switch>(R.id.enabled)
-        enabled.isChecked = prefs.enabled
-        enabled.setOnCheckedChangeListener { _, on ->
-            prefs.enabled = on
-            Scheduler.sync(this, startSoon = on)
-            updateStatus()
-        }
+        Scheduler.sync(this)
         findViewById<Button>(R.id.addAlarm).setOnClickListener {
             startActivity(Intent(this, AlarmEditActivity::class.java))
         }
@@ -80,7 +74,6 @@ class AlarmsActivity : BaseActivity() {
     private fun updateStatus() {
         val active = prefs.alarms.count { it.enabled }
         val estado = when {
-            !prefs.enabled -> str(R.string.status_off)
             active == 0 -> str(R.string.status_no_alarms)
             else -> str(R.string.status_on, FrequencyActivity.label(this, prefs.intervalMinutes), active)
         }

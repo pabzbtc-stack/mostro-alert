@@ -60,7 +60,7 @@
     <string name="cancel">Cancelar</string>
     <string name="ok">Aceptar</string>
     <string name="clear_filter">Quitar filtro</string>
-    <string name="alarm_saved_enable">Alerta guardada. Activa \"Vigilar órdenes nuevas\" para recibir avisos.</string>
+    <string name="alarm_saved_enable">Alerta guardada</string>
     <string name="alarm_saved">Alerta guardada</string>
     <string name="querying">Consultando relays…</string>
     <string name="preview_result">%1$d órdenes actuales cumplen esta alerta. Solo avisará de las nuevas.</string>
@@ -125,7 +125,7 @@
     <string name="disabled">Desactivado</string>
     <string name="relay_min_on">Tiene que quedar al menos un relay activo</string>
     <string name="status_no_alarms">En pausa: no hay ninguna alerta activa, la app no funciona en segundo plano</string>
-    <string name="frequency_inactive">Desactivada: activa al menos una alerta (y \"Vigilar órdenes nuevas\") para que la app revise los relays en segundo plano.</string>
+    <string name="frequency_inactive">Desactivada: activa al menos una alerta para que la app revise los relays en segundo plano.</string>
     <string name="off_suffix">(sin alertas activas)</string>
     <string name="lbl_currency">MONEDA</string>
     <string name="currency">Moneda</string>

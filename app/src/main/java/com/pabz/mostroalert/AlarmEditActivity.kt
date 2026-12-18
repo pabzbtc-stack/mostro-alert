@@ -52,7 +52,7 @@ class AlarmEditActivity : BaseActivity() {
     }
 
     private fun current() = alarm.copy(
-        name = findViewById<EditText>(R.id.name).text.toString().trim().ifEmpty { "Alarma" },
+        name = findViewById<EditText>(R.id.name).text.toString().trim().ifEmpty { str(R.string.alarm) },
         enabled = findViewById<Switch>(R.id.enabled).isChecked,
         spec = form.read(),
     )

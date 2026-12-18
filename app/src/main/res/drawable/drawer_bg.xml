@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fondo del menú lateral, con un borde fino a la izquierda (como el de Mostro, pero en el otro lado) -->
+<!-- Fondo del menú lateral: borde izquierdo redondeado con un filo fino (como el de Mostro, pero en el otro lado) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape><solid android:color="#1AFFFFFF" /></shape></item>
-    <item android:left="1dp"><shape><solid android:color="#FF1D212C" /></shape></item>
+    <item>
+        <shape>
+            <solid android:color="#1AFFFFFF" />
+            <corners android:topLeftRadius="28dp" android:bottomLeftRadius="28dp" />
+        </shape>
+    </item>
+    <item android:left="1dp" android:top="1dp" android:bottom="1dp">
+        <shape>
+            <solid android:color="#FF1D212C" />
+            <corners android:topLeftRadius="27dp" android:bottomLeftRadius="27dp" />
+        </shape>
+    </item>
 </layer-list>

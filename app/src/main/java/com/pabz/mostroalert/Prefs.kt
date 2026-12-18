@@ -10,8 +10,9 @@ class Prefs(context: Context) {
 
     /** Interruptor general de las alarmas. */
     var enabled: Boolean
-        get() = sp.getBoolean("enabled", false)
-        set(v) = sp.edit().putBoolean("enabled", v).apply()
+        // Ya no hay interruptor general: cada alerta se activa o desactiva por separado.
+        get() = true
+        set(@Suppress("UNUSED_PARAMETER") v) = Unit
 
     var intervalMinutes: Int
         get() = sp.getInt("interval", 5)
