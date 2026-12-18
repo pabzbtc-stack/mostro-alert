@@ -39,6 +39,13 @@ class MostrakActivity : BaseActivity() {
         prices = prefs.cachedPrices
         findViewById<Button>(R.id.addSeed).setOnClickListener { startActivity(android.content.Intent(this, SeedActivity::class.java)) }
         findViewById<Button>(R.id.scan).setOnClickListener { scan() }
+        // Tirar hacia abajo desde arriba: busca operaciones nuevas, como el botón.
+        val pull = findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.refresh)
+        pull.setColorSchemeColors(0xFFF7931A.toInt())
+        pull.setOnRefreshListener {
+            if (!SeedStore.has(this) || scanning) pull.isRefreshing = false
+            else scan { pull.isRefreshing = false }
+        }
         findViewById<Button>(R.id.addManual).setOnClickListener { addManual() }
         findViewById<View>(R.id.summaryCard).onHold { pickSummaryCurrency() }
         findViewById<View>(R.id.moreTrades).setOnClickListener { toggleTrades() }
@@ -58,12 +65,12 @@ class MostrakActivity : BaseActivity() {
         }
     }
 
-    private fun scan() {
-        if (scanning) return
+    private fun scan(onDone: () -> Unit = {}) {
+        if (scanning) return onDone()
         val phrase = SeedStore.load(this)
         if (phrase == null) {
             Toast.makeText(this, R.string.mk_err_load, Toast.LENGTH_LONG).show()
-            return
+            return onDone()
         }
         scanning = true
         val status = findViewById<TextView>(R.id.status)
@@ -83,6 +90,7 @@ class MostrakActivity : BaseActivity() {
                 else -> str(R.string.mk_scan_done, res.newTrades, res.total, res.lastIndex) + "\n" +
                     str(R.string.mk_scan_detail, res.scanned, res.messages, res.orders, res.buys, res.sells)
             }
+            onDone()
         }
     }
 
