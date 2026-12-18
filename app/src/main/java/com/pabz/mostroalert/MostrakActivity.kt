@@ -360,6 +360,12 @@ class MostrakActivity : BaseActivity() {
         else -> str(R.string.mk_lbl_none)
     }
 
+    private fun labelIcon(l: String) = when (l) {
+        "not_done" -> R.drawable.ic_not_paid
+        "hide" -> R.drawable.ic_eye_off
+        else -> null
+    }
+
     private var trashDialog: AlertDialog? = null
 
     /** Operaciones borradas: se pueden etiquetar o recuperar. */
@@ -379,16 +385,19 @@ class MostrakActivity : BaseActivity() {
             })
         }
         for ((t, l) in trash) {
-            val row = tradeRow(box, t)
-            // Etiqueta debajo de la operación.
-            val tag = TextView(this).apply {
-                text = labelText(l)
-                textSize = 12f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(if (l.isEmpty()) getColor(R.color.muted) else getColor(R.color.orange))
-                setPadding(0, pad / 4, 0, 0)
+            val row = tradeRow(box, t) as LinearLayout
+            // Etiqueta como icono abajo a la derecha.
+            labelIcon(l)?.let { ic ->
+                val size = (24 * resources.displayMetrics.density).toInt()
+                row.addView(android.widget.ImageView(this).apply {
+                    setImageResource(ic)
+                    contentDescription = labelText(l)
+                    layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                        gravity = android.view.Gravity.BOTTOM
+                        setMargins(0, 0, pad / 2, pad / 2)
+                    }
+                })
             }
-            ((row as LinearLayout).getChildAt(1) as LinearLayout).addView(tag)
             row.setOnClickListener { trashOptions(t, l) }
             box.addView(row)
         }
@@ -402,31 +411,66 @@ class MostrakActivity : BaseActivity() {
 
     private fun trashOptions(t: Trade, current: String) {
         val opts = listOf(
-            "not_done" to str(R.string.mk_lbl_not_done),
-            "hide" to str(R.string.mk_lbl_hide),
-            "" to str(R.string.mk_lbl_clear),
-            "restore" to str(R.string.mk_trash_restore),
-        ).filter { it.first != current || it.first == "restore" }
-        AlertDialog.Builder(this)
+            Triple("not_done", str(R.string.mk_lbl_not_done), R.drawable.ic_not_paid),
+            Triple("hide", str(R.string.mk_lbl_hide), R.drawable.ic_eye_off),
+            Triple("", str(R.string.mk_lbl_clear), R.drawable.ic_label_off),
+            Triple("restore", str(R.string.mk_trash_restore), R.drawable.ic_restore),
+        ).filter { it.first != current }
+        val d = resources.displayMetrics.density
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, (8 * d).toInt(), 0, 0)
+        }
+        val dialog = AlertDialog.Builder(this)
             .setTitle(str(R.string.mk_trade_top, DateFormat.getDateInstance(DateFormat.SHORT).format(Date(t.at * 1000)),
                 money(t.fiatAmount, t.fiatCode), sats(t.sats)))
-            .setItems(opts.map { it.second }.toTypedArray()) { _, i ->
-                val k = opts[i].first
-                val rest = prefs.mostrakTrash.filter { it.first.orderId != t.orderId }
-                if (k == "restore") {
-                    prefs.mostrakTrash = rest
-                    prefs.mostrakDeleted = prefs.mostrakDeleted - t.orderId
-                    prefs.mostrakTrades = (prefs.mostrakTrades.filter { it.orderId != t.orderId } + t)
-                        .sortedByDescending { it.at }
-                    refresh()
-                } else {
-                    prefs.mostrakTrash = rest + (t to k)
+            .setView(list)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        for ((k, text, icon) in opts) {
+            val tv = TextView(this).apply {
+                this.text = text
+                textSize = 16f
+                setTextColor(if (k == "restore") 0xFF43A047.toInt() else getColor(R.color.text))
+                if (k == "restore") setTypeface(typeface, Typeface.BOLD)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+                compoundDrawablePadding = (16 * d).toInt()
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                minHeight = (52 * d).toInt()
+                setPadding((24 * d).toInt(), 0, (24 * d).toInt(), 0)
+                val tval = android.util.TypedValue()
+                theme.resolveAttribute(android.R.attr.selectableItemBackground, tval, true)
+                setBackgroundResource(tval.resourceId)
+                setOnClickListener {
+                    dialog.dismiss()
+                    if (k == "restore") confirmRestore(t)
+                    else {
+                        prefs.mostrakTrash = prefs.mostrakTrash.filter { it.first.orderId != t.orderId } + (t to k)
+                        showTrash()
+                    }
                 }
+            }
+            list.addView(tv)
+        }
+        dialog.show()
+    }
+
+    private fun confirmRestore(t: Trade) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mk_restore_title)
+            .setMessage(str(R.string.mk_restore_q, money(t.fiatAmount, t.fiatCode), sats(t.sats)))
+            .setPositiveButton(R.string.mk_restore_ok) { _, _ ->
+                prefs.mostrakTrash = prefs.mostrakTrash.filter { it.first.orderId != t.orderId }
+                prefs.mostrakDeleted = prefs.mostrakDeleted - t.orderId
+                prefs.mostrakTrades = (prefs.mostrakTrades.filter { it.orderId != t.orderId } + t)
+                    .sortedByDescending { it.at }
+                refresh()
                 showTrash()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
+
 
     private fun toggleTrades() {
         if (prefs.mostrakTrades.size <= 1) return

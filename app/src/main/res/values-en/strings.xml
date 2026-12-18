@@ -313,4 +313,7 @@
     <string name="mk_lbl_none">No label</string>
     <string name="mk_lbl_clear">Remove label</string>
     <string name="pull_up_hint">Pull up to search again</string>
+    <string name="mk_restore_title">Restore trade</string>
+    <string name="mk_restore_q">Restore the trade of %1$s (%2$s)? It will return to the list and count in the summary.</string>
+    <string name="mk_restore_ok">Restore</string>
 </resources>

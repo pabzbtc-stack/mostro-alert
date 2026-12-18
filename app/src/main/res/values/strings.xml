@@ -313,4 +313,7 @@
     <string name="mk_lbl_none">Sin etiqueta</string>
     <string name="mk_lbl_clear">Quitar etiqueta</string>
     <string name="pull_up_hint">Tira hacia arriba para buscar de nuevo</string>
+    <string name="mk_restore_title">Recuperar operación</string>
+    <string name="mk_restore_q">¿Recuperar la operación de %1$s (%2$s)? Volverá a la lista y contará en el resumen.</string>
+    <string name="mk_restore_ok">Recuperar</string>
 </resources>
