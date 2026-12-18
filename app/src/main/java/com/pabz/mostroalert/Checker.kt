@@ -66,6 +66,19 @@ object Checker {
             AlertSound.alert(context, wantSound, wantVibrate)
         }
 
+        // Órdenes programadas: si ya se cumple su condición de precio, avisa para publicarlas.
+        val sched = Publisher.scheduled(context)
+        if (sched.isNotEmpty()) {
+            try {
+                NostrClient.fetchRates(prefs.relays, 4000)?.let { r ->
+                    val due = sched.filter { it.conditionMet(r.prices) == true }.map { it.id }.toSet()
+                    val told = prefs.raw("po_told")?.split(",")?.toSet() ?: emptySet()
+                    if ((due - told).isNotEmpty()) notifyDue(context, due.size)
+                    prefs.setRaw("po_told", due.joinToString(","))
+                }
+            } catch (_: Exception) { }
+        }
+
         // MOSTRAK: registra las operaciones nuevas antes de que los relays borren sus mensajes.
         if (SeedStore.has(context) && System.currentTimeMillis() - prefs.mostrakLastScan > MOSTRAK_EVERY_MS) {
             try {
@@ -88,6 +101,28 @@ object Checker {
             ch.enableVibration(false)
             nm.createNotificationChannel(ch)
         }
+    }
+
+    private fun notifyDue(context: Context, n: Int) {
+        if (!notificationsAllowed(context)) return
+        ensureChannel(context)
+        val pi = PendingIntent.getActivity(
+            context, 7701,
+            Intent(context, PublishActivity::class.java).putExtra(PublishActivity.EXTRA_DUE, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n2 = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(0xFFF7931A.toInt())
+            .setContentTitle(context.str(R.string.po_due_title))
+            .setContentText(context.str(R.string.po_due_text, n))
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        try { NotificationManagerCompat.from(context).notify(7701, n2) } catch (_: SecurityException) { }
+        AlertSound.vibrate(context, Prefs(context).vibrationStrength)
     }
 
     fun mostroIntent(o: Order, relays: List<String>): Intent =

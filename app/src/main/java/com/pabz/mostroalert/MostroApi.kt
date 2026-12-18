@@ -152,8 +152,13 @@ object MostroApi {
         val paymentMethod: String, val premium: Int, val amount: Long = 0,
     )
 
-    /** Publica una orden con la clave de operación [index]; devuelve el id que le da Mostro. */
-    suspend fun newOrder(relays: List<String>, node: Node, keys: Keys, index: Int, o: NewOrder): String {
+    sealed class Created {
+        class Order(val id: String) : Created()
+        class BondRequired(val invoice: String, val amount: Long) : Created()
+    }
+
+    /** Publica una orden con la clave de operación [index]: devuelve su id, o la factura de fianza si el nodo la pide. */
+    suspend fun newOrder(relays: List<String>, node: Node, keys: Keys, index: Int, o: NewOrder): Created {
         val order = linkedMapOf<String, Any?>(
             "kind" to o.kind, "status" to "pending", "amount" to o.amount, "fiat_code" to o.fiatCode,
             "min_amount" to o.minAmount, "max_amount" to o.maxAmount,
@@ -164,8 +169,14 @@ object MostroApi {
         val requestId = (System.nanoTime() and 0x7fffffffL)
         val r = request(relays, node, keys.trade(index), keys.identity, "order",
             message(if (node.version == 1) 1 else 2, requestId, index, null, "new-order", linkedMapOf("order" to order)),
-            waitMs = 30000) { it.action == "new-order" && it.id != null }
-        return r.id!!
+            waitMs = 30000) { (it.action == "new-order" && it.id != null) || it.action == "pay-bond-invoice" }
+        if (r.action == "pay-bond-invoice") {
+            val pr = r.msg.optJSONObject("payload")?.optJSONArray("payment_request")
+            val inv = pr?.optString(1).orEmpty()
+            if (inv.isEmpty() || inv == "null") throw MostroException("bond_without_invoice")
+            return Created.BondRequired(inv, pr?.optLong(2) ?: 0L)
+        }
+        return Created.Order(r.id!!)
     }
 
     /** Texto para el usuario a partir del motivo de error de Mostro. */

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/SectionTitle" android:text="@string/po_sec_new" />
+            <TextView android:id="@+id/needSeed" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:text="@string/po_need_seed" android:textColor="@color/orange" android:textSize="13sp"
+                android:visibility="gone" />
+
+            <TextView style="@style/Label" android:text="@string/po_node" />
+            <TextView android:id="@+id/node" style="@style/Picker" />
+
+            <RadioGroup android:id="@+id/kind" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
+                <RadioButton android:id="@+id/kindBuy" style="@style/Segment" android:text="@string/po_kind_buy" />
+                <RadioButton android:id="@+id/kindSell" style="@style/Segment" android:layout_marginStart="6dp"
+                    android:text="@string/po_kind_sell" />
+            </RadioGroup>
+
+            <TextView style="@style/Label" android:text="@string/currency" />
+            <TextView android:id="@+id/currency" style="@style/Picker" />
+
+            <Switch android:id="@+id/range" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                android:text="@string/po_range" android:textColor="@color/text" android:textSize="14sp" />
+            <TextView android:id="@+id/amountLabel" style="@style/Label" android:text="@string/po_amount" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <EditText android:id="@+id/amount" style="@style/Field" android:layout_width="0dp"
+                    android:layout_weight="1" android:inputType="number" />
+                <EditText android:id="@+id/amountMax" style="@style/Field" android:layout_width="0dp"
+                    android:layout_weight="1" android:layout_marginStart="8dp" android:inputType="number"
+                    android:hint="@string/po_max" android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView style="@style/Label" android:text="@string/po_methods" />
+            <EditText android:id="@+id/methods" style="@style/Field" android:inputType="text"
+                android:hint="@string/po_methods_hint" />
+
+            <TextView style="@style/Label" android:text="@string/po_premium" />
+            <EditText android:id="@+id/premium" style="@style/Field" android:inputType="numberSigned"
+                android:text="0" />
+            <TextView android:id="@+id/premiumInfo" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textColor="@color/muted" android:textSize="12sp" />
+
+            <TextView style="@style/Label" android:text="@string/po_cond" />
+            <RadioGroup android:id="@+id/cond" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="horizontal">
+                <RadioButton android:id="@+id/condNow" style="@style/Segment" android:text="@string/po_cond_now" />
+                <RadioButton android:id="@+id/condBelow" style="@style/Segment" android:layout_marginStart="6dp"
+                    android:text="@string/po_cond_below" />
+                <RadioButton android:id="@+id/condAbove" style="@style/Segment" android:layout_marginStart="6dp"
+                    android:text="@string/po_cond_above" />
+            </RadioGroup>
+            <EditText android:id="@+id/condPrice" style="@style/Field" android:inputType="numberDecimal"
+                android:hint="@string/po_cond_price" android:visibility="gone" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView style="@style/Label" android:layout_width="wrap_content" android:text="@string/po_copies" />
+                <EditText android:id="@+id/copies" style="@style/Field" android:layout_width="80dp"
+                    android:layout_marginStart="10dp" android:inputType="number" android:text="1" />
+            </LinearLayout>
+
+            <Button android:id="@+id/add" style="@style/ButtonSecondary" android:text="@string/po_add" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/draftCard" style="@style/Card">
+            <TextView android:id="@+id/draftTitle" style="@style/SectionTitle" />
+            <LinearLayout android:id="@+id/draftList" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/publish" style="@style/ButtonPrimary" android:text="@string/po_publish" />
+            <TextView android:id="@+id/status" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:textColor="@color/muted" android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/schedCard" style="@style/Card">
+            <TextView android:id="@+id/schedTitle" style="@style/SectionTitle" />
+            <LinearLayout android:id="@+id/schedList" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/po_sched_help"
+                android:textColor="@color/muted" android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:paddingStart="4dp" android:paddingEnd="4dp"
+            android:text="@string/po_help" android:textColor="@color/muted" android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

@@ -8,6 +8,10 @@ class Prefs(context: Context) {
     private val appContext: Context = context.applicationContext ?: context
     private val sp = context.getSharedPreferences("mostroalert", Context.MODE_PRIVATE)
 
+    /** Valores en bruto (JSON) para datos que no son secretos. */
+    fun raw(key: String): String? = sp.getString(key, null)
+    fun setRaw(key: String, v: String?) = sp.edit().putString(key, v).apply()
+
     /** Interruptor general de las alarmas. */
     var enabled: Boolean
         // Ya no hay interruptor general: cada alerta se activa o desactiva por separado.

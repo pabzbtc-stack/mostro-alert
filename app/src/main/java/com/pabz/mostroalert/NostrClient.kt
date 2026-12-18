@@ -119,7 +119,7 @@ object NostrClient {
         }
 
     /** Pubkey del nodo oficial de Mostro (sus tasas de cambio son las que usa la app Mostro). */
-    private const val MOSTRO_OFFICIAL = "82fa8cb978b43c79b2156585bac2c011176a21d2aead6d9f7c575c005be88390"
+    const val MOSTRO_OFFICIAL = "82fa8cb978b43c79b2156585bac2c011176a21d2aead6d9f7c575c005be88390"
 
     class Rates(val prices: Map<String, Double>, val updatedAt: Long)
 
