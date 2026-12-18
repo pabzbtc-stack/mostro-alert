@@ -51,7 +51,9 @@ class MainActivity : BaseActivity() {
             }
         }
         setupPullUp()
-        findViewById<View>(R.id.priceBox).onHold { pickPriceCurrency() }
+        // Cada precio cambia de moneda al mantenerlo pulsado.
+        findViewById<View>(R.id.price).onHold { pickPriceCurrency(second = false) }
+        findViewById<View>(R.id.price2).onHold { pickPriceCurrency(second = true) }
         loadCachedRates()
         // Actualizar la lista de nodos de confianza de mostro.community al abrir la app.
         scope.launch(Dispatchers.IO) { TrustedNodes.refreshAll(applicationContext) }
@@ -155,24 +157,30 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showPrice(failed: Boolean = false) {
-        val code = prefs.priceCurrency
-        val price = rates?.prices?.get(code)
-        val priceView = findViewById<TextView>(R.id.price)
         val info = findViewById<TextView>(R.id.priceInfo)
-        if (price == null) {
-            priceView.text = if (failed) "—" else "…"
+        fun put(view: TextView, code: String): Boolean {
+            val price = rates?.prices?.get(code)
+            if (price == null) {
+                view.text = if (failed) "—" else "…"
+                return false
+            }
+            val nf = NumberFormat.getNumberInstance()
+            nf.maximumFractionDigits = if (price >= 1000) 0 else 2
+            nf.minimumFractionDigits = if (price >= 1000) 0 else 2
+            view.text = Currencies.format(nf.format(price), code)
+            return true
+        }
+        val ok1 = put(findViewById(R.id.price), prefs.priceCurrency)
+        val ok2 = put(findViewById(R.id.price2), prefs.priceCurrency2)
+        if (!ok1 && !ok2) {
             info.text = if (failed) str(R.string.price_error) else ""
             return
         }
-        val nf = NumberFormat.getNumberInstance()
-        nf.maximumFractionDigits = if (price >= 1000) 0 else 2
-        nf.minimumFractionDigits = if (price >= 1000) 0 else 2
-        priceView.text = Currencies.format(nf.format(price), code)
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(rates!!.updatedAt * 1000))
         info.text = str(R.string.price_info, time)
     }
 
-    private fun pickPriceCurrency() {
+    private fun pickPriceCurrency(second: Boolean) {
         val available = rates?.prices?.keys ?: emptySet()
         // Las más habituales primero, luego el resto por orden alfabético.
         val common = FilterForm.COMMON_CURRENCIES.filter { it in available && it != "BTC" && it != "USDT" }
@@ -185,9 +193,9 @@ class MainActivity : BaseActivity() {
             .setTitle(R.string.price_currency)
             .setSingleChoiceItems(
                 options.map { Currencies.labelWithIcon(this, it, size) }.toTypedArray(),
-                options.indexOf(prefs.priceCurrency)
+                options.indexOf(if (second) prefs.priceCurrency2 else prefs.priceCurrency)
             ) { d, i ->
-                prefs.priceCurrency = options[i]
+                if (second) prefs.priceCurrency2 = options[i] else prefs.priceCurrency = options[i]
                 showPrice()
                 d.dismiss()
             }

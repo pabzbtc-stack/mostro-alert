@@ -69,6 +69,11 @@ class Prefs(context: Context) {
         get() = sp.getString("price_cur", "USD")!!
         set(v) = sp.edit().putString("price_cur", v).apply()
 
+    /** Segunda moneda del precio de Bitcoin (a la derecha). */
+    var priceCurrency2: String
+        get() = sp.getString("price_cur2", null) ?: if (priceCurrency == "EUR") "USD" else "EUR"
+        set(v) = sp.edit().putString("price_cur2", v).apply()
+
     /** Últimas tasas conocidas, para mostrar algo al abrir la app sin conexión. */
     var ratesCache: String?
         get() = sp.getString("rates_cache", null)
