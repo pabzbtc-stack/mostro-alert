@@ -136,7 +136,7 @@ class FilterForm(
                 showPicks()
                 d.dismiss()
             }
-            .setNeutralButton(R.string.clear_filter) { _, _ -> currencies = ""; showPicks() }
+            .setNeutralButton(R.string.all_f) { _, _ -> currencies = ""; showPicks() }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
