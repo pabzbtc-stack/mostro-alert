@@ -239,8 +239,12 @@ object OrderViews {
     /** Ordena y pinta una lista de órdenes; devuelve el texto de resumen. */
     fun fill(activity: Activity, list: LinearLayout, orders: List<Order>, relays: List<String>) {
         list.removeAllViews()
-        // Primero lo más conveniente para ti: si vendes, prima de mayor a menor; si compras, de menor a mayor.
-        orders.sortedWith(compareBy({ it.currency }, { it.type }, { if (it.type == "buy") -it.premium else it.premium }))
+        // De más a menos conveniente según el porcentaje de arriba a la derecha (compras y ventas por separado).
+        // Sin precio para calcularlo, se usa la prima.
+        val score = orders.associate { o ->
+            o.key to (gainPct(activity, o) ?: if (o.type == "buy") o.premium else -o.premium)
+        }
+        orders.sortedWith(compareBy({ it.type != "sell" }, { -(score[it.key] ?: 0.0) }))
             .forEach { list.addView(card(activity, list, it, relays)) }
     }
 }
