@@ -140,6 +140,11 @@ object Mostrak {
         val merged = existing.filter { t -> t.manual || found.none { it.orderId == t.orderId } } + found
         val deleted = prefs.mostrakDeleted
         prefs.mostrakTrades = merged.filter { it.orderId !in deleted }.sortedByDescending { it.at }
+        // Las borradas antes de existir la papelera vuelven a aparecer en ella al encontrarlas.
+        val trash = prefs.mostrakTrash
+        val inTrash = trash.map { it.first.orderId }.toSet()
+        val recovered = found.filter { it.orderId in deleted && it.orderId !in inTrash }
+        if (recovered.isNotEmpty()) prefs.mostrakTrash = trash + recovered.map { it to "" }
         prefs.mostrakLastIndex = maxOf(prefs.mostrakLastIndex, lastActive)
         prefs.mostrakLastScan = System.currentTimeMillis()
         return ScanResult(

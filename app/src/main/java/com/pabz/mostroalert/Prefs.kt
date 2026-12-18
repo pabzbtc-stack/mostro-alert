@@ -130,6 +130,19 @@ class Prefs(context: Context) {
         } catch (e: Exception) { emptyList() }
         set(v) = mkEdit { it.put("trades", JSONArray(v.map { t -> t.toJson() })) }
 
+    /** Papelera: operaciones borradas, con su etiqueta ("", "not_done" o "hide"). */
+    var mostrakTrash: List<Pair<Trade, String>>
+        get() = try {
+            val arr = mkState().optJSONArray("trash") ?: JSONArray()
+            (0 until arr.length()).map {
+                val o = arr.getJSONObject(it)
+                Trade.fromJson(o.getJSONObject("trade")) to o.optString("label", "")
+            }
+        } catch (e: Exception) { emptyList() }
+        set(v) = mkEdit {
+            it.put("trash", JSONArray(v.map { (t, l) -> JSONObject().put("trade", t.toJson()).put("label", l) }))
+        }
+
     /** Órdenes que el usuario quitó a mano, para no volver a añadirlas al buscar. */
     var mostrakDeleted: Set<String>
         get() {

@@ -303,4 +303,13 @@
     <string name="buy_no_price">Precio de BTC no disponible</string>
     <string name="sell_sats">Envías: %1$s sats</string>
     <string name="sell_value">Valor actual: %1$s</string>
+    <string name="mk_trash_btn">Papelera (%1$d)</string>
+    <string name="mk_trash_title">Papelera (%1$d)</string>
+    <string name="mk_trash_empty">No hay operaciones borradas.</string>
+    <string name="mk_trash_help">Operaciones borradas: no cuentan en el resumen. Pulsa una para etiquetarla o recuperarla.</string>
+    <string name="mk_trash_restore">Recuperar operación</string>
+    <string name="mk_lbl_not_done">Operación no realizada</string>
+    <string name="mk_lbl_hide">No mostrar esta orden</string>
+    <string name="mk_lbl_none">Sin etiqueta</string>
+    <string name="mk_lbl_clear">Quitar etiqueta</string>
 </resources>

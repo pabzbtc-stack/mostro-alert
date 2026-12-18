@@ -303,4 +303,13 @@
     <string name="buy_no_price">BTC price not available</string>
     <string name="sell_sats">You send: %1$s sats</string>
     <string name="sell_value">Current value: %1$s</string>
+    <string name="mk_trash_btn">Trash (%1$d)</string>
+    <string name="mk_trash_title">Trash (%1$d)</string>
+    <string name="mk_trash_empty">No deleted trades.</string>
+    <string name="mk_trash_help">Deleted trades: they don\'t count in the summary. Tap one to label or restore it.</string>
+    <string name="mk_trash_restore">Restore trade</string>
+    <string name="mk_lbl_not_done">Trade not completed</string>
+    <string name="mk_lbl_hide">Don\'t show this order</string>
+    <string name="mk_lbl_none">No label</string>
+    <string name="mk_lbl_clear">Remove label</string>
 </resources>

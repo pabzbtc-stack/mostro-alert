@@ -49,6 +49,7 @@ class MostrakActivity : BaseActivity() {
         findViewById<Button>(R.id.addManual).setOnClickListener { addManual() }
         findViewById<View>(R.id.summaryCard).onHold { pickSummaryCurrency() }
         findViewById<View>(R.id.moreTrades).setOnClickListener { toggleTrades() }
+        findViewById<View>(R.id.trash).setOnClickListener { showTrash() }
     }
 
     override fun onResume() {
@@ -311,8 +312,18 @@ class MostrakActivity : BaseActivity() {
         val more = findViewById<TextView>(R.id.moreTrades)
         more.visibility = if (trades.size > 1) View.VISIBLE else View.GONE
         more.text = if (expanded) str(R.string.mk_less) else str(R.string.mk_more, trades.size)
-        val df = DateFormat.getDateInstance(DateFormat.SHORT)
+        findViewById<TextView>(R.id.trash).text = str(R.string.mk_trash_btn, prefs.mostrakTrash.size)
         for (t in if (expanded) trades else trades.take(1)) {
+            val v = tradeRow(list, t)
+            v.onHold(onTap = { toggleTrades() }) { showTrade(t) }
+            list.addView(v)
+        }
+    }
+
+    /** Fila de una operación; la usan la lista y la papelera. */
+    private fun tradeRow(list: LinearLayout, t: Trade): View {
+        val df = DateFormat.getDateInstance(DateFormat.SHORT)
+        run {
             val v = layoutInflater.inflate(R.layout.item_trade, list, false)
             val label = str(if (t.sell) R.string.mk_sell else R.string.mk_buy).uppercase()
             val top = android.text.SpannableStringBuilder(label + "  ")
@@ -337,9 +348,84 @@ class MostrakActivity : BaseActivity() {
                 }
             }
             bottom.text = line2
-            v.onHold(onTap = { toggleTrades() }) { showTrade(t) }
-            list.addView(v)
+            return v
         }
+    }
+
+    // ---------- Papelera ----------
+
+    private fun labelText(l: String) = when (l) {
+        "not_done" -> str(R.string.mk_lbl_not_done)
+        "hide" -> str(R.string.mk_lbl_hide)
+        else -> str(R.string.mk_lbl_none)
+    }
+
+    private var trashDialog: AlertDialog? = null
+
+    /** Operaciones borradas: se pueden etiquetar o recuperar. */
+    private fun showTrash() {
+        trashDialog?.dismiss()
+        val trash = prefs.mostrakTrash.sortedByDescending { it.first.at }
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, pad)
+        }
+        if (trash.isEmpty()) {
+            box.addView(TextView(this).apply {
+                text = str(R.string.mk_trash_empty)
+                setTextColor(getColor(R.color.muted))
+                textSize = 14f
+            })
+        }
+        for ((t, l) in trash) {
+            val row = tradeRow(box, t)
+            // Etiqueta debajo de la operación.
+            val tag = TextView(this).apply {
+                text = labelText(l)
+                textSize = 12f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(if (l.isEmpty()) getColor(R.color.muted) else getColor(R.color.orange))
+                setPadding(0, pad / 4, 0, 0)
+            }
+            ((row as LinearLayout).getChildAt(1) as LinearLayout).addView(tag)
+            row.setOnClickListener { trashOptions(t, l) }
+            box.addView(row)
+        }
+        val b = AlertDialog.Builder(this)
+            .setTitle(str(R.string.mk_trash_title, trash.size))
+            .setView(android.widget.ScrollView(this).apply { addView(box) })
+            .setPositiveButton(R.string.close, null)
+        if (trash.isNotEmpty()) b.setMessage(R.string.mk_trash_help)
+        trashDialog = b.show()
+    }
+
+    private fun trashOptions(t: Trade, current: String) {
+        val opts = listOf(
+            "not_done" to str(R.string.mk_lbl_not_done),
+            "hide" to str(R.string.mk_lbl_hide),
+            "" to str(R.string.mk_lbl_clear),
+            "restore" to str(R.string.mk_trash_restore),
+        ).filter { it.first != current || it.first == "restore" }
+        AlertDialog.Builder(this)
+            .setTitle(str(R.string.mk_trade_top, DateFormat.getDateInstance(DateFormat.SHORT).format(Date(t.at * 1000)),
+                money(t.fiatAmount, t.fiatCode), sats(t.sats)))
+            .setItems(opts.map { it.second }.toTypedArray()) { _, i ->
+                val k = opts[i].first
+                val rest = prefs.mostrakTrash.filter { it.first.orderId != t.orderId }
+                if (k == "restore") {
+                    prefs.mostrakTrash = rest
+                    prefs.mostrakDeleted = prefs.mostrakDeleted - t.orderId
+                    prefs.mostrakTrades = (prefs.mostrakTrades.filter { it.orderId != t.orderId } + t)
+                        .sortedByDescending { it.at }
+                    refresh()
+                } else {
+                    prefs.mostrakTrash = rest + (t to k)
+                }
+                showTrash()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun toggleTrades() {
@@ -432,6 +518,8 @@ class MostrakActivity : BaseActivity() {
             .setPositiveButton(R.string.delete) { _, _ ->
                 prefs.mostrakTrades = prefs.mostrakTrades.filter { it.orderId != t.orderId }
                 if (!t.manual) prefs.mostrakDeleted = prefs.mostrakDeleted + t.orderId
+                // A la papelera, por si quieres recuperarla o etiquetarla.
+                prefs.mostrakTrash = prefs.mostrakTrash.filter { it.first.orderId != t.orderId } + (t to "")
                 refresh()
             }
             .setNegativeButton(R.string.cancel, null)

@@ -45,6 +45,12 @@
             <TextView android:id="@+id/noTrades" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="10dp"
                 android:text="@string/mk_no_trades" android:textColor="@color/muted" android:textSize="13sp" />
+            <TextView android:id="@+id/trash" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_gravity="end"
+                android:layout_marginTop="8dp" android:background="?android:attr/selectableItemBackground"
+                android:drawableStart="@drawable/ic_trash" android:drawablePadding="6dp"
+                android:gravity="center_vertical" android:padding="6dp"
+                android:textColor="@color/muted" android:textSize="13sp" android:textStyle="bold" />
             <TextView android:id="@+id/status" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="10dp"
                 android:textColor="@color/muted" android:textSize="12sp" />
