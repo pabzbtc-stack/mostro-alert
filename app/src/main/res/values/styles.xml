@@ -88,4 +88,8 @@
         <item name="android:textStyle">bold</item>
         <item name="android:visibility">gone</item>
     </style>
+    <style name="DrawerAnim">
+        <item name="android:windowEnterAnimation">@anim/drawer_in</item>
+        <item name="android:windowExitAnimation">@anim/drawer_out</item>
+    </style>
 </resources>

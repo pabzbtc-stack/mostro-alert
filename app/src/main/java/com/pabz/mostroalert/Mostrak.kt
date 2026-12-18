@@ -4,7 +4,10 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Una compra de bitcoin registrada en MOSTRAK. */
+/**
+ * Una operación de bitcoin registrada en el resumen.
+ * Compra: fiatAmount pagado y sats recibidos. Venta: fiatAmount recibido y sats que salieron (con la comisión).
+ */
 data class Trade(
     val orderId: String,
     val node: String,
@@ -13,14 +16,15 @@ data class Trade(
     val sats: Long,
     val at: Long,
     val manual: Boolean = false,
+    val sell: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().put("id", orderId).put("node", node).put("f", fiatCode)
-        .put("fa", fiatAmount).put("sats", sats).put("at", at).put("manual", manual)
+        .put("fa", fiatAmount).put("sats", sats).put("at", at).put("manual", manual).put("sell", sell)
 
     companion object {
         fun fromJson(o: JSONObject) = Trade(
             o.getString("id"), o.optString("node"), o.getString("f"), o.getDouble("fa"),
-            o.getLong("sats"), o.optLong("at"), o.optBoolean("manual"),
+            o.getLong("sats"), o.optLong("at"), o.optBoolean("manual"), o.optBoolean("sell"),
         )
     }
 }
@@ -41,7 +45,7 @@ object Mostrak {
 
     class ScanResult(
         val newTrades: Int, val total: Int, val lastIndex: Int, val okRelays: Int,
-        val scanned: Int, val messages: Int, val orders: Int, val buys: Int,
+        val scanned: Int, val messages: Int, val orders: Int, val buys: Int, val sells: Int,
     )
 
     /** Datos que vamos juntando de cada orden a partir de sus mensajes. */
@@ -52,6 +56,7 @@ object Mostrak {
         var fiatAmount = 0.0
         var amount = 0L
         var invoiceAmount = 0L
+        var holdAmount = 0L
         var completed = false
         var at = 0L
     }
@@ -108,18 +113,26 @@ object Mostrak {
             }
         }
 
-        val buys = accs.values.filter { it.buyer == true && it.completed }
-        prefs.refreshFees(buys.map { it.node }.filter { it.isNotEmpty() })
+        val done = accs.values.filter { it.buyer != null && it.completed }
+        val buys = done.filter { it.buyer == true }
+        prefs.refreshFees(done.map { it.node }.filter { it.isNotEmpty() })
         val fees = prefs.nodeFees
-        val found = buys.mapNotNull { a ->
+        val found = done.mapNotNull { a ->
             val code = a.fiatCode ?: return@mapNotNull null
             if (a.fiatAmount <= 0) return@mapNotNull null
-            val sats = when {
+            val half = Math.round(a.amount * (fees[a.node] ?: 0.0) / 2)
+            val sats = if (a.buyer == true) when {
+                // Compra: lo que llegó a tu factura (importe menos tu mitad de la comisión)
                 a.invoiceAmount > 0 -> a.invoiceAmount
-                a.amount > 0 -> a.amount - Math.round(a.amount * (fees[a.node] ?: 0.0) / 2)
+                a.amount > 0 -> a.amount - half
+                else -> return@mapNotNull null
+            } else when {
+                // Venta: lo que pagaste en la factura de retención (importe más tu mitad de la comisión)
+                a.holdAmount > 0 -> a.holdAmount
+                a.amount > 0 -> a.amount + half
                 else -> return@mapNotNull null
             }
-            Trade(a.id, a.node, code, a.fiatAmount, sats, a.at)
+            Trade(a.id, a.node, code, a.fiatAmount, sats, a.at, sell = a.buyer == false)
         }
 
         val existing = prefs.mostrakTrades
@@ -131,7 +144,7 @@ object Mostrak {
         prefs.mostrakLastScan = System.currentTimeMillis()
         return ScanResult(
             found.count { it.orderId !in known }, prefs.mostrakTrades.size, lastActive, okRelays,
-            start - 1, messages, accs.size, buys.size,
+            start - 1, messages, accs.size, buys.size, done.size - buys.size,
         )
     }
 
@@ -181,6 +194,7 @@ object Mostrak {
         val action = msg.optString("action")
         val payload = msg.optJSONObject("payload")
         val order = payload?.optJSONObject("order")
+            ?: payload?.optJSONArray("payment_request")?.optJSONObject(0)
         val id = msg.optString("id").ifEmpty { order?.optString("id").orEmpty() }
         if (id.isEmpty() || id == "null") return
         val a = accs.getOrPut(id) { Acc(id) }
@@ -188,7 +202,7 @@ object Mostrak {
         order?.let { o ->
             o.optString("fiat_code").takeIf { it.isNotEmpty() && it != "null" }?.let { a.fiatCode = it }
             o.optDouble("fiat_amount").takeIf { !it.isNaN() && it > 0 }?.let { a.fiatAmount = it }
-            o.optLong("amount").takeIf { it > 0 }?.let { if (action != "add-invoice") a.amount = it }
+            o.optLong("amount").takeIf { it > 0 }?.let { if (action != "add-invoice" && action != "pay-invoice") a.amount = it }
             if (m.fromMe && action == "new-order") a.buyer = o.optString("kind") == "buy"
         }
         // Orden de rango: el importe elegido viaja en el payload al tomarla
@@ -201,7 +215,13 @@ object Mostrak {
                 a.buyer = true
                 order?.optLong("amount")?.takeIf { it > 0 }?.let { a.invoiceAmount = it }
             }
-            "pay-invoice" -> if (!m.fromMe) a.buyer = false
+            "pay-invoice" -> if (!m.fromMe) {
+                // La factura de retención ya incluye la mitad de la comisión del vendedor
+                a.buyer = false
+                order?.optLong("amount")?.takeIf { it > 0 }?.let { a.holdAmount = it }
+            }
+            "release" -> if (m.fromMe) { a.buyer = false; a.completed = true; a.at = maxOf(a.at, m.at) }
+            "hold-invoice-payment-settled" -> if (!m.fromMe) { a.buyer = false; a.completed = true; a.at = maxOf(a.at, m.at) }
             "purchase-completed" -> { a.buyer = true; a.completed = true; a.at = maxOf(a.at, m.at) }
             "released" -> if (!m.fromMe) { a.buyer = true; a.completed = true; if (a.at == 0L) a.at = m.at }
         }

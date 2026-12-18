@@ -4,8 +4,6 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
@@ -66,11 +64,7 @@ class MainActivity : BaseActivity() {
         v.findViewById<View>(R.id.abLogo).setOnClickListener {
             startActivity(Intent(this, AlarmsActivity::class.java))
         }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main, menu)
-        return true
+        v.findViewById<View>(R.id.abMenu).setOnClickListener { SideMenu.show(this) }
     }
 
     override fun onResume() {
@@ -158,17 +152,6 @@ class MainActivity : BaseActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        val target = when (item.itemId) {
-            R.id.menu_mostrak -> MostrakActivity::class.java
-            R.id.menu_alarms -> AlarmsActivity::class.java
-            R.id.menu_settings -> SettingsActivity::class.java
-            else -> return super.onOptionsItemSelected(item)
-        }
-        startActivity(Intent(this, target))
-        return true
     }
 
     private fun search() {

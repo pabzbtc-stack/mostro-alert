@@ -22,6 +22,9 @@ import java.util.Date
 
 /** MOSTRAK: registro de tus compras en Mostro y su balance de ganancias y pérdidas. */
 class MostrakActivity : BaseActivity() {
+    private val GREEN = Color.parseColor("#2E7D32")
+    private val RED = Color.parseColor("#C62828")
+
     private lateinit var prefs: Prefs
     private var prices: Map<String, Double> = emptyMap()
     private var scanning = false
@@ -78,7 +81,7 @@ class MostrakActivity : BaseActivity() {
                 res == null -> str(R.string.mk_scan_error)
                 res.okRelays == 0 -> str(R.string.mk_scan_no_relay)
                 else -> str(R.string.mk_scan_done, res.newTrades, res.total, res.lastIndex) + "\n" +
-                    str(R.string.mk_scan_detail, res.scanned, res.messages, res.orders, res.buys)
+                    str(R.string.mk_scan_detail, res.scanned, res.messages, res.orders, res.buys, res.sells)
             }
         }
     }
@@ -88,13 +91,22 @@ class MostrakActivity : BaseActivity() {
         fun field(hintRes: Int, type: Int, value: String = "") = EditText(this).apply {
             hint = str(hintRes); inputType = type; setText(value); setTextColor(getColor(R.color.text))
         }
+        val kind = android.widget.RadioGroup(this).apply { orientation = android.widget.RadioGroup.HORIZONTAL }
+        val rbBuy = android.widget.RadioButton(this).apply { id = View.generateViewId(); text = str(R.string.mk_buy); setTextColor(getColor(R.color.text)) }
+        val rbSell = android.widget.RadioButton(this).apply { id = View.generateViewId(); text = str(R.string.mk_sell); setTextColor(getColor(R.color.text)) }
+        kind.addView(rbBuy); kind.addView(rbSell); kind.check(rbBuy.id)
         val num = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         val fiat = field(R.string.mk_m_fiat, num)
-        val code = field(R.string.mk_m_code, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS, prefs.priceCurrency)
+        val code = field(R.string.mk_m_code, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS, prefs.mostrakCurrency)
         val sats = field(R.string.mk_m_sats, InputType.TYPE_CLASS_NUMBER)
+        kind.setOnCheckedChangeListener { _, id ->
+            val sell = id == rbSell.id
+            fiat.hint = str(if (sell) R.string.mk_m_fiat_sell else R.string.mk_m_fiat)
+            sats.hint = str(if (sell) R.string.mk_m_sats_sell else R.string.mk_m_sats)
+        }
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, 0)
-            addView(fiat); addView(code); addView(sats)
+            addView(kind); addView(fiat); addView(code); addView(sats)
         }
         val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.mk_add_manual)
@@ -112,7 +124,10 @@ class MostrakActivity : BaseActivity() {
                     c.length !in 3..5 -> code.error = str(R.string.mk_m_invalid)
                     s == null || s <= 0 -> sats.error = str(R.string.mk_m_invalid)
                     else -> {
-                        val t = Trade("manual-" + System.currentTimeMillis(), "", c, fa, s, System.currentTimeMillis() / 1000, true)
+                        val t = Trade(
+                            "manual-" + System.currentTimeMillis(), "", c, fa, s,
+                            System.currentTimeMillis() / 1000, manual = true, sell = kind.checkedRadioButtonId == rbSell.id
+                        )
                         prefs.mostrakTrades = (prefs.mostrakTrades + t).sortedByDescending { it.at }
                         dlg.dismiss()
                         refresh()
@@ -162,7 +177,49 @@ class MostrakActivity : BaseActivity() {
         parent.addView(r)
     }
 
-    private class Stats(val invested: Double, val sats: Long, val value: Double?)
+    /**
+     * Cuentas de una divisa. Coste medio: lo invertido entre los sats comprados.
+     * Ganancia realizada = recibido − coste de los sats vendidos; no realizada = valor de los que quedan − su coste.
+     */
+    private class Stats(
+        val invested: Double, val bought: Long, val received: Double, val sold: Long, val price: Double?,
+    ) {
+        val held get() = bought - sold
+        val avg get() = if (bought > 0) invested / bought else 0.0
+        val realized get() = received - sold * avg
+        val value get() = price?.let { held * it / 1e8 }
+        val unrealized get() = value?.let { it - held * avg }
+        val total get() = unrealized?.let { it + realized }
+    }
+
+    private fun stats(ts: List<Trade>, price: Double?) = Stats(
+        ts.filter { !it.sell }.sumOf { it.fiatAmount }, ts.filter { !it.sell }.sumOf { it.sats },
+        ts.filter { it.sell }.sumOf { it.fiatAmount }, ts.filter { it.sell }.sumOf { it.sats }, price,
+    )
+
+    /** Filas de cuentas comunes al resumen y a las tarjetas por divisa. */
+    private fun statRows(parent: LinearLayout, st: Stats, code: String, big: Boolean, hasSells: Boolean, conv: Double = 1.0) {
+        fun m(v: Double) = money(v * conv, code)
+        row(parent, str(R.string.mk_invested), m(st.invested), big = big)
+        if (hasSells) row(parent, str(R.string.mk_received), m(st.received), big = big)
+        row(parent, str(if (hasSells) R.string.mk_bought else R.string.mk_sats), sats(st.bought), big = big)
+        if (hasSells) {
+            row(parent, str(R.string.mk_sold), sats(st.sold), big = big)
+            row(parent, str(R.string.mk_held), sats(st.held), big = big)
+        }
+        val v = st.value
+        if (v == null) { row(parent, str(R.string.mk_value_now), "…", big = big); return }
+        row(parent, str(R.string.mk_value_now), m(v), big = big)
+        val basis = st.invested
+        if (hasSells) {
+            row(parent, str(R.string.mk_realized), m(st.realized), plColor(st.realized), big = big)
+            val u = st.unrealized!!
+            val held = st.held * st.avg
+            row(parent, str(R.string.mk_unrealized), m(u) + "  (" + pct(if (held > 0) u / held * 100 else 0.0) + ")", plColor(u), big = big)
+        }
+        val t = st.total!!
+        row(parent, str(if (hasSells) R.string.mk_total_pl else R.string.mk_pl), m(t) + "  (" + pct(if (basis > 0) t / basis * 100 else 0.0) + ")", plColor(t), big = big)
+    }
 
     private fun refresh() {
         val hasSeed = SeedStore.has(this)
@@ -177,14 +234,12 @@ class MostrakActivity : BaseActivity() {
                 DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(last))
             )
         }
+        val hasSells = trades.any { it.sell }
 
         // Por divisa
-        val byCur = trades.groupBy { it.fiatCode }.mapValues { (c, ts) ->
-            val s = ts.sumOf { it.sats }
-            Stats(ts.sumOf { it.fiatAmount }, s, prices[c]?.let { s * it / 1e8 })
-        }
+        val byCur = trades.groupBy { it.fiatCode }.mapValues { (c, ts) -> stats(ts, prices[c]) }
 
-        // Total en la moneda del precio (cada divisa convertida con los precios actuales de BTC)
+        // Total en la moneda del resumen: cada divisa se convierte con los precios actuales de BTC
         val pc = prefs.mostrakCurrency
         val summaryCard = findViewById<View>(R.id.summaryCard)
         summaryCard.visibility = if (trades.isEmpty()) View.GONE else View.VISIBLE
@@ -194,20 +249,37 @@ class MostrakActivity : BaseActivity() {
         val pPc = prices[pc]
         findViewById<TextView>(R.id.summaryTitle).text = str(R.string.mk_summary, pc)
         if (trades.isNotEmpty()) {
-            val totalSats = trades.sumOf { it.sats }
             val convertible = byCur.filter { (c, _) -> c == pc || (pPc != null && prices[c] != null) }
-            val invested = convertible.entries.sumOf { (c, st) -> if (c == pc) st.invested else st.invested * pPc!! / prices[c]!! }
-            val satsConv = convertible.values.sumOf { it.sats }
+            fun k(c: String) = if (c == pc) 1.0 else pPc!! / prices[c]!!
+            // Sumamos cantidades ya convertidas a la moneda del resumen
+            val invested = convertible.entries.sumOf { (c, st) -> st.invested * k(c) }
+            val received = convertible.entries.sumOf { (c, st) -> st.received * k(c) }
+            val bought = convertible.values.sumOf { it.bought }
+            val sold = convertible.values.sumOf { it.sold }
+            val held = bought - sold
+            // Ganancia realizada y coste de lo que queda: por divisa (cada una con su coste medio), convertido y sumado
+            val realized = convertible.entries.sumOf { (c, st) -> st.realized * k(c) }
+            val heldCost = convertible.entries.sumOf { (c, st) -> st.held * st.avg * k(c) }
             row(summary, str(R.string.mk_invested), money(invested, pc), big = true)
-            row(summary, str(R.string.mk_sats), sats(totalSats), big = true)
+            if (hasSells) row(summary, str(R.string.mk_received), money(received, pc), big = true)
+            row(summary, str(if (hasSells) R.string.mk_bought else R.string.mk_sats), sats(bought), big = true)
+            if (hasSells) {
+                row(summary, str(R.string.mk_sold), sats(sold), big = true)
+                row(summary, str(R.string.mk_held), sats(held), big = true)
+            }
             if (pPc != null) {
-                val value = satsConv * pPc / 1e8
-                val pl = value - invested
+                val value = held * pPc / 1e8
+                val unrealized = value - heldCost
+                val totalPl = realized + unrealized
                 row(summary, str(R.string.mk_value_now), money(value, pc), big = true)
-                row(summary, str(R.string.mk_pl), money(pl, pc) + "  (" + pct(if (invested > 0) pl / invested * 100 else 0.0) + ")", plColor(pl), big = true)
-                row(summary, str(R.string.mk_avg_price), money(invested / (satsConv / 1e8), pc) + "/BTC")
-                row(summary, str(R.string.mk_btc_price), money(pPc, pc) + "/BTC")
-            } else row(summary, str(R.string.mk_value_now), "…")
+                if (hasSells) {
+                    row(summary, str(R.string.mk_realized), money(realized, pc), plColor(realized), big = true)
+                    row(summary, str(R.string.mk_unrealized), money(unrealized, pc) + "  (" + pct(if (heldCost > 0) unrealized / heldCost * 100 else 0.0) + ")", plColor(unrealized), big = true)
+                }
+                row(summary, str(if (hasSells) R.string.mk_total_pl else R.string.mk_pl), money(totalPl, pc) + "  (" + pct(if (invested > 0) totalPl / invested * 100 else 0.0) + ")", plColor(totalPl), big = true)
+            } else row(summary, str(R.string.mk_value_now), "…", big = true)
+            if (bought > 0) row(summary, str(R.string.mk_avg_price), money(invested / (bought / 1e8), pc) + "/BTC")
+            if (pPc != null) row(summary, str(R.string.mk_btc_price), money(pPc, pc) + "/BTC")
             val skipped = byCur.keys - convertible.keys
             note.visibility = if (byCur.size > 1 || skipped.isNotEmpty()) View.VISIBLE else View.GONE
             note.text = str(R.string.mk_summary_note) + if (skipped.isNotEmpty()) "\n" + str(R.string.mk_skipped, skipped.joinToString(", ")) else ""
@@ -216,17 +288,10 @@ class MostrakActivity : BaseActivity() {
         val curList = findViewById<LinearLayout>(R.id.currencyList)
         curList.removeAllViews()
         if (byCur.size > 1) {
-            for ((c, st) in byCur.entries.sortedByDescending { it.value.sats }) {
+            for ((c, st) in byCur.entries.sortedByDescending { it.value.bought }) {
                 val card = layoutInflater.inflate(R.layout.card_currency, curList, false) as LinearLayout
                 card.findViewById<TextView>(R.id.title).text = Currencies.flag(c) + " " + c
-                val body = card.findViewById<LinearLayout>(R.id.body)
-                row(body, str(R.string.mk_invested), money(st.invested, c))
-                row(body, str(R.string.mk_sats), sats(st.sats))
-                if (st.value != null) {
-                    val pl = st.value - st.invested
-                    row(body, str(R.string.mk_value_now), money(st.value, c))
-                    row(body, str(R.string.mk_pl), money(pl, c) + "  (" + pct(pl / st.invested * 100) + ")", plColor(pl))
-                }
+                statRows(card.findViewById(R.id.body), st, c, false, st.sold > 0)
                 curList.addView(card)
             }
         }
@@ -241,17 +306,27 @@ class MostrakActivity : BaseActivity() {
         val df = DateFormat.getDateInstance(DateFormat.SHORT)
         for (t in if (expanded) trades else trades.take(1)) {
             val v = layoutInflater.inflate(R.layout.item_trade, list, false)
-            v.findViewById<TextView>(R.id.top).text = str(
-                R.string.mk_trade_top, df.format(Date(t.at * 1000)), money(t.fiatAmount, t.fiatCode), sats(t.sats)
-            ) + if (t.manual) "  ✍️" else ""
-            val paid = t.fiatAmount / (t.sats / 1e8)
+            val label = str(if (t.sell) R.string.mk_sell else R.string.mk_buy).uppercase()
+            val top = android.text.SpannableStringBuilder(label + "  ")
+            top.setSpan(android.text.style.ForegroundColorSpan(if (t.sell) RED else GREEN), 0, label.length, 0)
+            top.setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, label.length, 0)
+            top.append(str(R.string.mk_trade_top, df.format(Date(t.at * 1000)), money(t.fiatAmount, t.fiatCode), sats(t.sats)))
+            if (t.manual) top.append("  ✍️")
+            v.findViewById<TextView>(R.id.top).text = top
+            v.findViewById<View>(R.id.bar).setBackgroundColor(if (t.sell) RED else GREEN)
+            val price = t.fiatAmount / (t.sats / 1e8)
             val now = prices[t.fiatCode]?.let { t.sats * it / 1e8 }
-            val line2 = StringBuilder(str(R.string.mk_trade_paid, money(paid, t.fiatCode)))
             val bottom = v.findViewById<TextView>(R.id.bottom)
+            val line2 = StringBuilder(str(if (t.sell) R.string.mk_trade_sold_at else R.string.mk_trade_paid, money(price, t.fiatCode)))
             if (now != null) {
-                val pl = now - t.fiatAmount
-                line2.append("\n").append(str(R.string.mk_trade_now, money(now, t.fiatCode), pct(pl / t.fiatAmount * 100)))
-                bottom.setTextColor(plColor(pl))
+                if (t.sell) {
+                    // Cuánto valdrían hoy los sats vendidos
+                    line2.append("\n").append(str(R.string.mk_trade_sold_now, money(now, t.fiatCode)))
+                } else {
+                    val pl = now - t.fiatAmount
+                    line2.append("\n").append(str(R.string.mk_trade_now, money(now, t.fiatCode), pct(pl / t.fiatAmount * 100)))
+                    bottom.setTextColor(plColor(pl))
+                }
             }
             bottom.text = line2
             v.onHold(onTap = { toggleTrades() }) { showTrade(t) }
@@ -285,20 +360,40 @@ class MostrakActivity : BaseActivity() {
             .show()
     }
 
-    /** Ventana con todos los detalles de una compra y la opción de borrarla. */
+    /** Ventana con todos los detalles de una operación y la opción de borrarla. */
     private fun showTrade(t: Trade) {
         val df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
         val lines = mutableListOf<String>()
+        lines += str(R.string.mk_d_type, str(if (t.sell) R.string.mk_sell else R.string.mk_buy))
         lines += str(R.string.mk_d_date, df.format(Date(t.at * 1000)))
-        lines += str(R.string.mk_d_paid, money(t.fiatAmount, t.fiatCode))
-        lines += str(R.string.mk_d_sats, sats(t.sats))
-        lines += str(R.string.mk_d_price, money(t.fiatAmount / (t.sats / 1e8), t.fiatCode))
-        prices[t.fiatCode]?.let { p ->
-            val now = t.sats * p / 1e8
-            val pl = now - t.fiatAmount
-            lines += str(R.string.mk_d_now, money(now, t.fiatCode))
-            lines += str(R.string.mk_d_pl, money(pl, t.fiatCode), pct(pl / t.fiatAmount * 100))
-            lines += str(R.string.mk_d_btc, money(p, t.fiatCode))
+        val price = t.fiatAmount / (t.sats / 1e8)
+        val p = prices[t.fiatCode]
+        if (t.sell) {
+            lines += str(R.string.mk_d_received, money(t.fiatAmount, t.fiatCode))
+            lines += str(R.string.mk_d_sats_sold, sats(t.sats))
+            lines += str(R.string.mk_d_sell_price, money(price, t.fiatCode))
+            // Ganancia de esta venta frente a tu precio medio de compra en esa divisa
+            val st = stats(prefs.mostrakTrades.filter { it.fiatCode == t.fiatCode }, p)
+            if (st.bought > 0) {
+                val r = t.fiatAmount - t.sats * st.avg
+                lines += str(R.string.mk_d_avg, money(st.avg * 1e8, t.fiatCode))
+                lines += str(R.string.mk_d_realized, money(r, t.fiatCode), pct(r / (t.sats * st.avg) * 100))
+            }
+            p?.let {
+                lines += str(R.string.mk_d_sold_now, money(t.sats * it / 1e8, t.fiatCode))
+                lines += str(R.string.mk_d_btc, money(it, t.fiatCode))
+            }
+        } else {
+            lines += str(R.string.mk_d_paid, money(t.fiatAmount, t.fiatCode))
+            lines += str(R.string.mk_d_sats, sats(t.sats))
+            lines += str(R.string.mk_d_price, money(price, t.fiatCode))
+            p?.let {
+                val now = t.sats * it / 1e8
+                val pl = now - t.fiatAmount
+                lines += str(R.string.mk_d_now, money(now, t.fiatCode))
+                lines += str(R.string.mk_d_pl, money(pl, t.fiatCode), pct(pl / t.fiatAmount * 100))
+                lines += str(R.string.mk_d_btc, money(it, t.fiatCode))
+            }
         }
         if (t.manual) lines += str(R.string.mk_d_manual)
         else {
@@ -315,7 +410,7 @@ class MostrakActivity : BaseActivity() {
             this.text = lines.joinToString("\n")
         }
         AlertDialog.Builder(this)
-            .setTitle(R.string.mk_d_title)
+            .setTitle(if (t.sell) R.string.mk_d_title_sell else R.string.mk_d_title)
             .setView(android.widget.ScrollView(this).apply { addView(text) })
             .setPositiveButton(R.string.close, null)
             .setNeutralButton(R.string.mk_delete_title) { _, _ -> confirmDelete(t) }
