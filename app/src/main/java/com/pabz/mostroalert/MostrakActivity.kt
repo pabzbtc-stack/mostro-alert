@@ -480,8 +480,7 @@ class MostrakActivity : BaseActivity() {
 
     private fun pickSummaryCurrency() {
         val available = prices.keys.filter { it != "BTC" }
-        val common = FilterForm.COMMON_CURRENCIES.filter { it in available }
-        val options = (listOf("USD", "EUR") + common.sorted() + available.sorted()).filter { it in available }.distinct()
+        val options = Currencies.ordered(available)
         if (options.isEmpty()) return
         val size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
         AlertDialog.Builder(this)

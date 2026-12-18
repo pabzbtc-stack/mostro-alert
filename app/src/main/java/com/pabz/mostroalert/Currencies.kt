@@ -5,6 +5,13 @@ import java.util.Locale
 
 /** Banderas, símbolos y nombres de monedas. */
 object Currencies {
+    /** Orden de las listas de monedas: USD, EUR y GBP primero, luego el resto por orden alfabético. */
+    fun ordered(codes: Collection<String>): List<String> {
+        val top = listOf("USD", "EUR", "GBP")
+        val set = codes.filter { it.isNotBlank() }.toSet()
+        return top.filter { it in set } + (set - top.toSet()).sorted()
+    }
+
     private val SYMBOLS = mapOf(
         "EUR" to "€", "USD" to "$", "GBP" to "£", "CHF" to "CHF", "ARS" to "$", "BRL" to "R$",
         "BOB" to "Bs", "CLP" to "$", "COP" to "$", "CRC" to "₡", "CUP" to "$", "DOP" to "RD$",

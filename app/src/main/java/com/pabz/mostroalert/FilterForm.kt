@@ -127,7 +127,7 @@ class FilterForm(
 
     /** Lista de una sola moneda, con su bandera. */
     private fun pickCurrencies() = withKnown {
-        val options = (COMMON_CURRENCIES + prefs.knownCurrencies).filter { it.isNotBlank() }.toSortedSet().toList()
+        val options = Currencies.ordered(COMMON_CURRENCIES + prefs.knownCurrencies)
         val current = options.indexOf(currencies)
         AlertDialog.Builder(activity)
             .setTitle(R.string.currency)
