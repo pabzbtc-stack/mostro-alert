@@ -50,6 +50,12 @@ object AlertSound {
 
     private var preview: MediaPlayer? = null
 
+    /** Curva cuadrática: el deslizador se percibe más lineal que con volumen lineal. */
+    private fun gain(volume: Int): Float {
+        val f = volume.coerceIn(0, 100) / 100f
+        return f * f
+    }
+
     /** Reproduce el tono. Devuelve el reproductor, o null si no se pudo. */
     private fun start(c: Context, tone: String, volume: Int, onDone: () -> Unit): MediaPlayer? {
         if (volume <= 0) return null
@@ -64,9 +70,7 @@ object AlertSound {
             )
             mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             afd.close()
-            // Curva cuadrática: el deslizador se percibe más lineal que con volumen lineal.
-            val f = volume.coerceIn(0, 100) / 100f
-            val v = f * f
+            val v = gain(volume)
             mp.setVolume(v, v)
             mp.setOnCompletionListener { it.release(); onDone() }
             mp.setOnErrorListener { p, _, _ -> p.release(); onDone(); true }
@@ -78,15 +82,31 @@ object AlertSound {
         }
     }
 
-    /** Vibración en tres pulsos; la intensidad cambia la amplitud (o la duración si el móvil no la admite). */
-    fun vibrate(c: Context, strength: Int) {
-        val vib: Vibrator = if (Build.VERSION.SDK_INT >= 31) {
-            c.getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
+    private fun vibrator(c: Context): Vibrator? {
+        val vib: Vibrator? = if (Build.VERSION.SDK_INT >= 31) {
+            c.getSystemService(VibratorManager::class.java)?.defaultVibrator
         } else {
             @Suppress("DEPRECATION")
-            c.getSystemService(Vibrator::class.java) ?: return
+            c.getSystemService(Vibrator::class.java)
         }
-        if (!vib.hasVibrator()) return
+        return vib?.takeIf { it.hasVibrator() }
+    }
+
+    /** Pulso corto con la intensidad indicada, para notarla mientras se mueve la barra. */
+    fun pulse(c: Context, strength: Int) {
+        val vib = vibrator(c) ?: return
+        val s = strength.coerceIn(1, 100)
+        val effect = if (vib.hasAmplitudeControl()) {
+            VibrationEffect.createOneShot(180, (s * 255 / 100).coerceIn(1, 255))
+        } else {
+            VibrationEffect.createOneShot(40L + s * 2L, VibrationEffect.DEFAULT_AMPLITUDE)
+        }
+        try { vib.vibrate(effect) } catch (_: Exception) { }
+    }
+
+    /** Vibración en tres pulsos; la intensidad cambia la amplitud (o la duración si el móvil no la admite). */
+    fun vibrate(c: Context, strength: Int) {
+        val vib = vibrator(c) ?: return
         val s = strength.coerceIn(1, 100)
         val effect = if (vib.hasAmplitudeControl()) {
             val amp = (s * 255 / 100).coerceIn(1, 255)
@@ -121,6 +141,18 @@ object AlertSound {
     fun preview(c: Context, tone: String, volume: Int) {
         stopPreview()
         preview = start(c.applicationContext, tone, volume) { preview = null }
+    }
+
+    /** Mientras se arrastra el volumen: ajusta la prueba que suena, o empieza otra si ya acabó. */
+    fun previewVolume(c: Context, tone: String, volume: Int) {
+        val mp = preview
+        val playing = try { mp?.isPlaying == true } catch (_: Exception) { false }
+        if (playing) {
+            val v = gain(volume)
+            try { mp!!.setVolume(v, v) } catch (_: Exception) { }
+        } else {
+            preview(c, tone, volume)
+        }
     }
 
     fun stopPreview() {

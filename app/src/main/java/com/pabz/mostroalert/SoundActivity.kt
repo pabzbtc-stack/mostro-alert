@@ -23,11 +23,16 @@ class SoundActivity : BaseActivity() {
         volume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar, p: Int, fromUser: Boolean) {
                 volLabel.text = str(R.string.volume_n, p)
+                if (!fromUser) return
+                prefs.alertVolume = p
+                // Suena mientras se arrastra: ajusta el tono en curso o lo vuelve a lanzar.
+                AlertSound.previewVolume(this@SoundActivity, prefs.alertTone, p)
             }
-            override fun onStartTrackingTouch(s: SeekBar) {}
+            override fun onStartTrackingTouch(s: SeekBar) {
+                AlertSound.preview(this@SoundActivity, prefs.alertTone, s.progress)
+            }
             override fun onStopTrackingTouch(s: SeekBar) {
                 prefs.alertVolume = s.progress
-                AlertSound.preview(this@SoundActivity, prefs.alertTone, prefs.alertVolume)
             }
         })
 
@@ -37,13 +42,25 @@ class SoundActivity : BaseActivity() {
         vibration.progress = prefs.vibrationStrength - 1
         vibLabel.text = str(R.string.vibration_n, prefs.vibrationStrength)
         vibration.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            private var lastPulse = 0L
             override fun onProgressChanged(s: SeekBar, p: Int, fromUser: Boolean) {
                 vibLabel.text = str(R.string.vibration_n, p + 1)
+                if (!fromUser) return
+                prefs.vibrationStrength = p + 1
+                // Vibra mientras se arrastra, con un pulso corto cada 250 ms como mucho.
+                val now = android.os.SystemClock.uptimeMillis()
+                if (now - lastPulse >= 250) {
+                    lastPulse = now
+                    AlertSound.pulse(this@SoundActivity, p + 1)
+                }
             }
-            override fun onStartTrackingTouch(s: SeekBar) {}
+            override fun onStartTrackingTouch(s: SeekBar) {
+                lastPulse = android.os.SystemClock.uptimeMillis()
+                AlertSound.pulse(this@SoundActivity, s.progress + 1)
+            }
             override fun onStopTrackingTouch(s: SeekBar) {
                 prefs.vibrationStrength = s.progress + 1
-                AlertSound.vibrate(this@SoundActivity, prefs.vibrationStrength)
+                AlertSound.pulse(this@SoundActivity, s.progress + 1)
             }
         })
 
@@ -63,6 +80,7 @@ class SoundActivity : BaseActivity() {
         group.setOnCheckedChangeListener { _, id ->
             prefs.alertTone = AlertSound.TONES[id - 2000].first
         }
+        // Cada tono suena al elegirlo (onClick, ver arriba), con el volumen elegido.
 
         findViewById<Button>(R.id.test).setOnClickListener {
             AlertSound.preview(this, prefs.alertTone, prefs.alertVolume)
