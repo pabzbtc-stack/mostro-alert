@@ -11,6 +11,12 @@
             <Switch android:id="@+id/enabled" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="10dp"
                 android:text="@string/active" android:textColor="@color/text" android:textSize="15sp" />
+            <Switch android:id="@+id/sound" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="@string/alarm_sound" android:textColor="@color/text" android:textSize="15sp" />
+            <Switch android:id="@+id/vibrate" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="@string/alarm_vibrate" android:textColor="@color/text" android:textSize="15sp" />
         </LinearLayout>
         <LinearLayout style="@style/Card">
             <TextView style="@style/SectionTitle" android:text="@string/sec_notify_when" />

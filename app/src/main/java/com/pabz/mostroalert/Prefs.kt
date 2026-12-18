@@ -18,6 +18,21 @@ class Prefs(context: Context) {
         get() = sp.getInt("interval", 5)
         set(v) = sp.edit().putInt("interval", v.coerceIn(0, 1440)).apply()
 
+    /** Tono de las alertas: nombre del recurso en res/raw. */
+    var alertTone: String
+        get() = sp.getString("tone", AlertSound.DEFAULT_TONE)!!
+        set(v) = sp.edit().putString("tone", v).apply()
+
+    /** Volumen del tono de las alertas, 0..100. */
+    var alertVolume: Int
+        get() = sp.getInt("tone_vol", 80)
+        set(v) = sp.edit().putInt("tone_vol", v.coerceIn(0, 100)).apply()
+
+    /** Intensidad de la vibración de las alertas, 1..100. */
+    var vibrationStrength: Int
+        get() = sp.getInt("vib_str", 70)
+        set(v) = sp.edit().putInt("vib_str", v.coerceIn(1, 100)).apply()
+
     /** "es", "en" o "system". */
     var language: String
         get() = sp.getString("lang", "system")!!

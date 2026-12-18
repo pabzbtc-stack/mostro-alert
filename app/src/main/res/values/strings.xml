@@ -276,4 +276,26 @@
     <string name="menu">Menú</string>
     <string name="freq_never">No buscar</string>
     <string name="status_never">En pausa: la frecuencia de búsqueda está en «No buscar», la app no revisa los relays en segundo plano</string>
+    <string name="alarm_sound">Sonido</string>
+    <string name="alarm_vibrate">Vibración</string>
+    <string name="sec_alerts_set">ALERTAS</string>
+    <string name="sound_title">Sonido y vibración</string>
+    <string name="sound_sub">%1$s · volumen %2$d%% · vibración %3$d%%</string>
+    <string name="sec_volume">VOLUMEN DE LA ALERTA</string>
+    <string name="sec_vibration">INTENSIDAD DE LA VIBRACIÓN</string>
+    <string name="sec_tone">TONO DE LA ALERTA</string>
+    <string name="volume_n">Volumen: %1$d%%</string>
+    <string name="vibration_n">Intensidad: %1$d%%</string>
+    <string name="sound_help">Pulsa un tono para escucharlo. El volumen es relativo al de las notificaciones del móvil. Con el móvil en silencio no suena ni vibra, y en modo vibración solo vibra. En cada alerta puedes activar o quitar el sonido y la vibración.</string>
+    <string name="sound_test">Probar sonido y vibración</string>
+    <string name="tone_campanita">Campanita (discreto)</string>
+    <string name="tone_gota">Gota (discreto)</string>
+    <string name="tone_susurro">Susurro (discreto)</string>
+    <string name="tone_pulso_suave">Pulso suave (discreto)</string>
+    <string name="tone_moneda">Moneda</string>
+    <string name="tone_rayo">Rayo</string>
+    <string name="tone_fanfarria">Fanfarria</string>
+    <string name="tone_sirena">Sirena</string>
+    <string name="tone_rugido_monstruo">Rugido de monstruo</string>
+    <string name="tone_monstruo_hambriento">Monstruo hambriento</string>
 </resources>

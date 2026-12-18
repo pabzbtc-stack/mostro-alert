@@ -35,6 +35,8 @@ class AlarmEditActivity : BaseActivity() {
 
         findViewById<EditText>(R.id.name).setText(alarm.name)
         findViewById<Switch>(R.id.enabled).isChecked = alarm.enabled
+        findViewById<Switch>(R.id.sound).isChecked = alarm.sound
+        findViewById<Switch>(R.id.vibrate).isChecked = alarm.vibrate
         form = FilterForm(this, findViewById(R.id.form), scope)
         form.load(alarm.spec)
 
@@ -54,6 +56,8 @@ class AlarmEditActivity : BaseActivity() {
     private fun current() = alarm.copy(
         name = findViewById<EditText>(R.id.name).text.toString().trim().ifEmpty { str(R.string.alarm) },
         enabled = findViewById<Switch>(R.id.enabled).isChecked,
+        sound = findViewById<Switch>(R.id.sound).isChecked,
+        vibrate = findViewById<Switch>(R.id.vibrate).isChecked,
         spec = form.read(),
     )
 

@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -43,6 +44,7 @@
             android:label="@string/alarm" android:windowSoftInputMode="adjustResize" />
 
         <activity android:name=".SettingsActivity" android:exported="false" android:label="@string/settings" />
+        <activity android:name=".SoundActivity" android:exported="false" android:label="@string/sound_title" />
         <activity android:name=".SeedActivity" android:exported="false" android:label="@string/seed_title_menu" />
         <activity android:name=".MostrakActivity" android:exported="false" android:label="@string/mostrak" />
 

@@ -276,4 +276,26 @@
     <string name="menu">Menu</string>
     <string name="freq_never">Don\'t search</string>
     <string name="status_never">Paused: search frequency is set to «Don\'t search», the app does not check the relays in the background</string>
+    <string name="alarm_sound">Sound</string>
+    <string name="alarm_vibrate">Vibration</string>
+    <string name="sec_alerts_set">ALERTS</string>
+    <string name="sound_title">Sound and vibration</string>
+    <string name="sound_sub">%1$s · volume %2$d%% · vibration %3$d%%</string>
+    <string name="sec_volume">ALERT VOLUME</string>
+    <string name="sec_vibration">VIBRATION STRENGTH</string>
+    <string name="sec_tone">ALERT TONE</string>
+    <string name="volume_n">Volume: %1$d%%</string>
+    <string name="vibration_n">Strength: %1$d%%</string>
+    <string name="sound_help">Tap a tone to hear it. The volume is relative to the phone\'s notification volume. With the phone on silent it neither sounds nor vibrates, and on vibrate mode it only vibrates. Each alert can turn sound and vibration on or off.</string>
+    <string name="sound_test">Test sound and vibration</string>
+    <string name="tone_campanita">Little bell (subtle)</string>
+    <string name="tone_gota">Drop (subtle)</string>
+    <string name="tone_susurro">Whisper (subtle)</string>
+    <string name="tone_pulso_suave">Soft pulse (subtle)</string>
+    <string name="tone_moneda">Coin</string>
+    <string name="tone_rayo">Lightning</string>
+    <string name="tone_fanfarria">Fanfare</string>
+    <string name="tone_sirena">Siren</string>
+    <string name="tone_rugido_monstruo">Monster roar</string>
+    <string name="tone_monstruo_hambriento">Hungry monster</string>
 </resources>

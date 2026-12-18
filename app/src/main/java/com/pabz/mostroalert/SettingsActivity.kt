@@ -19,7 +19,8 @@ class SettingsActivity : BaseActivity() {
         val conn = findViewById<LinearLayout>(R.id.listConnection)
         val app = findViewById<LinearLayout>(R.id.listApp)
         val priv = findViewById<LinearLayout>(R.id.listPrivacy)
-        listOf(conn, app, priv).forEach { it.removeAllViews() }
+        val alerts = findViewById<LinearLayout>(R.id.listAlerts)
+        listOf(conn, alerts, app, priv).forEach { it.removeAllViews() }
 
         val active = prefs.relays.size
         add(conn, str(R.string.relays), str(R.string.set_relays_sub, active, prefs.relayList.size), RelaysActivity::class.java)
@@ -27,6 +28,11 @@ class SettingsActivity : BaseActivity() {
             conn, str(R.string.frequency),
             if (prefs.hasActiveAlarms) FrequencyActivity.label(this, prefs.intervalMinutes) else str(R.string.off_suffix),
             FrequencyActivity::class.java, enabled = prefs.hasActiveAlarms
+        )
+        add(
+            alerts, str(R.string.sound_title),
+            str(R.string.sound_sub, AlertSound.label(this, prefs.alertTone), prefs.alertVolume, prefs.vibrationStrength),
+            SoundActivity::class.java
         )
         add(
             app, str(R.string.menu_mode),

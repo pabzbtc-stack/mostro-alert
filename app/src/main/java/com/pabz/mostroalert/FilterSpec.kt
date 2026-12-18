@@ -103,9 +103,12 @@ data class Alarm(
     val name: String = "Nueva alarma",
     val enabled: Boolean = true,
     val spec: FilterSpec = FilterSpec(),
+    val sound: Boolean = true,
+    val vibrate: Boolean = true,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("name", name).put("enabled", enabled).put("spec", spec.toJson())
+        .put("sound", sound).put("vibrate", vibrate)
 
     companion object {
         fun fromJson(o: JSONObject) = Alarm(
@@ -113,6 +116,8 @@ data class Alarm(
             name = o.optString("name", "Alarma"),
             enabled = o.optBoolean("enabled", true),
             spec = FilterSpec.fromJson(o.optJSONObject("spec")),
+            sound = o.optBoolean("sound", true),
+            vibrate = o.optBoolean("vibrate", true),
         )
     }
 }

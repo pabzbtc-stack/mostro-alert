@@ -16,7 +16,8 @@ import java.util.Date
 
 object Checker {
     private const val MOSTRAK_EVERY_MS = 12 * 60 * 60 * 1000L
-    private const val CHANNEL = "orders"
+    private const val CHANNEL = "orders_silent"
+    private const val OLD_CHANNEL = "orders"
     private const val KEEP_SEEN_SECONDS = 3 * 24 * 3600L
 
     /**
@@ -36,6 +37,8 @@ object Checker {
         prefs.remember(res.orders)
 
         val alarms = prefs.alarms.filter { it.enabled }.map { it to it.spec.toFilters(prefs.trustedPubkeys) }
+        var wantSound = false
+        var wantVibrate = false
         val now = System.currentTimeMillis() / 1000
         val seen = prefs.seen
         val fresh = if (prefs.initialized) res.orders.filter { it.key !in seen } else emptyList()
@@ -46,14 +49,21 @@ object Checker {
 
         var sent = 0
         for (o in fresh.sortedBy { it.createdAt }) {
-            val hits = alarms.filter { (_, f) -> f.matches(o) }.map { it.first.name }
-            if (hits.isEmpty()) continue
-            if (sent < 15) notifyOrder(context, o, hits, prefs.relays)
+            val matched = alarms.filter { (_, f) -> f.matches(o) }.map { it.first }
+            if (matched.isEmpty()) continue
+            if (sent < 15) notifyOrder(context, o, matched.map { it.name }, prefs.relays)
             sent++
+            wantSound = wantSound || matched.any { it.sound }
+            wantVibrate = wantVibrate || matched.any { it.vibrate }
         }
         prefs.lastCheck = context.str(
             R.string.check_result, time, res.orders.size, sent, res.okRelays, prefs.relays.size
         )
+
+        // Un solo tono y una sola vibración por revisión, aunque haya varias órdenes.
+        if (sent > 0 && notificationsAllowed(context) && (wantSound || wantVibrate)) {
+            AlertSound.alert(context, wantSound, wantVibrate)
+        }
 
         // MOSTRAK: registra las operaciones nuevas antes de que los relays borren sus mensajes.
         if (SeedStore.has(context) && System.currentTimeMillis() - prefs.mostrakLastScan > MOSTRAK_EVERY_MS) {
@@ -63,11 +73,19 @@ object Checker {
         }
     }
 
+    private fun notificationsAllowed(context: Context): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    /** Canal sin sonido ni vibración: la app los pone ella misma según cada alerta y los ajustes. */
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL, context.str(R.string.channel_name), NotificationManager.IMPORTANCE_HIGH)
-            )
+            val nm = context.getSystemService(NotificationManager::class.java)
+            nm.deleteNotificationChannel(OLD_CHANNEL)
+            val ch = NotificationChannel(CHANNEL, context.str(R.string.channel_name), NotificationManager.IMPORTANCE_HIGH)
+            ch.setSound(null, null)
+            ch.enableVibration(false)
+            nm.createNotificationChannel(ch)
         }
     }
 
@@ -78,9 +96,7 @@ object Checker {
         mostroIntent(o, relays).resolveActivity(context.packageManager) != null
 
     private fun notifyOrder(context: Context, o: Order, alarmNames: List<String>, relays: List<String>) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
+        if (!notificationsAllowed(context)) return
         ensureChannel(context)
 
         val id = o.key.hashCode()
