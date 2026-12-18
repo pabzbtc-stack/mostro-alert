@@ -41,6 +41,16 @@ class MainActivity : BaseActivity() {
         form = FilterForm(this, findViewById(R.id.searchForm), scope)
         form.load(prefs.searchSpec)
         findViewById<Button>(R.id.search).setOnClickListener { search() }
+        // Tirar hacia abajo desde arriba: actualiza el precio y repite la búsqueda.
+        val refresh = findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.refresh)
+        refresh.setColorSchemeColors(0xFFF7931A.toInt())
+        refresh.setOnRefreshListener {
+            scope.launch {
+                updateRates()
+                search().join()
+                refresh.isRefreshing = false
+            }
+        }
         findViewById<View>(R.id.priceBox).onHold { pickPriceCurrency() }
         loadCachedRates()
         // Actualizar la lista de nodos de confianza de mostro.community al abrir la app.
@@ -95,16 +105,20 @@ class MainActivity : BaseActivity() {
         priceJob?.cancel()
         priceJob = scope.launch {
             while (isActive) {
-                val r = withContext(Dispatchers.IO) { NostrClient.fetchRates(prefs.relays) }
-                if (r != null) {
-                    rates = r
-                    prefs.ratesCache = JSONObject().put("prices", JSONObject(r.prices as Map<*, *>))
-                        .put("at", r.updatedAt).toString()
-                }
-                showPrice(failed = r == null && rates == null)
+                updateRates()
                 delay(60_000)
             }
         }
+    }
+
+    private suspend fun updateRates() {
+        val r = withContext(Dispatchers.IO) { NostrClient.fetchRates(prefs.relays) }
+        if (r != null) {
+            rates = r
+            prefs.ratesCache = JSONObject().put("prices", JSONObject(r.prices as Map<*, *>))
+                .put("at", r.updatedAt).toString()
+        }
+        showPrice(failed = r == null && rates == null)
     }
 
     override fun onPause() {
@@ -154,7 +168,7 @@ class MainActivity : BaseActivity() {
             .show()
     }
 
-    private fun search() {
+    private fun search(): Job {
         val spec = form.read()
         prefs.searchSpec = spec
         val summary = findViewById<TextView>(R.id.summary)
@@ -162,7 +176,7 @@ class MainActivity : BaseActivity() {
         summary.visibility = View.VISIBLE
         summary.text = str(R.string.querying)
         list.removeAllViews()
-        scope.launch {
+        return scope.launch {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             prefs.remember(res.orders)
             val f = spec.toFilters(prefs.trustedPubkeys)
