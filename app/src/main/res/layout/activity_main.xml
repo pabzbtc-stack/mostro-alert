@@ -29,11 +29,19 @@
 
         <!-- BUSCAR -->
         <LinearLayout style="@style/Card">
-            <TextView style="@style/SectionTitle" android:text="@string/sec_search" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView style="@style/SectionTitle" android:layout_width="0dp" android:layout_weight="1"
+                    android:text="@string/sec_search" />
+                <ImageButton android:id="@+id/searchToAlarm" android:layout_width="40dp"
+                    android:layout_height="40dp" android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/search_to_alarm" android:tooltipText="@string/search_to_alarm" android:src="@drawable/ic_bell_plus" />
+                <ImageButton android:id="@+id/search" android:layout_width="40dp"
+                    android:layout_height="40dp" android:layout_marginStart="4dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/search" android:tooltipText="@string/search" android:src="@drawable/ic_search" />
+            </LinearLayout>
             <include android:id="@+id/searchForm" layout="@layout/filter_form" />
-            <Button android:id="@+id/search" style="@style/ButtonPrimary" android:text="@string/search" />
-            <Button android:id="@+id/searchToAlarm" style="@style/ButtonSecondary"
-                android:text="@string/search_to_alarm" />
         </LinearLayout>
 
         <TextView android:id="@+id/summary" android:layout_width="match_parent"

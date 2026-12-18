@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.app.ActionBar
@@ -40,7 +39,7 @@ class MainActivity : BaseActivity() {
         setupActionBar()
         form = FilterForm(this, findViewById(R.id.searchForm), scope)
         form.load(prefs.searchSpec)
-        findViewById<Button>(R.id.search).setOnClickListener { search() }
+        findViewById<View>(R.id.search).setOnClickListener { search() }
         // Tirar hacia abajo desde arriba: actualiza el precio de Bitcoin.
         val refresh = findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.refresh)
         refresh.setColorSchemeColors(0xFFF7931A.toInt())
@@ -57,7 +56,7 @@ class MainActivity : BaseActivity() {
         loadCachedRates()
         // Actualizar la lista de nodos de confianza de mostro.community al abrir la app.
         scope.launch(Dispatchers.IO) { TrustedNodes.refreshAll(applicationContext) }
-        findViewById<Button>(R.id.searchToAlarm).setOnClickListener {
+        findViewById<View>(R.id.searchToAlarm).setOnClickListener {
             prefs.searchSpec = form.read()
             startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_FROM_SEARCH, true))
         }
