@@ -20,6 +20,7 @@ import android.widget.ImageView
 object Swipe {
     private const val RED = 0xFFE53935.toInt()
     private const val GREEN = 0xFF43A047.toInt()
+    const val ORANGE = 0xFFF7931A.toInt()
 
     fun wrap(
         row: View,
@@ -30,6 +31,13 @@ object Swipe {
         rightIcon: Int = R.drawable.ic_send_white,
         rightTinted: Boolean = true,
         rightOutlined: Boolean = false,
+        rightColor: Int = GREEN,
+        leftIcon: Int = R.drawable.ic_trash_white,
+        leftTinted: Boolean = true,
+        leftOutlined: Boolean = false,
+        leftColor: Int = RED,
+        /** Pulsación larga con la posición x (dentro de la fila) donde empezó. */
+        onHoldAt: ((x: Float) -> Unit)? = null,
     ): View {
         val c = row.context
         val d = c.resources.displayMetrics.density
@@ -60,8 +68,8 @@ object Swipe {
             })
             layoutParams = FrameLayout.LayoutParams(0, 0, gravity or Gravity.CENTER_VERTICAL)
         }
-        val trash = side(RED, R.drawable.ic_trash_white, Gravity.END)
-        val send = side(GREEN, rightIcon, Gravity.START, rightTinted, rightOutlined)
+        val trash = side(leftColor, leftIcon, Gravity.END, leftTinted, leftOutlined)
+        val send = side(rightColor, rightIcon, Gravity.START, rightTinted, rightOutlined)
         box.addView(trash)
         box.addView(send)
         box.addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -79,8 +87,8 @@ object Swipe {
                     p.width = size; p.height = size
                     b.layoutParams = p
                     // Con borde, el logo ocupa casi toda la caja.
-                    if (b === send && rightOutlined) {
-                        val icon = send.getChildAt(0)
+                    if ((b === send && rightOutlined) || (b === trash && leftOutlined)) {
+                        val icon = b.getChildAt(0)
                         val ip = icon.layoutParams as FrameLayout.LayoutParams
                         ip.width = (size * 0.86f).toInt(); ip.height = ip.width
                         icon.layoutParams = ip
@@ -98,6 +106,7 @@ object Swipe {
         val slop = ViewConfiguration.get(c).scaledTouchSlop
         var downX = 0f
         var downY = 0f
+        var downLocalX = 0f
         var fired = false
         var moved = false
         var swiping = false
@@ -105,14 +114,15 @@ object Swipe {
             fired = true
             row.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             onHold?.invoke()
+            onHoldAt?.invoke(downLocalX)
         }
         row.setOnTouchListener { v, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    downX = e.rawX; downY = e.rawY
+                    downX = e.rawX; downY = e.rawY; downLocalX = e.x
                     fired = false; moved = false; swiping = false
                     v.isPressed = true
-                    if (onHold != null) handler.postDelayed(pending, HOLD_MS)
+                    if (onHold != null || onHoldAt != null) handler.postDelayed(pending, HOLD_MS)
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = e.rawX - downX

@@ -442,4 +442,17 @@
     <string name="battery_allow">Allow</string>
     <string name="not_now">Not now</string>
     <string name="po_s0">DO YOU WANT TO BUY OR SELL?</string>
+    <string name="chart_title">Bitcoin price</string>
+    <string name="chart_24h">24 h</string>
+    <string name="chart_7d">7 days</string>
+    <string name="chart_30d">30 days</string>
+    <string name="chart_1y">1 year</string>
+    <string name="chart_loading">Loading…</string>
+    <string name="chart_error">Could not load the chart. Check your connection.</string>
+    <string name="chart_now">Now: %1$s (%2$s over the period)</string>
+    <string name="chart_hilo">High: %1$s · Low: %2$s</string>
+    <string name="chart_vol24">Volume last 24 h: %1$s</string>
+    <string name="chart_volavg">Average daily volume (30 days): %1$s</string>
+    <string name="chart_source">Data from CoinGecko · %1$s</string>
+    <string name="price_updating">Updating…</string>
 </resources>

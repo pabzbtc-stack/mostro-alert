@@ -40,19 +40,8 @@ class MainActivity : BaseActivity() {
         form = FilterForm(this, findViewById(R.id.searchForm), scope)
         form.load(prefs.searchSpec)
         findViewById<View>(R.id.search).setOnClickListener { search() }
-        // Tirar hacia abajo desde arriba: actualiza el precio de Bitcoin.
-        val refresh = findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.refresh)
-        refresh.setColorSchemeColors(0xFFF7931A.toInt())
-        refresh.setOnRefreshListener {
-            scope.launch {
-                updateRates()
-                refresh.isRefreshing = false
-            }
-        }
         setupPullUp()
-        // Cada precio cambia de moneda al mantenerlo pulsado.
-        findViewById<View>(R.id.price).onHold { pickPriceCurrency(second = false) }
-        findViewById<View>(R.id.price2).onHold { pickPriceCurrency(second = true) }
+        setupPriceBox()
         loadCachedRates()
         // Actualizar la lista de nodos de confianza de mostro.community al abrir la app.
         scope.launch(Dispatchers.IO) { TrustedNodes.refreshAll(applicationContext) }
@@ -79,6 +68,33 @@ class MainActivity : BaseActivity() {
     }
 
     private var searching = false
+
+    /**
+     * Caja del precio: deslizar a la derecha lo actualiza (caja naranja con flechas), deslizar a la
+     * izquierda abre la gráfica (caja con borde naranja y el logo de bitcoin). Mantener pulsado cada
+     * precio cambia su moneda.
+     */
+    private fun setupPriceBox() {
+        val box = findViewById<View>(R.id.priceBox)
+        val parent = box.parent as android.view.ViewGroup
+        val index = parent.indexOfChild(box)
+        parent.removeViewAt(index)
+        val wrapped = Swipe.wrap(box,
+            onHoldAt = { x -> pickPriceCurrency(second = x > box.width / 2f) },
+            onRight = { reset ->
+                reset()
+                findViewById<TextView>(R.id.priceInfo).text = str(R.string.price_updating)
+                scope.launch { updateRates() }
+            },
+            rightIcon = R.drawable.ic_refresh_white, rightColor = Swipe.ORANGE,
+            onLeft = { reset ->
+                reset()
+                BtcChart.show(this, scope, prefs.priceCurrency)
+            },
+            leftIcon = R.drawable.ic_bitcoin, leftTinted = false, leftOutlined = true, leftColor = Swipe.ORANGE,
+        )
+        parent.addView(wrapped, index)
+    }
 
     /** Tirar hacia arriba al llegar al final de la página: repite la búsqueda. */
     @android.annotation.SuppressLint("ClickableViewAccessibility")

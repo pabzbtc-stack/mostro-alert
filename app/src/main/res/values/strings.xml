@@ -442,4 +442,17 @@
     <string name="battery_allow">Permitir</string>
     <string name="not_now">Ahora no</string>
     <string name="po_s0">¿QUIERES COMPRAR O VENDER?</string>
+    <string name="chart_title">Precio de bitcoin</string>
+    <string name="chart_24h">24 h</string>
+    <string name="chart_7d">7 días</string>
+    <string name="chart_30d">30 días</string>
+    <string name="chart_1y">1 año</string>
+    <string name="chart_loading">Cargando…</string>
+    <string name="chart_error">No se ha podido cargar la gráfica. Comprueba la conexión.</string>
+    <string name="chart_now">Ahora: %1$s (%2$s en el periodo)</string>
+    <string name="chart_hilo">Máximo: %1$s · Mínimo: %2$s</string>
+    <string name="chart_vol24">Volumen últimas 24 h: %1$s</string>
+    <string name="chart_volavg">Volumen medio diario (30 días): %1$s</string>
+    <string name="chart_source">Datos de CoinGecko · %1$s</string>
+    <string name="price_updating">Actualizando…</string>
 </resources>
