@@ -13,7 +13,7 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ListView
 import android.widget.EditText
-import android.widget.RadioGroup
+import android.widget.CheckBox
 import android.widget.TextView
 import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
@@ -54,9 +54,9 @@ class FilterForm(
     }
 
     fun load(spec: FilterSpec) {
-        root.findViewById<RadioGroup>(R.id.type).check(
-            when (spec.type) { "sell" -> R.id.typeSell; "buy" -> R.id.typeBuy; else -> R.id.typeAny }
-        )
+        // Comprar y Vender se marcan por separado; sin filtro de tipo, ambos quedan apagados.
+        root.findViewById<CheckBox>(R.id.typeSell).isChecked = spec.type == "sell"
+        root.findViewById<CheckBox>(R.id.typeBuy).isChecked = spec.type == "buy"
         // Ahora solo se elige una moneda: si había varias guardadas, nos quedamos con la primera.
         currencies = FilterSpec.split(spec.currencies).firstOrNull() ?: ""
         methods = spec.methods
@@ -70,9 +70,10 @@ class FilterForm(
     }
 
     fun read() = FilterSpec(
-        type = when (root.findViewById<RadioGroup>(R.id.type).checkedRadioButtonId) {
-            R.id.typeSell -> "sell"; R.id.typeBuy -> "buy"; else -> ""
-        },
+        type = typeFromChecks(
+            root.findViewById<CheckBox>(R.id.typeSell).isChecked,
+            root.findViewById<CheckBox>(R.id.typeBuy).isChecked
+        ),
         currencies = currencies,
         minPremium = edit(R.id.minPremium).text.toString().trim(),
         maxPremium = edit(R.id.maxPremium).text.toString().trim(),
@@ -367,6 +368,13 @@ class FilterForm(
     }
 
     companion object {
+        /** Solo uno marcado filtra por ese tipo; los dos o ninguno = cualquier tipo. */
+        fun typeFromChecks(buyBtc: Boolean, sellBtc: Boolean) = when {
+            buyBtc && !sellBtc -> "sell"
+            sellBtc && !buyBtc -> "buy"
+            else -> ""
+        }
+
         private const val GREEN = 0xFF43A047.toInt()
         private const val RED = 0xFFE53935.toInt()
 

@@ -4,14 +4,13 @@
     android:orientation="vertical">
 
     <TextView style="@style/Label" android:layout_marginTop="10dp" android:text="@string/lbl_type" />
-    <RadioGroup android:id="@+id/type" android:layout_width="match_parent"
+    <LinearLayout android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
-        <RadioButton android:id="@+id/typeAny" style="@style/Segment" android:text="@string/all_f" />
-        <RadioButton android:id="@+id/typeSell" style="@style/Segment" android:layout_marginStart="6dp"
-            android:text="@string/buy_btc" />
-        <RadioButton android:id="@+id/typeBuy" style="@style/Segment" android:layout_marginStart="6dp"
-            android:text="@string/sell_btc" />
-    </RadioGroup>
+        <CheckBox android:id="@+id/typeSell" style="@style/Segment"
+            android:background="@drawable/segment_buy_bg" android:text="@string/buy_btc" />
+        <CheckBox android:id="@+id/typeBuy" style="@style/Segment" android:layout_marginStart="6dp"
+            android:background="@drawable/segment_sell_bg" android:text="@string/sell_btc" />
+    </LinearLayout>
 
     <TextView style="@style/Label" android:text="@string/lbl_currency" />
     <TextView android:id="@+id/currencies" style="@style/Picker" />
