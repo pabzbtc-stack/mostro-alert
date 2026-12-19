@@ -8,6 +8,7 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -56,6 +57,7 @@ class PublishActivity : BaseActivity() {
             findViewById<View>(R.id.amountMax).visibility = if (on) View.VISIBLE else View.GONE
             findViewById<EditText>(R.id.amount).hint = if (on) str(R.string.po_min) else ""
             findViewById<TextView>(R.id.amountLabel).text = str(if (on) R.string.po_amount_range else R.string.po_amount)
+            showAmount()
         }
         findViewById<RadioGroup>(R.id.whenGroup).setOnCheckedChangeListener { _, id ->
             findViewById<View>(R.id.condPrice).visibility =
@@ -72,6 +74,7 @@ class PublishActivity : BaseActivity() {
         findViewById<Button>(R.id.pickMethods).setOnClickListener { pickMethods() }
         findViewById<Button>(R.id.back).setOnClickListener { if (step > 1) go(step - 1) else finish() }
         findViewById<Button>(R.id.next).setOnClickListener { next() }
+        findViewById<TextView>(R.id.amountBox).setOnClickListener { pickAmount() }
         // Paso 1: basta con pulsar Comprar o Vender para pasar al siguiente.
         findViewById<Button>(R.id.chooseBuy).setOnClickListener { findViewById<RadioGroup>(R.id.kind).check(R.id.kindBuy); go(2) }
         findViewById<Button>(R.id.chooseSell).setOnClickListener { findViewById<RadioGroup>(R.id.kind).check(R.id.kindSell); go(2) }
@@ -101,6 +104,7 @@ class PublishActivity : BaseActivity() {
         findViewById<View>(R.id.next).visibility = if (s == 1) View.INVISIBLE else View.VISIBLE
         when (s) {
             3 -> showCurrencyInfo()
+            4 -> showAmount()
             5 -> showEstimate()
             7 -> showSummary()
         }
@@ -204,6 +208,68 @@ class PublishActivity : BaseActivity() {
         if (!range) return a1 to a1
         val a2 = findViewById<EditText>(R.id.amountMax).text.toString().toLongOrNull() ?: return null
         return if (a2 > a1) a1 to a2 else null
+    }
+
+    private fun fmtAmount(v: Long) = Currencies.format(NumberFormat.getNumberInstance().format(v), currency)
+
+    /** Casilla del importe: el valor con su moneda, o una indicación para tocarla. */
+    private fun showAmount() {
+        val a1 = findViewById<EditText>(R.id.amount).text.toString().toLongOrNull()
+        val a2 = findViewById<EditText>(R.id.amountMax).text.toString().toLongOrNull()
+        findViewById<TextView>(R.id.amountBox).text = when {
+            a1 == null -> str(R.string.po_amount_tap, currency)
+            range && a2 != null -> fmtAmount(a1) + " – " + fmtAmount(a2)
+            else -> fmtAmount(a1)
+        }
+    }
+
+    /** Pop up para escribir el importe (o mínimo y máximo), con el símbolo de la moneda al lado. */
+    private fun pickAmount() {
+        val d = resources.displayMetrics.density
+        val sym = Currencies.symbol(currency)
+        val after = Currencies.symbolAfter(currency)
+        fun field(hint: Int, value: String) = EditText(this).apply {
+            setHint(hint)
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(value)
+            setTextColor(getColor(R.color.text))
+            background = null
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        fun boxed(f: EditText) = LinearLayout(this).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.picker_bg)
+            setPadding((12 * d).toInt(), 0, (12 * d).toInt(), 0)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            val label = TextView(this@PublishActivity).apply {
+                text = sym; textSize = 16f; setTextColor(getColor(R.color.muted))
+                setPadding((4 * d).toInt(), 0, (4 * d).toInt(), 0)
+            }
+            if (after) { addView(f); addView(label) } else { addView(label); addView(f) }
+        }
+        val minF = field(if (range) R.string.po_min else R.string.po_amount, findViewById<EditText>(R.id.amount).text.toString())
+        val maxF = field(R.string.po_max, findViewById<EditText>(R.id.amountMax).text.toString())
+        val row = LinearLayout(this).apply {
+            setPadding((24 * d).toInt(), (12 * d).toInt(), (24 * d).toInt(), 0)
+            addView(boxed(minF))
+            if (range) {
+                addView(View(this@PublishActivity), LinearLayout.LayoutParams((10 * d).toInt(), 1))
+                addView(boxed(maxF))
+            }
+        }
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(str(if (range) R.string.po_amount_range else R.string.po_amount) + " (" + currency + ")")
+            .setView(row)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                findViewById<EditText>(R.id.amount).setText(minF.text.toString().trim())
+                findViewById<EditText>(R.id.amountMax).setText(maxF.text.toString().trim())
+                showAmount()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dlg.show()
+        minF.requestFocus()
     }
 
     // ---------- Paso 4: prima ----------

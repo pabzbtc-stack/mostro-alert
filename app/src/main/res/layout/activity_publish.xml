@@ -64,8 +64,12 @@
                         android:layout_height="wrap_content" android:layout_marginTop="12dp"
                         android:text="@string/po_range" android:textColor="@color/text" android:textSize="14sp" />
                     <TextView android:id="@+id/amountLabel" style="@style/Label" android:text="@string/po_amount" />
+                    <!-- Importe con su moneda: al tocarlo se abre un pop up para escribirlo. -->
+                    <TextView android:id="@+id/amountBox" style="@style/Box" android:layout_marginTop="8dp"
+                        android:textSize="15sp" android:drawableEnd="@drawable/ic_dropdown" />
+                    <!-- Campos donde se guarda el importe (se rellenan desde el pop up). -->
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal" android:visibility="gone">
                         <EditText android:id="@+id/amount" style="@style/Field" android:layout_width="0dp"
                             android:layout_weight="1" android:inputType="number" />
                         <EditText android:id="@+id/amountMax" style="@style/Field" android:layout_width="0dp"
