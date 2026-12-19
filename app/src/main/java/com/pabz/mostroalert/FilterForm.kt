@@ -60,8 +60,9 @@ class FilterForm(
 
     fun load(spec: FilterSpec) {
         // Comprar y Vender se marcan por separado; sin filtro de tipo ("") se ven los dos marcados.
-        root.findViewById<CheckBox>(R.id.typeSell).isChecked = spec.type != "buy"
-        root.findViewById<CheckBox>(R.id.typeBuy).isChecked = spec.type != "sell"
+        // "none" = los dos apagados: no se muestra ninguna orden.
+        root.findViewById<CheckBox>(R.id.typeSell).isChecked = spec.type == "sell" || spec.type == ""
+        root.findViewById<CheckBox>(R.id.typeBuy).isChecked = spec.type == "buy" || spec.type == ""
         // Ahora solo se elige una moneda: si había varias guardadas, nos quedamos con la primera.
         currencies = FilterSpec.split(spec.currencies).firstOrNull() ?: ""
         methods = spec.methods
@@ -467,11 +468,12 @@ class FilterForm(
     }
 
     companion object {
-        /** Solo uno marcado filtra por ese tipo; los dos o ninguno = cualquier tipo. */
+        /** Solo uno marcado filtra por ese tipo; los dos = cualquier tipo; ninguno = ninguna orden. */
         fun typeFromChecks(buyBtc: Boolean, sellBtc: Boolean) = when {
-            buyBtc && !sellBtc -> "sell"
-            sellBtc && !buyBtc -> "buy"
-            else -> ""
+            buyBtc && sellBtc -> ""
+            buyBtc -> "sell"
+            sellBtc -> "buy"
+            else -> "none"
         }
 
         private const val GREEN = 0xFF43A047.toInt()

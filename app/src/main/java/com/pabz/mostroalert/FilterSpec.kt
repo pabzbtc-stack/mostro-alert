@@ -40,7 +40,7 @@ data class FilterSpec(
     /** Resumen corto para la lista de alarmas. */
     fun summary(c: android.content.Context): String {
         val parts = mutableListOf<String>()
-        parts += c.str(when (type) { "sell" -> R.string.buy_btc; "buy" -> R.string.sell_btc; else -> R.string.s_all_types })
+        parts += c.str(when (type) { "sell" -> R.string.buy_btc; "buy" -> R.string.sell_btc; "none" -> R.string.no_types; else -> R.string.s_all_types })
         parts += split(currencies).joinToString(", ").ifEmpty { c.str(R.string.s_all_currencies) }
         if (minAmount.isNotBlank() || maxAmount.isNotBlank()) {
             parts += c.str(R.string.s_amount, minAmount.ifBlank { "0" }, maxAmount.ifBlank { "∞" })

@@ -433,4 +433,5 @@
     <string name="lbl_amount_t">Amount</string>
     <string name="lbl_premium_t" formatted="false">Premium (%)</string>
     <string name="pull_up_refresh">Pull up to refresh</string>
+    <string name="no_types">No order type</string>
 </resources>

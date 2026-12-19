@@ -433,4 +433,5 @@
     <string name="lbl_amount_t">Importe</string>
     <string name="lbl_premium_t" formatted="false">Prima (%)</string>
     <string name="pull_up_refresh">Tira hacia arriba para actualizar</string>
+    <string name="no_types">Ningún tipo de orden</string>
 </resources>
