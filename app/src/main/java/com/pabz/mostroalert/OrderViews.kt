@@ -41,6 +41,19 @@ object OrderViews {
         v.findViewById<TextView>(R.id.breakdown).text =
             tradeInfo(activity, o)
 
+        val prefs = Prefs(activity)
+        if (o.pubkey in prefs.userTrustedNodes && !prefs.isOfficiallyTrusted(o.pubkey)) {
+            v.findViewById<TextView>(R.id.userTrustWarn).apply {
+                visibility = View.VISIBLE
+                setOnClickListener {
+                    AlertDialog.Builder(activity)
+                        .setTitle("⚠️  " + activity.str(R.string.user_trust_title))
+                        .setMessage(activity.str(R.string.user_trust_text, prefs.nodeName(o.pubkey)))
+                        .setPositiveButton(R.string.understood, null)
+                        .show()
+                }
+            }
+        }
         // La cara de Mostro ya no va en la tarjeta: aparece en la caja verde al deslizar a la derecha (ver fill).
         v.onHold(onSwipeLeft = onSwipeLeft) { showDetails(activity, o, relays) }
         return v

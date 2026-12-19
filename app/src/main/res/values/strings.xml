@@ -466,4 +466,6 @@
     <string name="nodes_q_untrust">Ahora confías en este nodo. ¿Quieres dejar de confiar en él?</string>
     <string name="nodes_trust">Confiar</string>
     <string name="nodes_untrust">Dejar de confiar</string>
+    <string name="user_trust_title">Nodo no verificado</string>
+    <string name="user_trust_text">Esta orden es del nodo «%1$s», que no está en la lista de confianza de mostro.community. La app lo trata como de confianza porque tú lo elegiste en Ajustes → Nodos.\n\nUn nodo desconocido podría retener los fondos en una disputa o hacerse pasar por otro. Opera con él solo si sabes quién lo gestiona. Puedes dejar de confiar en él desde Ajustes → Nodos.</string>
 </resources>

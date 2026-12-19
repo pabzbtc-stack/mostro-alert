@@ -466,4 +466,6 @@
     <string name="nodes_q_untrust">You currently trust this node. Stop trusting it?</string>
     <string name="nodes_trust">Trust</string>
     <string name="nodes_untrust">Stop trusting</string>
+    <string name="user_trust_title">Unverified node</string>
+    <string name="user_trust_text">This order is from the node “%1$s”, which is not on the mostro.community trusted list. The app treats it as trusted because you chose it in Settings → Nodes.\n\nAn unknown node could hold funds during a dispute or impersonate another node. Only trade with it if you know who runs it. You can stop trusting it in Settings → Nodes.</string>
 </resources>
