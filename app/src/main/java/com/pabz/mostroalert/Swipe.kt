@@ -29,6 +29,7 @@ object Swipe {
         onRight: ((reset: () -> Unit) -> Unit)? = null,
         rightIcon: Int = R.drawable.ic_send_white,
         rightTinted: Boolean = true,
+        rightOutlined: Boolean = false,
     ): View {
         val c = row.context
         val d = c.resources.displayMetrics.density
@@ -42,8 +43,12 @@ object Swipe {
         }
         box.layoutParams = outer
 
-        fun side(color: Int, icon: Int, gravity: Int, tinted: Boolean = true) = FrameLayout(c).apply {
-            background = GradientDrawable().apply { setColor(color); cornerRadius = 14 * d }
+        fun side(color: Int, icon: Int, gravity: Int, tinted: Boolean = true, outlined: Boolean = false) = FrameLayout(c).apply {
+            // Rellena, o solo con borde (fondo transparente) para que el logo luzca.
+            background = GradientDrawable().apply {
+                if (outlined) { setColor(0); setStroke((3 * d).toInt(), color) } else setColor(color)
+                cornerRadius = 14 * d
+            }
             visibility = View.GONE
             // Los iconos de línea van en blanco; un logo (como el de Mostro) se deja con sus colores y algo más grande.
             val iconSize = ((if (tinted) 26 else 44) * d).toInt()
@@ -56,7 +61,7 @@ object Swipe {
             layoutParams = FrameLayout.LayoutParams(0, 0, gravity or Gravity.CENTER_VERTICAL)
         }
         val trash = side(RED, R.drawable.ic_trash_white, Gravity.END)
-        val send = side(GREEN, rightIcon, Gravity.START, rightTinted)
+        val send = side(GREEN, rightIcon, Gravity.START, rightTinted, rightOutlined)
         box.addView(trash)
         box.addView(send)
         box.addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -73,6 +78,13 @@ object Swipe {
                 if (p.width != size || p.height != size) {
                     p.width = size; p.height = size
                     b.layoutParams = p
+                    // Con borde, el logo ocupa casi toda la caja.
+                    if (b === send && rightOutlined) {
+                        val icon = send.getChildAt(0)
+                        val ip = icon.layoutParams as FrameLayout.LayoutParams
+                        ip.width = (size * 0.86f).toInt(); ip.height = ip.width
+                        icon.layoutParams = ip
+                    }
                 }
             }
         }
