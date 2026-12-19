@@ -148,7 +148,7 @@ class FilterForm(
     }
 
     /** Campo de texto del pop up, con el mismo aspecto que las casillas. */
-    private fun field(hint: Int, type: Int): EditText = EditText(activity).apply {
+    private fun field(hint: Int, type: Int): EditText = BackEditText(activity).apply {
         setHint(hint)
         inputType = type
         setTextColor(activity.getColor(R.color.text))
@@ -179,6 +179,8 @@ class FilterForm(
             .setNegativeButton(R.string.cancel, null)
             .create()
         dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        // Un solo gesto de volver cierra el pop up (sin esto, el primero solo oculta el teclado).
+        listOf(minF, maxF).forEach { (it as? BackEditText)?.onBack = { dlg.cancel() } }
         dlg.show()
         minF.requestFocus()
     }
@@ -483,5 +485,18 @@ class FilterForm(
             "EUR", "USD", "GBP", "CHF", "ARS", "BRL", "BOB", "CLP", "COP", "CRC", "CUP",
             "DOP", "GTQ", "MXN", "NIO", "PEN", "PYG", "UYU", "VES", "USDT", "BTC"
         )
+    }
+}
+
+/** Campo que avisa del gesto de volver antes de que el teclado se lo quede. */
+private class BackEditText(c: android.content.Context) : EditText(c) {
+    var onBack: (() -> Unit)? = null
+    override fun onKeyPreIme(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        val back = onBack
+        if (keyCode == android.view.KeyEvent.KEYCODE_BACK && back != null) {
+            if (event.action == android.view.KeyEvent.ACTION_UP) back()
+            return true
+        }
+        return super.onKeyPreIme(keyCode, event)
     }
 }
