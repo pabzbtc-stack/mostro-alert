@@ -23,7 +23,7 @@ class AlarmsActivity : BaseActivity() {
         prefs = Prefs(this)
 
         Scheduler.sync(this)
-        findViewById<Button>(R.id.addAlarm).setOnClickListener {
+        findViewById<View>(R.id.addAlarm).setOnClickListener {
             startActivity(Intent(this, AlarmEditActivity::class.java))
         }
     }
