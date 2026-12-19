@@ -434,4 +434,6 @@
     <string name="lbl_premium_t" formatted="false">Prima (%)</string>
     <string name="pull_up_refresh">Tira hacia arriba para actualizar</string>
     <string name="no_types">Ningún tipo de orden</string>
+    <string name="mk_more_pull">Tira hacia arriba para ver %1$d más (quedan %2$d)</string>
+    <string name="mk_trash_title_plain">Papelera</string>
 </resources>

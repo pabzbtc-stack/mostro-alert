@@ -28,7 +28,30 @@ class MostrakActivity : BaseActivity() {
     private lateinit var prefs: Prefs
     private var prices: Map<String, Double> = emptyMap()
     private var scanning = false
-    private var expanded = false
+    /** Operaciones que se ven en la lista: 25 al abrir y 100 más cada vez que se tira hacia arriba al final. */
+    private var shown = FIRST_PAGE
+    private var pullStartY = -1f
+
+    /** Tirar hacia arriba al llegar al final carga 100 operaciones más (hasta mostrarlas todas). */
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
+        val scroll = findViewById<android.widget.ScrollView>(R.id.scroll)
+        val threshold = 90 * resources.displayMetrics.density
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> pullStartY = -1f
+            android.view.MotionEvent.ACTION_MOVE -> when {
+                scroll.canScrollVertically(1) -> pullStartY = -1f
+                pullStartY < 0 -> pullStartY = e.rawY
+                pullStartY - e.rawY > threshold && shown < prefs.mostrakTrades.size -> {
+                    pullStartY = Float.MAX_VALUE / 2
+                    scroll.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    shown += NEXT_PAGE
+                    refresh()
+                }
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> pullStartY = -1f
+        }
+        return super.dispatchTouchEvent(e)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,7 +71,6 @@ class MostrakActivity : BaseActivity() {
         }
         findViewById<Button>(R.id.addManual).setOnClickListener { addManual() }
         findViewById<View>(R.id.summaryCard).onHold { pickSummaryCurrency() }
-        findViewById<View>(R.id.moreTrades).setOnClickListener { toggleTrades() }
         findViewById<View>(R.id.trash).setOnClickListener { showTrash() }
     }
 
@@ -305,17 +327,19 @@ class MostrakActivity : BaseActivity() {
             }
         }
 
-        // Lista de compras: solo la última, o todas si se despliega
+        // Lista de operaciones: las más recientes primero, por páginas
         val list = findViewById<LinearLayout>(R.id.tradeList)
         list.removeAllViews()
         findViewById<View>(R.id.noTrades).visibility = if (trades.isEmpty()) View.VISIBLE else View.GONE
         val more = findViewById<TextView>(R.id.moreTrades)
-        more.visibility = if (trades.size > 1) View.VISIBLE else View.GONE
-        more.text = if (expanded) str(R.string.mk_less) else str(R.string.mk_more, trades.size)
-        findViewById<TextView>(R.id.trash).text = str(R.string.mk_trash_btn, prefs.mostrakTrash.size)
-        for (t in if (expanded) trades else trades.take(1)) {
+        val left = trades.size - shown
+        more.visibility = if (left > 0) View.VISIBLE else View.GONE
+        if (left > 0) more.text = str(R.string.mk_more_pull, minOf(left, NEXT_PAGE), left)
+        val inTrash = prefs.mostrakTrash.size
+        findViewById<TextView>(R.id.trashCount).text = if (inTrash > 0) inTrash.toString() else ""
+        for (t in trades.take(shown)) {
             val v = tradeRow(list, t)
-            list.addView(Swipe.wrap(v, onTap = { toggleTrades() }, onHold = { showTrade(t) },
+            list.addView(Swipe.wrap(v, onHold = { showTrade(t) },
                 onLeft = { reset -> confirmDelete(t, reset) }))
         }
     }
@@ -472,11 +496,6 @@ class MostrakActivity : BaseActivity() {
     }
 
 
-    private fun toggleTrades() {
-        if (prefs.mostrakTrades.size <= 1) return
-        expanded = !expanded
-        refresh()
-    }
 
     private fun pickSummaryCurrency() {
         val available = prices.keys.filter { it != "BTC" }
@@ -569,5 +588,10 @@ class MostrakActivity : BaseActivity() {
             .setNegativeButton(R.string.cancel) { _, _ -> reset() }
             .setOnCancelListener { reset() }
             .show()
+    }
+
+    companion object {
+        private const val FIRST_PAGE = 25
+        private const val NEXT_PAGE = 100
     }
 }
