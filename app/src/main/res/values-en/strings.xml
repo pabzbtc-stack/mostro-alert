@@ -181,7 +181,7 @@
     <string name="order_details">Order details</string>
     <string name="close">Close</string>
     <string name="save">Save</string>
-    <string name="mostrak">Trade summary</string>
+    <string name="mostrak">Trade balance</string>
     <string name="mk_title">TRADE SUMMARY</string>
     <string name="mk_intro">Track your bitcoin purchases on Mostro: how much money you have invested, how many sats you got and what they are worth today.\n\nAdd the 12 recovery words of your Mostro app. With them the app derives the key of each trade and decrypts the messages Mostro sent you that are still on the relays. Relays delete old messages, so some old purchases may be missing; from now on every new one will be saved.</string>
     <string name="mk_security">🔒 The words are stored only on this phone, encrypted with a key from Android\'s secure keystore that cannot leave the device. They are never sent anywhere and the app only reads: it cannot send orders or move funds.</string>
@@ -248,8 +248,8 @@
     <string name="seed_saved">✅ Words saved on this phone (encrypted)</string>
     <string name="seed_none">No words saved</string>
     <string name="seed_change">Change words</string>
-    <string name="seed_saved_toast">Words saved. Open the Trade summary to search your purchases.</string>
-    <string name="seed_why">These are the 12 words of your Mostro account. The Trade summary uses them to find and decrypt your purchases.</string>
+    <string name="seed_saved_toast">Words saved. Open the Trade balance to search your purchases.</string>
+    <string name="seed_why">These are the 12 words of your Mostro account. The Trade balance uses them to find and decrypt your purchases.</string>
     <string name="seed_export_title">HOW TO EXPORT THEM FROM MOSTRO</string>
     <string name="seed_export_steps">1. Open the Mostro app.\n2. Open the side menu (☰) and go to «Account».\n3. In the «Secret Words» section, tap «Show».\n4. Copy the 12 words in order, separated by spaces, and paste them here with «Add 12 words».\n\nTips:\n• Do it somewhere private: whoever has these words controls your Mostro account.\n• If you copy them to the clipboard, clear it afterwards.\n• If you create a new user in Mostro («Generate new user»), you will get new words and must add them here again.</string>
     <string name="mk_buy">Buy</string>
@@ -320,7 +320,7 @@
     <string name="toggle_on">%1$s: on</string>
     <string name="toggle_off">%1$s: off</string>
     <string name="saved_short">saved</string>
-    <string name="my_orders">My orders</string>
+    <string name="my_orders">Published orders</string>
     <string name="my_sec">PUBLISHED ORDERS NOT TAKEN</string>
     <string name="my_need_seed">To see the orders you published, add your 12 Mostro words.</string>
     <string name="my_scanning">Searching your published orders…</string>
@@ -333,7 +333,7 @@
     <string name="my_canceling">Canceling the order…</string>
     <string name="my_canceled">Order canceled</string>
     <string name="my_cancel_noindex">Can\'t find this order\'s key. Pull down to search again and retry.</string>
-    <string name="po_err_timeout">Mostro did not answer in time. Check My orders to see if it went through.</string>
+    <string name="po_err_timeout">Mostro did not answer in time. Check Published orders to see if it went through.</string>
     <string name="po_err_index">Mostro rejected the key index. Try again.</string>
     <string name="po_err_range">The amount is outside the node\'s limits.</string>
     <string name="po_err_currency">The node does not accept that currency.</string>

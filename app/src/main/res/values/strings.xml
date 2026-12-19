@@ -181,7 +181,7 @@
     <string name="order_details">Detalles de la orden</string>
     <string name="close">Cerrar</string>
     <string name="save">Guardar</string>
-    <string name="mostrak">Resumen de operaciones</string>
+    <string name="mostrak">Balance de operaciones</string>
     <string name="mk_title">RESUMEN DE OPERACIONES</string>
     <string name="mk_intro">Lleva la cuenta de tus compras de bitcoin en Mostro: cuánto dinero has invertido, cuántos sats has conseguido y cuánto valen hoy.\n\nAñade las 12 palabras de recuperación de tu app de Mostro. Con ellas la app obtiene las claves de cada operación y descifra los mensajes que Mostro te envió y que aún siguen en los relays. Los relays borran los mensajes antiguos, así que puede que falten compras viejas; a partir de ahora se irán guardando todas.</string>
     <string name="mk_security">🔒 Las palabras se guardan solo en este móvil, cifradas con una clave del almacén seguro de Android que no puede salir del dispositivo. Nunca se envían a ningún sitio y la app solo lee: no puede enviar órdenes ni mover fondos.</string>
@@ -248,8 +248,8 @@
     <string name="seed_saved">✅ Palabras guardadas en este móvil (cifradas)</string>
     <string name="seed_none">No hay palabras guardadas</string>
     <string name="seed_change">Cambiar palabras</string>
-    <string name="seed_saved_toast">Palabras guardadas. Abre el Resumen de operaciones para buscar tus compras.</string>
-    <string name="seed_why">Son las 12 palabras de tu cuenta de Mostro. El Resumen de operaciones las usa para encontrar y descifrar tus compras.</string>
+    <string name="seed_saved_toast">Palabras guardadas. Abre el Balance de operaciones para buscar tus compras.</string>
+    <string name="seed_why">Son las 12 palabras de tu cuenta de Mostro. El Balance de operaciones las usa para encontrar y descifrar tus compras.</string>
     <string name="seed_export_title">CÓMO EXPORTARLAS DESDE MOSTRO</string>
     <string name="seed_export_steps">1. Abre la app de Mostro.\n2. Abre el menú lateral (☰) y entra en «Cuenta».\n3. En el apartado «Palabras secretas», pulsa «Mostrar».\n4. Copia las 12 palabras en orden, separadas por espacios, y pégalas aquí con «Añadir 12 palabras».\n\nConsejos:\n• Hazlo en un lugar privado: quien tenga estas palabras controla tu cuenta de Mostro.\n• Si las copias al portapapeles, bórralo después.\n• Si cambias de usuario en Mostro («Generar nuevo usuario»), tendrás palabras nuevas y deberás volver a añadirlas aquí.</string>
     <string name="mk_buy">Compra</string>
@@ -320,7 +320,7 @@
     <string name="toggle_on">%1$s: activado</string>
     <string name="toggle_off">%1$s: desactivado</string>
     <string name="saved_short">guardado</string>
-    <string name="my_orders">Mis operaciones</string>
+    <string name="my_orders">Órdenes publicadas</string>
     <string name="my_sec">ÓRDENES PUBLICADAS SIN TOMAR</string>
     <string name="my_need_seed">Para ver las órdenes que has publicado, añade tus 12 palabras de Mostro.</string>
     <string name="my_scanning">Buscando tus órdenes publicadas…</string>
@@ -333,7 +333,7 @@
     <string name="my_canceling">Cancelando la orden…</string>
     <string name="my_canceled">Orden cancelada</string>
     <string name="my_cancel_noindex">No encuentro la clave de esta orden. Tira hacia abajo para volver a buscar e inténtalo de nuevo.</string>
-    <string name="po_err_timeout">Mostro no ha respondido a tiempo. Comprueba en Mis operaciones si se hizo.</string>
+    <string name="po_err_timeout">Mostro no ha respondido a tiempo. Comprueba en Órdenes publicadas si se hizo.</string>
     <string name="po_err_index">Mostro rechazó el índice de la clave. Vuelve a intentarlo.</string>
     <string name="po_err_range">El importe está fuera de los límites del nodo.</string>
     <string name="po_err_currency">El nodo no acepta esa moneda.</string>
