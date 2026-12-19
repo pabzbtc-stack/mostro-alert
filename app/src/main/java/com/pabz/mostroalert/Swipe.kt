@@ -46,7 +46,7 @@ object Swipe {
         fun side(color: Int, icon: Int, gravity: Int, tinted: Boolean = true, outlined: Boolean = false) = FrameLayout(c).apply {
             // Rellena, o solo con borde (fondo transparente) para que el logo luzca.
             background = GradientDrawable().apply {
-                if (outlined) { setColor(0); setStroke((3 * d).toInt(), color) } else setColor(color)
+                if (outlined) { setColor(0); setStroke((9 * d).toInt(), color) } else setColor(color)
                 cornerRadius = 14 * d
             }
             visibility = View.GONE
