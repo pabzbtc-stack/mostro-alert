@@ -5,7 +5,7 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.app.AlertDialog
-import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -41,7 +41,8 @@ object OrderViews {
         v.findViewById<TextView>(R.id.breakdown).text =
             tradeInfo(activity, o)
 
-        // El logo de Mostro ya no se toca: para ir a la orden se desliza la tarjeta a la derecha (ver fill).
+        // Cara de Mostro: no se toca (para ir a la orden se desliza la tarjeta a la derecha, ver fill).
+        v.findViewById<ImageView>(R.id.mood).setImageResource(moodIcon(g ?: if (o.type == "buy") o.premium else -o.premium))
         v.onHold(onSwipeLeft = onSwipeLeft) { showDetails(activity, o, relays) }
         return v
     }
@@ -150,6 +151,15 @@ object OrderViews {
         val value = gross * (if (buying) 1 - half else 1 + half) * price / 1e8
         if (value <= 0) return null
         return if (buying) (value / o.faMax - 1) * 100 else (o.faMax / value - 1) * 100
+    }
+
+    /** Del Mostro más enfadado al más feliz según el porcentaje de la esquina (positivo = favorable). */
+    fun moodIcon(pct: Double) = when {
+        pct < -6 -> R.drawable.ic_mostro_1
+        pct < 0 -> R.drawable.ic_mostro_2
+        pct < 2 -> R.drawable.ic_mostro
+        pct < 5 -> R.drawable.ic_mostro_4
+        else -> R.drawable.ic_mostro_5
     }
 
     /** Compras: verde ≥ 0, naranja hasta −6 %, rojo por debajo. Ventas: verde ≥ 0, rojo por debajo. */
