@@ -41,8 +41,7 @@ object OrderViews {
         v.findViewById<TextView>(R.id.breakdown).text =
             tradeInfo(activity, o)
 
-        // Cara de Mostro: no se toca (para ir a la orden se desliza la tarjeta a la derecha, ver fill).
-        v.findViewById<ImageView>(R.id.mood).setImageResource(moodIcon(g ?: if (o.type == "buy") o.premium else -o.premium))
+        // La cara de Mostro ya no va en la tarjeta: aparece en la caja verde al deslizar a la derecha (ver fill).
         v.onHold(onSwipeLeft = onSwipeLeft) { showDetails(activity, o, relays) }
         return v
     }
@@ -259,7 +258,7 @@ object OrderViews {
                 list.addView(Swipe.wrap(v,
                     onHold = { showDetails(activity, o, relays) },
                     onRight = if (canOpen) { reset -> confirmOpen(activity, o, relays, reset) } else null,
-                    rightIcon = R.drawable.ic_mostro, rightTinted = false))
+                    rightIcon = moodIcon(score[o.key] ?: 0.0), rightTinted = false))
             }
     }
 

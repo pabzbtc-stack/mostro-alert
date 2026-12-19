@@ -31,9 +31,5 @@
         <TextView android:id="@+id/breakdown" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:lineSpacingExtra="3dp"
             android:textColor="@color/text2" android:textSize="13sp" />
-        <!-- Cara de Mostro según lo favorable que sea la orden para quien la toma (1 enfadado … 5 feliz). -->
-        <ImageView android:id="@+id/mood" android:layout_width="40dp" android:layout_height="40dp"
-            android:layout_marginStart="8dp" android:importantForAccessibility="no"
-            android:scaleType="fitCenter" android:src="@drawable/ic_mostro" />
     </LinearLayout>
 </LinearLayout>
