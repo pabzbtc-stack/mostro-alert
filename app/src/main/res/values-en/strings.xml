@@ -437,4 +437,8 @@
     <string name="mk_more_pull">Pull up to see %1$d more (%2$d left)</string>
     <string name="mk_trash_title_plain">Trash</string>
     <string name="open_in_mostro_q">Open this order in Mostro?\n\n%1$s · %2$s</string>
+    <string name="battery_title">Run in the background</string>
+    <string name="battery_text">You have active alerts, but Android may restrict the app when you are not using it and delay or miss alerts. Allow it to run in the background?</string>
+    <string name="battery_allow">Allow</string>
+    <string name="not_now">Not now</string>
 </resources>

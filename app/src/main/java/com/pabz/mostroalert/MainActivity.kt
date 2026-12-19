@@ -110,6 +110,7 @@ class MainActivity : BaseActivity() {
         Scheduler.sync(this)
         invalidateOptionsMenu()
         startPriceUpdates()
+        BatteryPrompt.maybeAsk(this)
     }
 
     // ---------- Precio de bitcoin ----------

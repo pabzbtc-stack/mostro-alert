@@ -18,7 +18,5 @@
                 android:textColor="@color/muted" android:textSize="12sp" />
         </LinearLayout>
 
-        <Button android:id="@+id/battery" style="@style/ButtonSecondary"
-            android:layout_marginTop="16dp" android:text="@string/battery_btn" />
     </LinearLayout>
 </ScrollView>

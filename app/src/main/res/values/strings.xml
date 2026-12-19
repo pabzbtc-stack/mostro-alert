@@ -437,4 +437,8 @@
     <string name="mk_more_pull">Tira hacia arriba para ver %1$d más (quedan %2$d)</string>
     <string name="mk_trash_title_plain">Papelera</string>
     <string name="open_in_mostro_q">¿Abrir esta orden en Mostro?\n\n%1$s · %2$s</string>
+    <string name="battery_title">Funcionar en segundo plano</string>
+    <string name="battery_text">Tienes alertas activas, pero Android puede frenar la app cuando no la estás usando y retrasar o perder avisos. ¿Le dejas funcionar en segundo plano?</string>
+    <string name="battery_allow">Permitir</string>
+    <string name="not_now">Ahora no</string>
 </resources>

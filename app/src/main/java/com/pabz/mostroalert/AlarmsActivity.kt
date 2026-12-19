@@ -26,13 +26,13 @@ class AlarmsActivity : BaseActivity() {
         findViewById<Button>(R.id.addAlarm).setOnClickListener {
             startActivity(Intent(this, AlarmEditActivity::class.java))
         }
-        findViewById<Button>(R.id.battery).setOnClickListener { askBattery() }
     }
 
     override fun onResume() {
         super.onResume()
         updateStatus()
         showAlarms()
+        BatteryPrompt.maybeAsk(this)
     }
 
     private fun showAlarms() {
@@ -93,18 +93,8 @@ class AlarmsActivity : BaseActivity() {
             prefs.intervalMinutes == 0 -> str(R.string.status_never)
             else -> str(R.string.status_on, FrequencyActivity.label(this, prefs.intervalMinutes), active)
         }
-        findViewById<View>(R.id.battery).visibility = if (prefs.shouldRun) View.VISIBLE else View.GONE
         val ultima = prefs.lastCheck.ifEmpty { str(R.string.none_yet) }
         findViewById<TextView>(R.id.status).text = estado + "\n" + str(R.string.last_check, ultima)
     }
 
-    @SuppressLint("BatteryLife")
-    private fun askBattery() {
-        val pm = getSystemService(PowerManager::class.java)
-        if (pm.isIgnoringBatteryOptimizations(packageName)) {
-            Toast.makeText(this, R.string.already_allowed, Toast.LENGTH_SHORT).show()
-            return
-        }
-        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
-    }
 }
