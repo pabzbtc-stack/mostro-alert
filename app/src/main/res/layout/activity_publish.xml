@@ -6,7 +6,8 @@
         android:paddingStart="14dp" android:paddingEnd="14dp"
         android:text="@string/po_need_seed" android:textColor="@color/orange" android:textSize="13sp"
         android:visibility="gone" />
-    <!-- Caja del paso: siempre del mismo alto (unos 2/3 de la pantalla, se fija en el código). -->
+    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <!-- Caja del paso: siempre del mismo alto (se fija en el código) y centrada en la pantalla. -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingStart="14dp" android:paddingEnd="14dp">
             <LinearLayout android:id="@+id/stepCard" style="@style/Card">
@@ -144,9 +145,12 @@
     <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="14dp">
+        <!-- Mismo alto y sin margen superior, para que queden alineados. -->
         <Button android:id="@+id/back" style="@style/ButtonSecondary" android:layout_width="0dp"
+            android:layout_height="48dp" android:layout_marginTop="0dp"
             android:layout_weight="1" android:text="@string/po_back" />
         <Button android:id="@+id/next" style="@style/ButtonPrimary" android:layout_width="0dp"
+            android:layout_height="48dp" android:layout_marginTop="0dp"
             android:layout_weight="1" android:layout_marginStart="10dp" android:text="@string/po_next" />
     </LinearLayout>
     <!-- Progreso de los pasos, solo, en su caja abajo del todo. -->

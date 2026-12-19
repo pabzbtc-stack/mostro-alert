@@ -45,8 +45,8 @@ class PublishActivity : BaseActivity() {
         // Siempre empieza con el nodo oficial de Mostro; se cambia tocando la casilla del paso 1.
         node = NostrClient.MOSTRO_OFFICIAL
         findViewById<TextView>(R.id.nodeBox).setOnClickListener { pickNode() }
-        // Todas las cajas del proceso miden lo mismo: unos 2/3 de la pantalla.
-        findViewById<View>(R.id.stepCard).layoutParams.height = resources.displayMetrics.heightPixels * 2 / 3
+        // Todas las cajas del proceso miden lo mismo: algo menos de la mitad de la pantalla.
+        findViewById<View>(R.id.stepCard).layoutParams.height = resources.displayMetrics.heightPixels * 9 / 20
 
         findViewById<RadioGroup>(R.id.kind).check(R.id.kindBuy)
         findViewById<RadioGroup>(R.id.whenGroup).check(R.id.whenNow)
