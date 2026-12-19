@@ -67,7 +67,7 @@ class PublishActivity : BaseActivity() {
         findViewById<EditText>(R.id.premium).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) = showEstimate()
+            override fun afterTextChanged(s: Editable?) { showEstimate(); showPremium() }
         })
         findViewById<Button>(R.id.premMinus).setOnClickListener { bumpPremium(-1) }
         findViewById<Button>(R.id.premPlus).setOnClickListener { bumpPremium(1) }
@@ -75,6 +75,14 @@ class PublishActivity : BaseActivity() {
         findViewById<Button>(R.id.back).setOnClickListener { if (step > 1) go(step - 1) else finish() }
         findViewById<Button>(R.id.next).setOnClickListener { next() }
         findViewById<TextView>(R.id.amountBox).setOnClickListener { pickAmount() }
+        // Paso 7 (Publicar): cada casilla hace su acción directamente.
+        val whenGroup = findViewById<RadioGroup>(R.id.whenGroup)
+        findViewById<View>(R.id.actNow).setOnClickListener { whenGroup.check(R.id.whenNow); finishWizard() }
+        findViewById<View>(R.id.actSave).setOnClickListener { whenGroup.check(R.id.whenSave); finishWizard() }
+        findViewById<View>(R.id.actSchedule).setOnClickListener { pickSchedule() }
+        findViewById<TextView>(R.id.premiumBox).setOnClickListener { pickPremium() }
+        findViewById<TextView>(R.id.methodsBox).setOnClickListener { pickMethods() }
+        showPremium(); showMethods()
         // Paso 1: basta con pulsar Comprar o Vender para pasar al siguiente.
         findViewById<Button>(R.id.chooseBuy).setOnClickListener { findViewById<RadioGroup>(R.id.kind).check(R.id.kindBuy); go(2) }
         findViewById<Button>(R.id.chooseSell).setOnClickListener { findViewById<RadioGroup>(R.id.kind).check(R.id.kindSell); go(2) }
@@ -101,7 +109,8 @@ class PublishActivity : BaseActivity() {
         findViewById<ProgressBar>(R.id.stepBar).progress = s
         findViewById<TextView>(R.id.stepTitle).text = str(titles[s - 1])
         findViewById<Button>(R.id.back).text = str(if (s == 1) R.string.cancel else R.string.po_back)
-        findViewById<View>(R.id.next).visibility = if (s == 1) View.INVISIBLE else View.VISIBLE
+        // En el paso 1 se avanza pulsando Comprar/Vender, y en el último con sus casillas.
+        findViewById<View>(R.id.next).visibility = if (s == 1 || s == STEPS) View.INVISIBLE else View.VISIBLE
         when (s) {
             3 -> showCurrencyInfo()
             4 -> showAmount()
@@ -276,6 +285,64 @@ class PublishActivity : BaseActivity() {
 
     private fun premium(): Int? = findViewById<EditText>(R.id.premium).text.toString().toIntOrNull()?.takeIf { it in -50..50 }
 
+    /** Casilla de la prima: el valor con su unidad (%). */
+    private fun showPremium() {
+        val p = premium() ?: 0
+        findViewById<TextView>(R.id.premiumBox).text = (if (p > 0) "+" else "") + p + " %"
+    }
+
+    /** Pop up para cambiar la prima: − / valor en % / +. */
+    private fun pickPremium() {
+        val d = resources.displayMetrics.density
+        var value = premium() ?: 0
+        val field = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+            gravity = android.view.Gravity.CENTER
+            textSize = 20f
+            setTextColor(getColor(R.color.text))
+            background = null
+            setText(value.toString())
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        fun step(delta: Int) {
+            value = ((field.text.toString().toIntOrNull() ?: value) + delta).coerceIn(-50, 50)
+            field.setText(value.toString())
+            field.setSelection(field.text.length)
+        }
+        fun btn(label: String, delta: Int) = Button(this).apply {
+            text = label; textSize = 20f
+            setBackgroundResource(R.drawable.btn_secondary)
+            setTextColor(getColor(R.color.outline))
+            stateListAnimator = null
+            layoutParams = LinearLayout.LayoutParams((52 * d).toInt(), (48 * d).toInt())
+            setOnClickListener { step(delta) }
+        }
+        val middle = LinearLayout(this).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.picker_bg)
+            setPadding((8 * d).toInt(), 0, (12 * d).toInt(), 0)
+            layoutParams = LinearLayout.LayoutParams(0, (48 * d).toInt(), 1f).apply {
+                marginStart = (8 * d).toInt(); marginEnd = (8 * d).toInt()
+            }
+            addView(field)
+            addView(TextView(this@PublishActivity).apply { text = "%"; textSize = 18f; setTextColor(getColor(R.color.muted)) })
+        }
+        val row = LinearLayout(this).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((24 * d).toInt(), (12 * d).toInt(), (24 * d).toInt(), 0)
+            addView(btn("−", -1)); addView(middle); addView(btn("+", 1))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.po_s4)
+            .setView(row)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val v = field.text.toString().toIntOrNull()?.coerceIn(-50, 50) ?: value
+                findViewById<EditText>(R.id.premium).setText(v.toString())
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun bumpPremium(d: Int) {
         findViewById<EditText>(R.id.premium).setText(((premium() ?: 0) + d).coerceIn(-50, 50).toString())
     }
@@ -335,10 +402,49 @@ class PublishActivity : BaseActivity() {
             .setTitle(R.string.po_s5)
             .setMultiChoiceItems(options.toTypedArray(), checked) { _, i, on -> checked[i] = on }
             .setPositiveButton(R.string.ok) { _, _ ->
-                findViewById<EditText>(R.id.methods).setText(options.filterIndexed { i, _ -> checked[i] }.joinToString(", "))
+                // Se conservan los métodos escritos a mano que no están en la lista.
+                val custom = methods().split(",").filter { m -> m.isNotBlank() && options.none { it.equals(m, true) } }
+                setMethods(options.filterIndexed { i, _ -> checked[i] } + custom)
             }
+            .setNeutralButton(R.string.po_other_method) { _, _ -> addCustomMethod() }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    private fun setMethods(list: List<String>) {
+        findViewById<EditText>(R.id.methods).setText(list.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.joinToString(", "))
+        showMethods()
+    }
+
+    /** Casilla de métodos: los elegidos separados por comas, o una indicación para tocarla. */
+    private fun showMethods() {
+        val m = methods()
+        findViewById<TextView>(R.id.methodsBox).text = if (m.isEmpty()) str(R.string.po_methods_tap) else m.replace(",", ", ")
+    }
+
+    /** Pop up para escribir un método que no está en la lista. */
+    private fun addCustomMethod() {
+        val d = resources.displayMetrics.density
+        val field = EditText(this).apply {
+            setHint(R.string.po_methods_hint)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setTextColor(getColor(R.color.text))
+        }
+        val box = LinearLayout(this).apply {
+            setPadding((24 * d).toInt(), (8 * d).toInt(), (24 * d).toInt(), 0)
+            addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(R.string.po_other_method)
+            .setView(box)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                setMethods(methods().split(",") + field.text.toString().split(","))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dlg.show()
+        field.requestFocus()
     }
 
     // ---------- Paso 6: cuándo ----------
@@ -367,6 +473,40 @@ class PublishActivity : BaseActivity() {
         findViewById<TextView>(R.id.summary).text = "$a\n$b"
     }
 
+    /** Programar: publicar cuando BTC baje de o suba de un precio, en la moneda de la orden. */
+    private fun pickSchedule() {
+        val d = resources.displayMetrics.density
+        val group = RadioGroup(this)
+        listOf(R.string.po_when_below, R.string.po_when_above).forEachIndexed { i, label ->
+            group.addView(RadioButton(this).apply {
+                id = 7200 + i; text = str(label); textSize = 15f; setTextColor(getColor(R.color.text))
+                minHeight = (44 * d).toInt()
+            })
+        }
+        group.check(7200)
+        val price = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            hint = str(R.string.po_cond_price) + " (" + currency + ")"
+            setTextColor(getColor(R.color.text))
+            setText(findViewById<EditText>(R.id.condPrice).text)
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((24 * d).toInt(), (8 * d).toInt(), (24 * d).toInt(), 0)
+            addView(group); addView(price)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.po_act_schedule)
+            .setView(box)
+            .setPositiveButton(R.string.po_schedule) { _, _ ->
+                findViewById<EditText>(R.id.condPrice).setText(price.text.toString())
+                findViewById<RadioGroup>(R.id.whenGroup).check(if (group.checkedRadioButtonId == 7201) R.id.whenAbove else R.id.whenBelow)
+                finishWizard()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun finishWizard() {
         val orders = build() ?: return
         if (orders.first().condOp.isNotEmpty() && orders.first().condPrice <= 0) return toast(R.string.po_err_cond)
@@ -390,6 +530,7 @@ class PublishActivity : BaseActivity() {
                 Publisher.setDraft(this, Publisher.draft(this) + orders)
                 findViewById<Button>(R.id.next).isEnabled = false
                 findViewById<Button>(R.id.back).isEnabled = false
+                listOf(R.id.actNow, R.id.actSchedule, R.id.actSave).forEach { findViewById<View>(it).isEnabled = false }
                 val status = findViewById<TextView>(R.id.status)
                 PublishFlow.run(this, orders, onStatus = { status.text = it }, onSent = { o ->
                     Publisher.setDraft(this, Publisher.draft(this).filter { it.id != o.id })

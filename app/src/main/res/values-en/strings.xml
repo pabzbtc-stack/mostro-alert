@@ -396,7 +396,7 @@
     <string name="po_s3">CHOOSE THE AMOUNT</string>
     <string name="po_s4">CHOOSE THE PREMIUM</string>
     <string name="po_s5">PAYMENT METHODS</string>
-    <string name="po_s6">WHEN TO PUBLISH IT?</string>
+    <string name="po_s6">PUBLISH</string>
     <string name="po_s1_help">Tap the box to change the node. Trusted nodes are green; unverified ones are red.</string>
     <string name="po_btc_now">Current BTC price: %1$s</string>
     <string name="po_back">Back</string>
@@ -469,4 +469,9 @@
     <string name="user_trust_title">Unverified node</string>
     <string name="user_trust_text">This order is from the node “%1$s”, which is not on the mostro.community trusted list. The app treats it as trusted because you chose it in Settings → Nodes.\n\nAn unknown node could hold funds during a dispute or impersonate another node. Only trade with it if you know who runs it. You can stop trusting it in Settings → Nodes.</string>
     <string name="po_amount_tap">Tap to enter the amount (%1$s)</string>
+    <string name="po_other_method">Other…</string>
+    <string name="po_methods_tap">Tap to choose payment methods</string>
+    <string name="po_act_now">Publish now</string>
+    <string name="po_act_schedule">Schedule</string>
+    <string name="po_act_save">Save</string>
 </resources>

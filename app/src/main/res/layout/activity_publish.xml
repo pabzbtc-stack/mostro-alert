@@ -12,8 +12,10 @@
         android:paddingStart="14dp" android:paddingEnd="14dp">
             <LinearLayout android:id="@+id/stepCard" style="@style/Card">
                 <TextView android:id="@+id/stepTitle" style="@style/SectionTitle" />
-                <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                    android:fillViewport="true">
+                <!-- Las explicaciones de cada paso van al final de la caja (tras un hueco flexible). -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
                     android:orientation="vertical">
 
                 <!-- Paso 1: comprar o vender (al pulsar se pasa al siguiente paso) -->
@@ -30,21 +32,23 @@
 
                 <!-- Paso 2: nodo -->
                 <LinearLayout android:id="@+id/step1" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp" android:text="@string/po_s1_help"
-                        android:textColor="@color/muted" android:textSize="12sp" />
+                    android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
                     <!-- Nodo elegido: al tocarlo se abre la lista para cambiarlo. -->
                     <TextView android:id="@+id/nodeBox" style="@style/Box" android:layout_marginTop="12dp"
                         android:textSize="15sp" android:drawableEnd="@drawable/ic_dropdown" />
+                    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:text="@string/po_s1_help"
+                        android:textColor="@color/muted" android:textSize="12sp" />
                 </LinearLayout>
 
                 <!-- Paso 2: moneda -->
                 <LinearLayout android:id="@+id/step2" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
                     <!-- Moneda elegida: al tocarla se abre la lista para cambiarla. -->
                     <TextView android:id="@+id/currency" style="@style/Box" android:layout_marginTop="12dp"
                         android:textSize="15sp" android:drawableEnd="@drawable/ic_dropdown" />
+                    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
                     <TextView android:id="@+id/currencyInfo" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="8dp"
                         android:textColor="@color/muted" android:textSize="12sp" />
@@ -80,8 +84,13 @@
 
                 <!-- Paso 4: prima -->
                 <LinearLayout android:id="@+id/step4" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
+                    <!-- Prima con su unidad: al tocarla se abre un pop up para cambiarla. -->
+                    <TextView android:id="@+id/premiumBox" style="@style/Box" android:layout_marginTop="12dp"
+                        android:textSize="15sp" android:drawableEnd="@drawable/ic_dropdown" />
+                    <!-- Campo donde se guarda la prima (se cambia desde el pop up). -->
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:visibility="gone"
                         android:layout_marginTop="10dp" android:gravity="center_vertical" android:orientation="horizontal">
                         <Button android:id="@+id/premMinus" style="@style/ButtonSecondary" android:layout_width="56dp"
                             android:layout_marginTop="0dp" android:text="−" />
@@ -91,6 +100,7 @@
                         <Button android:id="@+id/premPlus" style="@style/ButtonSecondary" android:layout_width="56dp"
                             android:layout_marginTop="0dp" android:text="+" />
                     </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
                     <TextView android:id="@+id/estimate" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="12dp"
                         android:background="@drawable/picker_bg" android:lineSpacingExtra="3dp" android:padding="12dp"
@@ -100,19 +110,24 @@
                 <!-- Paso 5: métodos de pago -->
                 <LinearLayout android:id="@+id/step5" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <!-- Métodos elegidos: al tocar la casilla se abre la lista (y «Otro…» para escribir uno). -->
+                    <TextView android:id="@+id/methodsBox" style="@style/Box" android:layout_marginTop="12dp"
+                        android:textSize="15sp" android:drawableEnd="@drawable/ic_dropdown" />
                     <EditText android:id="@+id/methods" style="@style/Field" android:layout_marginTop="10dp"
-                        android:inputType="text" android:hint="@string/po_methods_hint" />
-                    <Button android:id="@+id/pickMethods" style="@style/ButtonSecondary" android:text="@string/po_pick_methods" />
+                        android:inputType="text" android:hint="@string/po_methods_hint" android:visibility="gone" />
+                    <Button android:id="@+id/pickMethods" style="@style/ButtonSecondary" android:text="@string/po_pick_methods"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <!-- Paso 6: cuándo -->
                 <LinearLayout android:id="@+id/step6" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
                     <TextView android:id="@+id/summary" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="8dp"
                         android:background="@drawable/picker_bg" android:lineSpacingExtra="3dp" android:padding="12dp"
                         android:textColor="@color/text" android:textSize="14sp" />
-                    <RadioGroup android:id="@+id/whenGroup" android:layout_width="match_parent"
+                    <!-- Guarda la opción elegida con los botones de abajo (no se muestra). -->
+                    <RadioGroup android:id="@+id/whenGroup" android:layout_width="match_parent" android:visibility="gone"
                         android:layout_height="wrap_content" android:layout_marginTop="10dp">
                         <RadioButton android:id="@+id/whenNow" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:minHeight="44dp" android:text="@string/po_when_now"
@@ -135,6 +150,38 @@
                         <EditText android:id="@+id/copies" style="@style/Field" android:layout_width="80dp"
                             android:layout_marginStart="10dp" android:inputType="number" android:text="1" />
                     </LinearLayout>
+                    <!-- Publicar ya · Programar · Guardar: casillas cuadradas con un icono. -->
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp" android:orientation="horizontal">
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                            <ImageButton android:id="@+id/actNow" android:layout_width="64dp" android:layout_height="64dp"
+                                android:background="@drawable/btn_buy" android:src="@drawable/ic_send_white" android:padding="16dp"
+                                android:scaleType="fitCenter" android:contentDescription="@string/po_act_now" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp" android:gravity="center" android:text="@string/po_act_now"
+                                android:textColor="@color/text2" android:textSize="12sp" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                            <ImageButton android:id="@+id/actSchedule" android:layout_width="64dp" android:layout_height="64dp"
+                                android:background="@drawable/btn_primary" android:src="@drawable/ic_clock_white" android:padding="16dp"
+                                android:scaleType="fitCenter" android:contentDescription="@string/po_act_schedule" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp" android:gravity="center" android:text="@string/po_act_schedule"
+                                android:textColor="@color/text2" android:textSize="12sp" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                            <ImageButton android:id="@+id/actSave" android:layout_width="64dp" android:layout_height="64dp"
+                                android:background="@drawable/btn_save" android:src="@drawable/ic_save_white" android:padding="16dp"
+                                android:scaleType="fitCenter" android:contentDescription="@string/po_act_save" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp" android:gravity="center" android:text="@string/po_act_save"
+                                android:textColor="@color/text2" android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="10dp" android:text="@string/po_help"
                         android:textColor="@color/muted" android:textSize="12sp" />

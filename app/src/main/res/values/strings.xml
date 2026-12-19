@@ -396,7 +396,7 @@
     <string name="po_s3">ELIGE EL IMPORTE</string>
     <string name="po_s4">ELIGE LA PRIMA</string>
     <string name="po_s5">MÉTODOS DE PAGO</string>
-    <string name="po_s6">¿CUÁNDO PUBLICARLA?</string>
+    <string name="po_s6">PUBLICAR</string>
     <string name="po_s1_help">Toca la casilla para cambiar de nodo. En verde, los nodos de confianza; en rojo, los no verificados.</string>
     <string name="po_btc_now">Precio actual de BTC: %1$s</string>
     <string name="po_back">Atrás</string>
@@ -469,4 +469,9 @@
     <string name="user_trust_title">Nodo no verificado</string>
     <string name="user_trust_text">Esta orden es del nodo «%1$s», que no está en la lista de confianza de mostro.community. La app lo trata como de confianza porque tú lo elegiste en Ajustes → Nodos.\n\nUn nodo desconocido podría retener los fondos en una disputa o hacerse pasar por otro. Opera con él solo si sabes quién lo gestiona. Puedes dejar de confiar en él desde Ajustes → Nodos.</string>
     <string name="po_amount_tap">Toca para escribir el importe (%1$s)</string>
+    <string name="po_other_method">Otro…</string>
+    <string name="po_methods_tap">Toca para elegir los métodos de pago</string>
+    <string name="po_act_now">Publicar ya</string>
+    <string name="po_act_schedule">Programar</string>
+    <string name="po_act_save">Guardar</string>
 </resources>
