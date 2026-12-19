@@ -43,7 +43,7 @@ object OrderViews {
 
         val prefs = Prefs(activity)
         if (o.pubkey in prefs.userTrustedNodes && !prefs.isOfficiallyTrusted(o.pubkey)) {
-            v.findViewById<TextView>(R.id.userTrustWarn).apply {
+            v.findViewById<View>(R.id.userTrustWarn).apply {
                 visibility = View.VISIBLE
                 setOnClickListener {
                     AlertDialog.Builder(activity)
