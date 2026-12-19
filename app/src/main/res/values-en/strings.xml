@@ -397,7 +397,7 @@
     <string name="po_s4">CHOOSE THE PREMIUM</string>
     <string name="po_s5">PAYMENT METHODS</string>
     <string name="po_s6">WHEN TO PUBLISH IT?</string>
-    <string name="po_s1_help">✅ = trusted node · ⚠️ = unverified node</string>
+    <string name="po_s1_help">Tap the box to change the node. Trusted nodes are green; unverified ones are red.</string>
     <string name="po_btc_now">Current BTC price: %1$s</string>
     <string name="po_back">Back</string>
     <string name="po_next">Next</string>

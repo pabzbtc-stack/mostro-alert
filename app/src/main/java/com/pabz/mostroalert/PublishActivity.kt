@@ -42,7 +42,11 @@ class PublishActivity : BaseActivity() {
         prefs = Prefs(this)
         prices = prefs.cachedPrices
         currency = prefs.raw("po_cur") ?: prefs.priceCurrency
-        node = prefs.raw("po_node") ?: NostrClient.MOSTRO_OFFICIAL
+        // Siempre empieza con el nodo oficial de Mostro; se cambia tocando la casilla del paso 1.
+        node = NostrClient.MOSTRO_OFFICIAL
+        findViewById<TextView>(R.id.nodeBox).setOnClickListener { pickNode() }
+        // Todas las cajas del proceso miden lo mismo: unos 2/3 de la pantalla.
+        findViewById<View>(R.id.stepCard).layoutParams.height = resources.displayMetrics.heightPixels * 2 / 3
 
         findViewById<RadioGroup>(R.id.kind).check(R.id.kindBuy)
         findViewById<RadioGroup>(R.id.whenGroup).check(R.id.whenNow)
@@ -128,25 +132,39 @@ class PublishActivity : BaseActivity() {
     private fun buildNodeList() {
         // Todos los nodos conocidos, primero los de confianza; el oficial siempre está.
         val all = (listOf(NostrClient.MOSTRO_OFFICIAL) + prefs.knownNodes).distinct()
-        fun trusted(pk: String) = prefs.isTrustedNode(pk) || pk == NostrClient.MOSTRO_OFFICIAL
         nodeList = all.sortedWith(compareBy({ !trusted(it) }, { prefs.nodeName(it).lowercase() }))
         if (node !in nodeList) node = NostrClient.MOSTRO_OFFICIAL
-        val group = findViewById<RadioGroup>(R.id.nodes)
-        group.removeAllViews()
-        nodeList.forEachIndexed { i, pk ->
-            val rb = RadioButton(this)
-            rb.id = 3000 + i
-            rb.text = prefs.nodeName(pk) + "  " + if (trusted(pk)) "✅" else "⚠️"
-            rb.textSize = 16f
-            rb.setTextColor(getColor(R.color.text))
-            rb.minHeight = (44 * resources.displayMetrics.density).toInt()
-            group.addView(rb)
-            if (pk == node) rb.isChecked = true
+        showNode()
+    }
+
+    private fun trusted(pk: String) = prefs.isTrustedNode(pk) || pk == NostrClient.MOSTRO_OFFICIAL
+    private fun nodeColor(pk: String) = if (trusted(pk)) 0xFF43A047.toInt() else 0xFFE53935.toInt()
+
+    private fun showNode() {
+        findViewById<TextView>(R.id.nodeBox).apply {
+            text = prefs.nodeName(node)
+            setTextColor(nodeColor(node))
         }
-        group.setOnCheckedChangeListener { _, id ->
-            node = nodeList[id - 3000]
-            prefs.setRaw("po_node", node)
+    }
+
+    /** Lista de nodos por nombre: los de confianza primero y en verde, el resto en rojo. Tocar uno lo elige. */
+    private fun pickNode() {
+        buildNodeList()
+        val labels = nodeList.map { pk ->
+            android.text.SpannableString(prefs.nodeName(pk)).apply {
+                setSpan(android.text.style.ForegroundColorSpan(nodeColor(pk)), 0, length, 0)
+                setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, 0)
+            }
         }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.po_s1)
+            .setItems(labels.toTypedArray()) { _, i ->
+                node = nodeList[i]
+                prefs.setRaw("po_node", node)
+                showNode()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     // ---------- Paso 2: moneda ----------
@@ -163,8 +181,8 @@ class PublishActivity : BaseActivity() {
         val size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
         AlertDialog.Builder(this)
             .setTitle(R.string.currency)
-            .setSingleChoiceItems(options.map { Currencies.labelWithIcon(this, it, size) }.toTypedArray(), options.indexOf(currency)) { d, i ->
-                currency = options[i]; prefs.setRaw("po_cur", currency); showCurrencyInfo(); d.dismiss()
+            .setItems(options.map { Currencies.labelWithIcon(this, it, size) }.toTypedArray()) { _, i ->
+                currency = options[i]; prefs.setRaw("po_cur", currency); showCurrencyInfo()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

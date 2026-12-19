@@ -397,7 +397,7 @@
     <string name="po_s4">ELIGE LA PRIMA</string>
     <string name="po_s5">MÉTODOS DE PAGO</string>
     <string name="po_s6">¿CUÁNDO PUBLICARLA?</string>
-    <string name="po_s1_help">✅ = nodo de confianza · ⚠️ = nodo no verificado</string>
+    <string name="po_s1_help">Toca la casilla para cambiar de nodo. En verde, los nodos de confianza; en rojo, los no verificados.</string>
     <string name="po_btc_now">Precio actual de BTC: %1$s</string>
     <string name="po_back">Atrás</string>
     <string name="po_next">Siguiente</string>
