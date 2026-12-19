@@ -31,11 +31,12 @@
         <TextView android:id="@+id/breakdown" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:lineSpacingExtra="3dp"
             android:textColor="@color/text2" android:textSize="13sp" />
+        <!-- Aviso abajo a la derecha (donde iba el logo de Mostro): nodo no verificado en el que
+             confías a mano (Ajustes → Nodos). Al tocarlo se explica. -->
+        <TextView android:id="@+id/userTrustWarn" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginStart="8dp" android:padding="4dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/danger_title" android:text="⚠️" android:textSize="22sp"
+            android:visibility="gone" />
     </LinearLayout>
-    <!-- Aviso: nodo no verificado en el que confías a mano (Ajustes → Nodos). Al tocarlo se explica. -->
-    <TextView android:id="@+id/userTrustWarn" android:layout_width="wrap_content"
-        android:layout_height="wrap_content" android:layout_marginTop="4dp" android:padding="4dp"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/danger_title" android:text="⚠️" android:textSize="18sp"
-        android:visibility="gone" />
 </LinearLayout>
