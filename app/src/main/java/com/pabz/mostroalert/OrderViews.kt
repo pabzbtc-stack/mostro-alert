@@ -41,12 +41,7 @@ object OrderViews {
         v.findViewById<TextView>(R.id.breakdown).text =
             tradeInfo(activity, o)
 
-        if (Checker.canOpenInMostro(activity, o, relays)) {
-            v.findViewById<ImageButton>(R.id.open).apply {
-                visibility = View.VISIBLE
-                setOnClickListener { activity.startActivity(Checker.mostroIntent(o, relays)) }
-            }
-        }
+        // El logo de Mostro ya no se toca: para ir a la orden se desliza la tarjeta a la derecha (ver fill).
         v.onHold(onSwipeLeft = onSwipeLeft) { showDetails(activity, o, relays) }
         return v
     }
@@ -248,6 +243,28 @@ object OrderViews {
             o.key to (gainPct(activity, o) ?: if (o.type == "buy") o.premium else -o.premium)
         }
         orders.sortedByDescending { score[it.key] ?: 0.0 }
-            .forEach { list.addView(card(activity, list, it, relays)) }
+            .forEach { o ->
+                val v = card(activity, list, o, relays)
+                val canOpen = Checker.canOpenInMostro(activity, o, relays)
+                list.addView(Swipe.wrap(v,
+                    onHold = { showDetails(activity, o, relays) },
+                    onRight = if (canOpen) { reset -> confirmOpen(activity, o, relays, reset) } else null,
+                    rightIcon = R.drawable.ic_mostro, rightTinted = false))
+            }
+    }
+
+    /** Confirmación, con el logo de Mostro, antes de abrir la orden en la app de Mostro. */
+    private fun confirmOpen(activity: Activity, o: Order, relays: List<String>, reset: () -> Unit) {
+        AlertDialog.Builder(activity)
+            .setIcon(R.drawable.ic_mostro)
+            .setTitle(R.string.open_in_mostro)
+            .setMessage(activity.str(R.string.open_in_mostro_q, o.actionText(activity), o.amountWithCurrency))
+            .setPositiveButton(R.string.open_in_mostro) { _, _ ->
+                reset()
+                activity.startActivity(Checker.mostroIntent(o, relays))
+            }
+            .setNegativeButton(R.string.cancel) { _, _ -> reset() }
+            .setOnCancelListener { reset() }
+            .show()
     }
 }

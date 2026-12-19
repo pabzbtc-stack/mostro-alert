@@ -436,4 +436,5 @@
     <string name="no_types">Ningún tipo de orden</string>
     <string name="mk_more_pull">Tira hacia arriba para ver %1$d más (quedan %2$d)</string>
     <string name="mk_trash_title_plain">Papelera</string>
+    <string name="open_in_mostro_q">¿Abrir esta orden en Mostro?\n\n%1$s · %2$s</string>
 </resources>

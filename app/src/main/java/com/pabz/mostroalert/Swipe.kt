@@ -27,6 +27,8 @@ object Swipe {
         onHold: (() -> Unit)? = null,
         onLeft: ((reset: () -> Unit) -> Unit)? = null,
         onRight: ((reset: () -> Unit) -> Unit)? = null,
+        rightIcon: Int = R.drawable.ic_send_white,
+        rightTinted: Boolean = true,
     ): View {
         val c = row.context
         val d = c.resources.displayMetrics.density
@@ -40,18 +42,21 @@ object Swipe {
         }
         box.layoutParams = outer
 
-        fun side(color: Int, icon: Int, gravity: Int) = FrameLayout(c).apply {
+        fun side(color: Int, icon: Int, gravity: Int, tinted: Boolean = true) = FrameLayout(c).apply {
             background = GradientDrawable().apply { setColor(color); cornerRadius = 14 * d }
             visibility = View.GONE
+            // Los iconos de línea van en blanco; un logo (como el de Mostro) se deja con sus colores y algo más grande.
+            val iconSize = ((if (tinted) 26 else 44) * d).toInt()
             addView(ImageView(c).apply {
                 setImageResource(icon)
-                setColorFilter(0xFFFFFFFF.toInt())
-                layoutParams = FrameLayout.LayoutParams((26 * d).toInt(), (26 * d).toInt(), Gravity.CENTER)
+                if (tinted) setColorFilter(0xFFFFFFFF.toInt())
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                layoutParams = FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER)
             })
             layoutParams = FrameLayout.LayoutParams(0, 0, gravity or Gravity.CENTER_VERTICAL)
         }
         val trash = side(RED, R.drawable.ic_trash_white, Gravity.END)
-        val send = side(GREEN, R.drawable.ic_send_white, Gravity.START)
+        val send = side(GREEN, rightIcon, Gravity.START, rightTinted)
         box.addView(trash)
         box.addView(send)
         box.addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

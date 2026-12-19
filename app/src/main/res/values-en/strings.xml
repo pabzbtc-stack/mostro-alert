@@ -436,4 +436,5 @@
     <string name="no_types">No order type</string>
     <string name="mk_more_pull">Pull up to see %1$d more (%2$d left)</string>
     <string name="mk_trash_title_plain">Trash</string>
+    <string name="open_in_mostro_q">Open this order in Mostro?\n\n%1$s · %2$s</string>
 </resources>
