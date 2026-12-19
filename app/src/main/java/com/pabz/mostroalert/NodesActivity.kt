@@ -12,7 +12,7 @@ import android.widget.TextView
 /**
  * Ajustes → Nodos: todos los nodos conocidos, cada uno en su caja. Los de la lista oficial en verde;
  * el resto en rojo, con un ✓ verde si has decidido confiar en él. Deslizar a la derecha abre un pop up
- * para confiar o dejar de confiar; tocarlo muestra su información.
+ * para confiar o dejar de confiar; mantenerlo pulsado muestra sus detalles.
  */
 class NodesActivity : BaseActivity() {
     private lateinit var prefs: Prefs
@@ -72,7 +72,7 @@ class NodesActivity : BaseActivity() {
                 setTextColor(getColor(R.color.muted))
             })
             list.addView(Swipe.wrap(card,
-                onTap = { NodeInfoDialog.show(this, scope, pk) },
+                onHold = { NodeInfoDialog.show(this, scope, pk) },
                 onRight = { reset -> configure(pk, reset) },
                 rightIcon = R.drawable.ic_check_white))
         }

@@ -457,7 +457,7 @@
     <string name="price_updating">Updating…</string>
     <string name="nodes_title">Nodes</string>
     <string name="nodes_sub">%1$d known · %2$d trusted by you</string>
-    <string name="nodes_help">Green: trusted nodes from mostro.community. Red: the rest, with a green ✓ if you chose to trust them, and then the app treats them as trusted. Swipe a node right to change it and tap it to see its details.</string>
+    <string name="nodes_help">Green: trusted nodes from mostro.community. Red: the rest, with a green ✓ if you chose to trust them, and then the app treats them as trusted. Swipe a node right to change it and hold it to see its details.</string>
     <string name="nodes_official">Trusted (mostro.community)</string>
     <string name="nodes_mine">Unverified · trusted by you</string>
     <string name="nodes_untrusted">Unverified</string>
