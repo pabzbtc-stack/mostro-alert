@@ -74,7 +74,9 @@ class NodesActivity : BaseActivity() {
             list.addView(Swipe.wrap(card,
                 onHold = { NodeInfoDialog.show(this, scope, pk) },
                 onRight = { reset -> configure(pk, reset) },
-                rightIcon = R.drawable.ic_check_white))
+                // Si ya confías en él, la caja es roja con un escudo tachado (dejar de confiar).
+                rightIcon = if (mine) R.drawable.ic_untrust_white else R.drawable.ic_check_white,
+                rightColor = if (mine) RED else GREEN))
         }
     }
 
