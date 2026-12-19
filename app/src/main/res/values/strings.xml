@@ -428,4 +428,8 @@
     <string name="my_swipe_hint">Desliza una orden hacia la izquierda para cancelarla.</string>
     <string name="up_delete_title">Borrar orden sin publicar</string>
     <string name="up_publish_title">Publicar esta orden</string>
+    <string name="any_value">Cualquiera</string>
+    <string name="range_to">%1$s a %2$s</string>
+    <string name="lbl_amount_t">Importe</string>
+    <string name="lbl_premium_t" formatted="false">Prima (%)</string>
 </resources>

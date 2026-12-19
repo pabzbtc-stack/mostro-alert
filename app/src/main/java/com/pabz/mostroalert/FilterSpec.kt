@@ -8,7 +8,7 @@ import java.util.UUID
  * Las listas se guardan separadas por "|" (los nombres de nodo pueden llevar comas).
  */
 data class FilterSpec(
-    val type: String = "",          // "", "sell" (venden BTC) o "buy" (compran BTC)
+    val type: String = "sell",      // "", "sell" (venden BTC) o "buy" (compran BTC); por defecto, Comprar BTC
     val currencies: String = "",
     val minPremium: String = "",
     val maxPremium: String = "",

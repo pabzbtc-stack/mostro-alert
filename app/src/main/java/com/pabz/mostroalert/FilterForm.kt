@@ -9,6 +9,7 @@ import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup.LayoutParams as ViewGroupLP
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ListView
@@ -32,16 +33,20 @@ class FilterForm(
     private var methods = ""
     private var methodsOther = ""
     private var nodes = ""
+    private var minAmt = ""
+    private var maxAmt = ""
+    private var minPrem = ""
+    private var maxPrem = ""
 
     private fun edit(id: Int) = root.findViewById<EditText>(id)
     private fun text(id: Int) = root.findViewById<TextView>(id)
 
     private val locale = activity.resources.configuration.locales[0]
-    private val minAmount = AmountFormatter(edit(R.id.minAmount), locale)
-    private val maxAmount = AmountFormatter(edit(R.id.maxAmount), locale)
 
     init {
         text(R.id.currencies).setOnClickListener { pickCurrencies() }
+        text(R.id.amount).setOnClickListener { pickAmount() }
+        text(R.id.premium).setOnClickListener { pickPremium() }
         text(R.id.methods).setOnClickListener { pickMethods() }
         text(R.id.nodes).setOnClickListener { pickNodes() }
         text(R.id.nodesWarning).setOnClickListener {
@@ -54,18 +59,18 @@ class FilterForm(
     }
 
     fun load(spec: FilterSpec) {
-        // Comprar y Vender se marcan por separado; sin filtro de tipo, ambos quedan apagados.
-        root.findViewById<CheckBox>(R.id.typeSell).isChecked = spec.type == "sell"
-        root.findViewById<CheckBox>(R.id.typeBuy).isChecked = spec.type == "buy"
+        // Comprar y Vender se marcan por separado; sin filtro de tipo ("") se ven los dos marcados.
+        root.findViewById<CheckBox>(R.id.typeSell).isChecked = spec.type != "buy"
+        root.findViewById<CheckBox>(R.id.typeBuy).isChecked = spec.type != "sell"
         // Ahora solo se elige una moneda: si había varias guardadas, nos quedamos con la primera.
         currencies = FilterSpec.split(spec.currencies).firstOrNull() ?: ""
         methods = spec.methods
         methodsOther = spec.methodsOther
         nodes = spec.nodes
-        edit(R.id.minPremium).setText(spec.minPremium)
-        edit(R.id.maxPremium).setText(spec.maxPremium)
-        minAmount.setValue(spec.minAmount)
-        maxAmount.setValue(spec.maxAmount)
+        minPrem = spec.minPremium
+        maxPrem = spec.maxPremium
+        minAmt = spec.minAmount
+        maxAmt = spec.maxAmount
         showPicks()
     }
 
@@ -75,10 +80,10 @@ class FilterForm(
             root.findViewById<CheckBox>(R.id.typeBuy).isChecked
         ),
         currencies = currencies,
-        minPremium = edit(R.id.minPremium).text.toString().trim(),
-        maxPremium = edit(R.id.maxPremium).text.toString().trim(),
-        minAmount = minAmount.value(),
-        maxAmount = maxAmount.value(),
+        minPremium = minPrem,
+        maxPremium = maxPrem,
+        minAmount = minAmt,
+        maxAmount = maxAmt,
         methods = methods,
         methodsOther = methodsOther,
         nodes = nodes,
@@ -92,7 +97,7 @@ class FilterForm(
         val allM = activity.str(R.string.all_m)
         text(R.id.currencies).text = if (currencies.isEmpty()) all
         else Currencies.labelWithIcon(activity, currencies, text(R.id.currencies).textSize)
-        showAffixes()
+        showRanges()
         val none = activity.str(R.string.none_m)
         text(R.id.methods).text = when {
             methods == FilterSpec.ALL -> allM
@@ -113,17 +118,111 @@ class FilterForm(
         }
     }
 
-    /** Símbolo de la moneda delante del importe (o detrás, en el caso del euro). */
-    private fun showAffixes() {
-        val code = currencies
-        val sym = if (code.isEmpty()) "" else Currencies.symbol(code)
-        val after = Currencies.symbolAfter(code)
-        for ((pre, suf) in listOf(R.id.minPrefix to R.id.minSuffix, R.id.maxPrefix to R.id.maxSuffix)) {
-            text(pre).text = sym
-            text(suf).text = sym
-            text(pre).visibility = if (sym.isNotEmpty() && !after) View.VISIBLE else View.GONE
-            text(suf).visibility = if (sym.isNotEmpty() && after) View.VISIBLE else View.GONE
+    /** Importe con separadores del idioma y el símbolo de la moneda elegida. */
+    private fun money(raw: String): String {
+        val n = raw.toDoubleOrNull() ?: return raw
+        val num = java.text.NumberFormat.getInstance(locale).apply { maximumFractionDigits = 2 }.format(n)
+        if (currencies.isEmpty()) return num
+        val sym = Currencies.symbol(currencies)
+        return if (Currencies.symbolAfter(currencies)) "$num $sym" else "$sym$num"
+    }
+
+    private fun pct(raw: String): String {
+        val n = raw.replace(',', '.').toDoubleOrNull() ?: return raw
+        val t = java.text.NumberFormat.getInstance(locale).apply { maximumFractionDigits = 2 }.format(n)
+        return (if (n > 0) "+" else "") + t + "%"
+    }
+
+    /** "10 € a 50 €", "≥ 10 €", "≤ 50 €" o "Cualquiera". */
+    private fun range(min: String, max: String, f: (String) -> String) = when {
+        min.isNotEmpty() && max.isNotEmpty() -> activity.getString(R.string.range_to, f(min), f(max))
+        min.isNotEmpty() -> "≥ " + f(min)
+        max.isNotEmpty() -> "≤ " + f(max)
+        else -> activity.str(R.string.any_value)
+    }
+
+    private fun showRanges() {
+        text(R.id.amount).text = range(minAmt, maxAmt, ::money)
+        text(R.id.premium).text = range(minPrem, maxPrem, ::pct)
+    }
+
+    /** Campo de texto del pop up, con el mismo aspecto que las casillas. */
+    private fun field(hint: Int, type: Int): EditText = EditText(activity).apply {
+        setHint(hint)
+        inputType = type
+        setTextColor(activity.getColor(R.color.text))
+        setBackgroundResource(R.drawable.picker_bg)
+        val p = (12 * activity.resources.displayMetrics.density).toInt()
+        setPadding(p, p, p, p)
+        layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroupLP.WRAP_CONTENT, 1f)
+    }
+
+    /** Pop up con mínimo y máximo. [prepare] puede añadir formato a los campos. */
+    private fun rangeDialog(
+        title: Int, minF: EditText, maxF: EditText,
+        decorate: (EditText) -> View = { it },
+        onDone: () -> Unit, onClear: () -> Unit,
+    ) {
+        val d = activity.resources.displayMetrics.density
+        val row = android.widget.LinearLayout(activity).apply {
+            setPadding((24 * d).toInt(), (12 * d).toInt(), (24 * d).toInt(), 0)
+            addView(decorate(minF))
+            addView(View(activity), android.widget.LinearLayout.LayoutParams((12 * d).toInt(), 1))
+            addView(decorate(maxF))
         }
+        val dlg = AlertDialog.Builder(activity)
+            .setTitle(title)
+            .setView(row)
+            .setPositiveButton(R.string.ok) { _, _ -> onDone(); showRanges() }
+            .setNeutralButton(R.string.any_value) { _, _ -> onClear(); showRanges() }
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dlg.show()
+        minF.requestFocus()
+    }
+
+    private fun pickAmount() {
+        val minF = field(R.string.min_m, android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val maxF = field(R.string.max_m, minF.inputType)
+        listOf(minF, maxF).forEach { it.keyListener = android.text.method.DigitsKeyListener.getInstance("0123456789.,") }
+        val minFmt = AmountFormatter(minF, locale).apply { setValue(minAmt) }
+        val maxFmt = AmountFormatter(maxF, locale).apply { setValue(maxAmt) }
+        val sym = if (currencies.isEmpty()) "" else Currencies.symbol(currencies)
+        val after = Currencies.symbolAfter(currencies)
+        // El símbolo de la moneda va delante del número (o detrás, como el euro), dentro de la casilla.
+        val decorate: (EditText) -> View = { f ->
+            if (sym.isEmpty()) f else android.widget.LinearLayout(activity).apply {
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                background = f.background
+                f.background = null
+                setPadding(f.paddingLeft, 0, f.paddingRight, 0)
+                f.setPadding(0, f.paddingTop, 0, f.paddingBottom)
+                layoutParams = f.layoutParams
+                f.layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroupLP.WRAP_CONTENT, 1f)
+                val label = TextView(activity).apply {
+                    text = sym
+                    setTextColor(activity.getColor(R.color.muted))
+                    textSize = 15f
+                }
+                if (after) { addView(f); addView(label) } else { addView(label); addView(f) }
+            }
+        }
+        rangeDialog(R.string.lbl_amount_t, minF, maxF, decorate,
+            onDone = { minAmt = minFmt.value(); maxAmt = maxFmt.value() },
+            onClear = { minAmt = ""; maxAmt = "" })
+    }
+
+    private fun pickPremium() {
+        val type = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+        val minF = field(R.string.min_f, type).apply { setText(minPrem) }
+        val maxF = field(R.string.max_f, type).apply { setText(maxPrem) }
+        rangeDialog(R.string.lbl_premium_t, minF, maxF,
+            onDone = {
+                minPrem = minF.text.toString().trim().replace(',', '.')
+                maxPrem = maxF.text.toString().trim().replace(',', '.')
+            },
+            onClear = { minPrem = ""; maxPrem = "" })
     }
 
     /** Lista de una sola moneda, con su bandera. */

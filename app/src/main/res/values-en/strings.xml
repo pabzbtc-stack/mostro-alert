@@ -428,4 +428,8 @@
     <string name="my_swipe_hint">Swipe an order to the left to cancel it.</string>
     <string name="up_delete_title">Delete unpublished order</string>
     <string name="up_publish_title">Publish this order</string>
+    <string name="any_value">Any</string>
+    <string name="range_to">%1$s to %2$s</string>
+    <string name="lbl_amount_t">Amount</string>
+    <string name="lbl_premium_t" formatted="false">Premium (%)</string>
 </resources>
