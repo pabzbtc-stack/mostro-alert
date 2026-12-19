@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -23,9 +22,31 @@ class MyOrdersActivity : BaseActivity() {
         setContentView(R.layout.activity_my_orders)
         prefs = Prefs(this)
         findViewById<Button>(R.id.addSeed).setOnClickListener { startActivity(Intent(this, SeedActivity::class.java)) }
-        val pull = findViewById<SwipeRefreshLayout>(R.id.refresh)
-        pull.setColorSchemeColors(0xFFF7931A.toInt())
-        pull.setOnRefreshListener { load(scan = true) }
+    }
+
+    private var pullStartY = -1f
+
+    /**
+     * Tirar hacia arriba al llegar al final de la lista vuelve a buscar (como en la búsqueda).
+     * Se mira aquí y no en el ScrollView porque, si la lista es corta, las tarjetas se quedan el gesto.
+     */
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
+        val scroll = findViewById<android.widget.ScrollView>(R.id.scroll)
+        val threshold = 90 * resources.displayMetrics.density
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> pullStartY = -1f
+            android.view.MotionEvent.ACTION_MOVE -> when {
+                scroll.canScrollVertically(1) -> pullStartY = -1f
+                pullStartY < 0 -> pullStartY = e.rawY
+                pullStartY - e.rawY > threshold && !busy -> {
+                    pullStartY = Float.MAX_VALUE / 2
+                    scroll.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    load(scan = true)
+                }
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> pullStartY = -1f
+        }
+        return super.dispatchTouchEvent(e)
     }
 
     override fun onResume() {
@@ -35,14 +56,12 @@ class MyOrdersActivity : BaseActivity() {
 
     /** Muestra enseguida las órdenes ya conocidas y luego busca órdenes nuevas con tus palabras. */
     private fun load(scan: Boolean) {
-        val pull = findViewById<SwipeRefreshLayout>(R.id.refresh)
         val status = findViewById<TextView>(R.id.status)
         val hasSeed = SeedStore.has(this)
         findViewById<View>(R.id.addSeed).visibility = if (hasSeed) View.GONE else View.VISIBLE
         if (!hasSeed) {
             status.text = str(R.string.my_need_seed)
             findViewById<LinearLayout>(R.id.list).removeAllViews()
-            pull.isRefreshing = false
             return
         }
         if (busy) return
@@ -58,7 +77,6 @@ class MyOrdersActivity : BaseActivity() {
                 show(withContext(Dispatchers.IO) { Mostrak.myPending(applicationContext) }, final = true)
             }
             busy = false
-            pull.isRefreshing = false
         }
     }
 

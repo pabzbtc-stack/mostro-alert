@@ -432,4 +432,5 @@
     <string name="range_to">%1$s to %2$s</string>
     <string name="lbl_amount_t">Amount</string>
     <string name="lbl_premium_t" formatted="false">Premium (%)</string>
+    <string name="pull_up_refresh">Pull up to refresh</string>
 </resources>

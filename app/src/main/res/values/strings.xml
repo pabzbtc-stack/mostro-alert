@@ -432,4 +432,5 @@
     <string name="range_to">%1$s a %2$s</string>
     <string name="lbl_amount_t">Importe</string>
     <string name="lbl_premium_t" formatted="false">Prima (%)</string>
+    <string name="pull_up_refresh">Tira hacia arriba para actualizar</string>
 </resources>
