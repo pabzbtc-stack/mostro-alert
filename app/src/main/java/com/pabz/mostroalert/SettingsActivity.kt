@@ -25,6 +25,11 @@ class SettingsActivity : BaseActivity() {
         val active = prefs.relays.size
         add(conn, str(R.string.relays), str(R.string.set_relays_sub, active, prefs.relayList.size), RelaysActivity::class.java)
         add(
+            conn, str(R.string.nodes_title),
+            str(R.string.nodes_sub, prefs.knownNodes.size, prefs.userTrustedNodes.size),
+            NodesActivity::class.java
+        )
+        add(
             conn, str(R.string.frequency),
             if (prefs.hasActiveAlarms) FrequencyActivity.label(this, prefs.intervalMinutes) else str(R.string.off_suffix),
             FrequencyActivity::class.java, enabled = prefs.hasActiveAlarms

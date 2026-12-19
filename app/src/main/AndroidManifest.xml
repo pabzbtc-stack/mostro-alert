@@ -48,6 +48,7 @@
         <activity android:name=".AlarmEditActivity" android:exported="false"
             android:label="@string/alarm" android:windowSoftInputMode="adjustResize" />
 
+        <activity android:name=".NodesActivity" android:exported="false" android:label="@string/nodes_title" />
         <activity android:name=".SettingsActivity" android:exported="false" android:label="@string/settings" />
         <activity android:name=".SoundActivity" android:exported="false" android:label="@string/sound_title" />
         <activity android:name=".SeedActivity" android:exported="false" android:label="@string/seed_title_menu" />

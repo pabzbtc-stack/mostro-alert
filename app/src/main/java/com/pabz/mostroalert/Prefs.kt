@@ -248,7 +248,16 @@ class Prefs(context: Context) {
         get() = (sp.getStringSet("trusted_pubkeys", null) ?: TrustedNodes.FALLBACK) + TrustedNodes.OFFICIAL
         set(v) = sp.edit().putStringSet("trusted_pubkeys", v).apply()
 
-    fun isTrustedNode(pubkey: String) = pubkey in trustedPubkeys
+    /** Nodos que no están en la lista oficial pero en los que has decidido confiar (Ajustes → Nodos). */
+    var userTrustedNodes: Set<String>
+        get() = sp.getStringSet("user_trusted_nodes", null) ?: emptySet()
+        set(v) = sp.edit().putStringSet("user_trusted_nodes", v).apply()
+
+    /** De confianza a efectos de la app: los oficiales más los que has elegido tú. */
+    val effectiveTrusted: Set<String> get() = trustedPubkeys + userTrustedNodes
+
+    fun isOfficiallyTrusted(pubkey: String) = pubkey in trustedPubkeys
+    fun isTrustedNode(pubkey: String) = pubkey in effectiveTrusted
 
     /** Añade nodos conocidos (pubkey -> nombre). */
     fun rememberNodes(names: Map<String, String>) {

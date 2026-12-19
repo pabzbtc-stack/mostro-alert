@@ -455,4 +455,15 @@
     <string name="chart_volavg">Volumen medio diario (30 días): %1$s</string>
     <string name="chart_source">Datos de %1$s · %2$s</string>
     <string name="price_updating">Actualizando…</string>
+    <string name="nodes_title">Nodos</string>
+    <string name="nodes_sub">%1$d conocidos · %2$d de confianza elegidos por ti</string>
+    <string name="nodes_help">En verde, los nodos de confianza de mostro.community. En rojo, los demás; con ✓ verde si has decidido confiar en ellos, y entonces la app los trata como de confianza. Desliza un nodo a la derecha para cambiarlo y tócalo para ver su información.</string>
+    <string name="nodes_official">De confianza (mostro.community)</string>
+    <string name="nodes_mine">No verificado · confías en él</string>
+    <string name="nodes_untrusted">No verificado</string>
+    <string name="nodes_is_official">Este nodo ya está en la lista de confianza de mostro.community.</string>
+    <string name="nodes_q_trust">Este nodo no está en la lista de confianza de mostro.community. Si confías en él, la app lo tratará como de confianza en búsquedas, alertas y al publicar órdenes. Hazlo solo si sabes quién lo gestiona.</string>
+    <string name="nodes_q_untrust">Ahora confías en este nodo. ¿Quieres dejar de confiar en él?</string>
+    <string name="nodes_trust">Confiar</string>
+    <string name="nodes_untrust">Dejar de confiar</string>
 </resources>

@@ -455,4 +455,15 @@
     <string name="chart_volavg">Average daily volume (30 days): %1$s</string>
     <string name="chart_source">Data from %1$s · %2$s</string>
     <string name="price_updating">Updating…</string>
+    <string name="nodes_title">Nodes</string>
+    <string name="nodes_sub">%1$d known · %2$d trusted by you</string>
+    <string name="nodes_help">Green: trusted nodes from mostro.community. Red: the rest, with a green ✓ if you chose to trust them, and then the app treats them as trusted. Swipe a node right to change it and tap it to see its details.</string>
+    <string name="nodes_official">Trusted (mostro.community)</string>
+    <string name="nodes_mine">Unverified · trusted by you</string>
+    <string name="nodes_untrusted">Unverified</string>
+    <string name="nodes_is_official">This node is already on the mostro.community trusted list.</string>
+    <string name="nodes_q_trust">This node is not on the mostro.community trusted list. If you trust it, the app will treat it as trusted in searches, alerts and when publishing orders. Only do this if you know who runs it.</string>
+    <string name="nodes_q_untrust">You currently trust this node. Stop trusting it?</string>
+    <string name="nodes_trust">Trust</string>
+    <string name="nodes_untrust">Stop trusting</string>
 </resources>

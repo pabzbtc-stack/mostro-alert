@@ -36,7 +36,7 @@ object Checker {
         }
         prefs.remember(res.orders)
 
-        val alarms = prefs.alarms.filter { it.enabled }.map { it to it.spec.toFilters(prefs.trustedPubkeys) }
+        val alarms = prefs.alarms.filter { it.enabled }.map { it to it.spec.toFilters(prefs.effectiveTrusted) }
         var wantSound = false
         var wantVibrate = false
         val now = System.currentTimeMillis() / 1000
