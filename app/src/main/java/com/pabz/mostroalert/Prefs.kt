@@ -44,7 +44,7 @@ class Prefs(context: Context) {
 
     /** "light", "dark" o "system". */
     var themeMode: String
-        get() = sp.getString("theme", "system")!!
+        get() = sp.getString("theme", "dark")!!
         set(v) = sp.edit().putString("theme", v).apply()
 
     /** Todos los relays de la lista (activos o no). */
