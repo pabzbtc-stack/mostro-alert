@@ -441,4 +441,5 @@
     <string name="battery_text">Tienes alertas activas, pero Android puede frenar la app cuando no la estás usando y retrasar o perder avisos. ¿Le dejas funcionar en segundo plano?</string>
     <string name="battery_allow">Permitir</string>
     <string name="not_now">Ahora no</string>
+    <string name="po_s0">¿QUIERES COMPRAR O VENDER?</string>
 </resources>

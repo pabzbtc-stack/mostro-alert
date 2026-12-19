@@ -15,9 +15,21 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                <!-- Paso 1: nodo -->
+                <!-- Paso 1: comprar o vender (al pulsar se pasa al siguiente paso) -->
+                <LinearLayout android:id="@+id/stepKind" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal">
+                    <Button android:id="@+id/chooseBuy" android:layout_width="0dp" android:layout_height="64dp"
+                        android:layout_weight="1" android:background="@drawable/btn_buy" android:text="@string/po_kind_buy"
+                        android:textColor="#FFFFFFFF" android:textSize="16sp" android:textStyle="bold" />
+                    <Button android:id="@+id/chooseSell" android:layout_width="0dp" android:layout_height="64dp"
+                        android:layout_weight="1" android:layout_marginStart="10dp" android:background="@drawable/btn_sell"
+                        android:text="@string/po_kind_sell" android:textColor="#FFFFFFFF" android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Paso 2: nodo -->
                 <LinearLayout android:id="@+id/step1" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:orientation="vertical">
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="6dp" android:text="@string/po_s1_help"
                         android:textColor="@color/muted" android:textSize="12sp" />
@@ -40,7 +52,8 @@
                 <!-- Paso 3: importe -->
                 <LinearLayout android:id="@+id/step3" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                    <RadioGroup android:id="@+id/kind" android:layout_width="match_parent"
+                    <!-- Comprar/vender se elige en el paso 1; este grupo solo guarda la elección. -->
+                    <RadioGroup android:id="@+id/kind" android:layout_width="match_parent" android:visibility="gone"
                         android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
                         <RadioButton android:id="@+id/kindBuy" style="@style/Segment" android:text="@string/po_kind_buy" />
                         <RadioButton android:id="@+id/kindSell" style="@style/Segment" android:layout_marginStart="6dp"
@@ -145,7 +158,7 @@
                 android:textStyle="bold" />
             <ProgressBar android:id="@+id/stepBar" style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
-                android:max="6" android:progressTint="@color/orange" />
+                android:max="7" android:progressTint="@color/orange" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

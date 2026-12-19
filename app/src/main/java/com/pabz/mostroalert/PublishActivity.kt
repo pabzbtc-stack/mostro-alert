@@ -20,8 +20,8 @@ import java.text.NumberFormat
 
 /**
  * Publicar una orden paso a paso:
- * 1 nodo · 2 moneda · 3 importe (comprar/vender, con o sin rango) · 4 prima (con estimación)
- * · 5 métodos de pago · 6 cuándo (ya, con condición de precio o guardarla en «Órdenes sin publicar»).
+ * 1 comprar o vender · 2 nodo · 3 moneda · 4 importe (con o sin rango) · 5 prima (con estimación)
+ * · 6 métodos de pago · 7 cuándo (ya, con condición de precio o guardarla en «Órdenes sin publicar»).
  */
 class PublishActivity : BaseActivity() {
     private lateinit var prefs: Prefs
@@ -32,9 +32,9 @@ class PublishActivity : BaseActivity() {
     private var nodeList: List<String> = emptyList()
 
     private val steps by lazy {
-        listOf(R.id.step1, R.id.step2, R.id.step3, R.id.step4, R.id.step5, R.id.step6).map { findViewById<View>(it) }
+        listOf(R.id.stepKind, R.id.step1, R.id.step2, R.id.step3, R.id.step4, R.id.step5, R.id.step6).map { findViewById<View>(it) }
     }
-    private val titles = listOf(R.string.po_s1, R.string.po_s2, R.string.po_s3, R.string.po_s4, R.string.po_s5, R.string.po_s6)
+    private val titles = listOf(R.string.po_s0, R.string.po_s1, R.string.po_s2, R.string.po_s3, R.string.po_s4, R.string.po_s5, R.string.po_s6)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,6 +72,9 @@ class PublishActivity : BaseActivity() {
         findViewById<Button>(R.id.pickMethods).setOnClickListener { pickMethods() }
         findViewById<Button>(R.id.back).setOnClickListener { if (step > 1) go(step - 1) else finish() }
         findViewById<Button>(R.id.next).setOnClickListener { next() }
+        // Paso 1: basta con pulsar Comprar o Vender para pasar al siguiente.
+        findViewById<Button>(R.id.chooseBuy).setOnClickListener { findViewById<RadioGroup>(R.id.kind).check(R.id.kindBuy); go(2) }
+        findViewById<Button>(R.id.chooseSell).setOnClickListener { findViewById<RadioGroup>(R.id.kind).check(R.id.kindSell); go(2) }
 
         buildNodeList()
         go(1)
@@ -91,14 +94,15 @@ class PublishActivity : BaseActivity() {
     private fun go(s: Int) {
         step = s
         steps.forEachIndexed { i, v -> v.visibility = if (i == s - 1) View.VISIBLE else View.GONE }
-        findViewById<TextView>(R.id.stepNum).text = str(R.string.po_step, s, 6)
+        findViewById<TextView>(R.id.stepNum).text = str(R.string.po_step, s, STEPS)
         findViewById<ProgressBar>(R.id.stepBar).progress = s
         findViewById<TextView>(R.id.stepTitle).text = str(titles[s - 1])
         findViewById<Button>(R.id.back).text = str(if (s == 1) R.string.cancel else R.string.po_back)
+        findViewById<View>(R.id.next).visibility = if (s == 1) View.INVISIBLE else View.VISIBLE
         when (s) {
-            2 -> showCurrencyInfo()
-            4 -> showEstimate()
-            6 -> showSummary()
+            3 -> showCurrencyInfo()
+            5 -> showEstimate()
+            7 -> showSummary()
         }
         updateNextLabel()
     }
@@ -107,7 +111,7 @@ class PublishActivity : BaseActivity() {
         val w = findViewById<RadioGroup>(R.id.whenGroup).checkedRadioButtonId
         findViewById<Button>(R.id.next).text = str(
             when {
-                step < 6 -> R.string.po_next
+                step < STEPS -> R.string.po_next
                 w == R.id.whenSave -> R.string.po_save
                 w == R.id.whenNow -> R.string.po_publish_now
                 else -> R.string.po_schedule
@@ -119,10 +123,10 @@ class PublishActivity : BaseActivity() {
 
     private fun next() {
         when (step) {
-            3 -> if (amounts() == null) return toast(R.string.po_err_amount)
-            4 -> if (premium() == null) return toast(R.string.po_err_premium)
-            5 -> if (methods().isEmpty()) return toast(R.string.po_err_methods)
-            6 -> return finishWizard()
+            4 -> if (amounts() == null) return toast(R.string.po_err_amount)
+            5 -> if (premium() == null) return toast(R.string.po_err_premium)
+            6 -> if (methods().isEmpty()) return toast(R.string.po_err_methods)
+            7 -> return finishWizard()
         }
         go(step + 1)
     }
@@ -335,5 +339,6 @@ class PublishActivity : BaseActivity() {
 
     companion object {
         val COMMON_METHODS = listOf("SEPA", "Bizum", "Revolut", "Wise", "PayPal", "Efectivo", "Transferencia bancaria")
+        private const val STEPS = 7
     }
 }

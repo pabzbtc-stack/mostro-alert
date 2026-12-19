@@ -441,4 +441,5 @@
     <string name="battery_text">You have active alerts, but Android may restrict the app when you are not using it and delay or miss alerts. Allow it to run in the background?</string>
     <string name="battery_allow">Allow</string>
     <string name="not_now">Not now</string>
+    <string name="po_s0">DO YOU WANT TO BUY OR SELL?</string>
 </resources>
