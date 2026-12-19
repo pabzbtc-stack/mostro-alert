@@ -453,6 +453,6 @@
     <string name="chart_hilo">High: %1$s · Low: %2$s</string>
     <string name="chart_vol24">Volume last 24 h: %1$s</string>
     <string name="chart_volavg">Average daily volume (30 days): %1$s</string>
-    <string name="chart_source">Data from CoinGecko · %1$s</string>
+    <string name="chart_source">Data from %1$s · %2$s</string>
     <string name="price_updating">Updating…</string>
 </resources>

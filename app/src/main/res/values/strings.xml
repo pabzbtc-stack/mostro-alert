@@ -453,6 +453,6 @@
     <string name="chart_hilo">Máximo: %1$s · Mínimo: %2$s</string>
     <string name="chart_vol24">Volumen últimas 24 h: %1$s</string>
     <string name="chart_volavg">Volumen medio diario (30 días): %1$s</string>
-    <string name="chart_source">Datos de CoinGecko · %1$s</string>
+    <string name="chart_source">Datos de %1$s · %2$s</string>
     <string name="price_updating">Actualizando…</string>
 </resources>

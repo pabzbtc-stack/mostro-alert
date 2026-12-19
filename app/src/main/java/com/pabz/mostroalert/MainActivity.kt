@@ -91,7 +91,7 @@ class MainActivity : BaseActivity() {
                 reset()
                 BtcChart.show(this, scope, prefs.priceCurrency)
             },
-            leftIcon = R.drawable.ic_bitcoin, leftTinted = false, leftOutlined = true, leftColor = Swipe.ORANGE,
+            leftIcon = R.drawable.ic_bitcoin_white, leftTinted = false, leftColor = Swipe.ORANGE,
         )
         parent.addView(wrapped, index)
     }

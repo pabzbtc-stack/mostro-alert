@@ -259,7 +259,7 @@ object OrderViews {
                 list.addView(Swipe.wrap(v,
                     onHold = { showDetails(activity, o, relays) },
                     onRight = if (canOpen) { reset -> confirmOpen(activity, o, relays, reset) } else null,
-                    rightIcon = R.drawable.ic_mostro_bare, rightTinted = false, rightOutlined = true))
+                    rightIcon = R.drawable.ic_mostro, rightTinted = false))
             }
     }
 

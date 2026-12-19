@@ -87,10 +87,13 @@ object Swipe {
                     p.width = size; p.height = size
                     b.layoutParams = p
                     // Con borde, el logo ocupa casi toda la caja.
-                    if ((b === send && rightOutlined) || (b === trash && leftOutlined)) {
+                    // Los logos (sin teñir) ocupan casi toda la caja.
+                    val outlined = if (b === send) rightOutlined else leftOutlined
+                    val logo = !(if (b === send) rightTinted else leftTinted)
+                    if (outlined || logo) {
                         val icon = b.getChildAt(0)
                         val ip = icon.layoutParams as FrameLayout.LayoutParams
-                        ip.width = (size * 0.86f).toInt(); ip.height = ip.width
+                        ip.width = (size * (if (outlined) 0.86f else 0.76f)).toInt(); ip.height = ip.width
                         icon.layoutParams = ip
                     }
                 }

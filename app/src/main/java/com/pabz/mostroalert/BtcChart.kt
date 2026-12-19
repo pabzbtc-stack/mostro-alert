@@ -16,7 +16,6 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -30,23 +29,112 @@ import java.util.concurrent.TimeUnit
 /**
  * Pop up con la gráfica del precio de bitcoin (24 h, 7 días, 30 días o 1 año) y algunos datos:
  * cambio, máximo y mínimo del periodo, volumen de las últimas 24 h y volumen medio diario (30 días).
- * Los datos vienen de la API pública de CoinGecko.
+ * Los datos vienen de Kraken, Binance o CoinGecko (APIs públicas, sin cuenta): si una falla, se prueba la siguiente.
  */
 object BtcChart {
     private val http = OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build()
 
-    class Series(val prices: List<Pair<Long, Double>>, val volumes: List<Pair<Long, Double>>)
+    /** Precios del periodo, volumen de 24 h y volumen medio diario (30 días), ya en la moneda [currency]. */
+    class Series(
+        val prices: List<Pair<Long, Double>>, val vol24: Double?, val avgVol: Double?,
+        val currency: String, val source: String,
+    )
 
-    private fun fetch(currency: String, days: String): Series {
-        val url = "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=${currency.lowercase()}&days=$days"
-        http.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { r ->
+    private fun get(url: String): String {
+        val req = Request.Builder().url(url).header("Accept", "application/json")
+            .header("User-Agent", "Mostrack/1.0 (Android)").build()
+        http.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw IllegalStateException("HTTP ${r.code}")
-            val o = JSONObject(r.body!!.string())
-            fun list(key: String) = o.getJSONArray(key).let { a ->
-                (0 until a.length()).map { i -> a.getJSONArray(i).let { it.getLong(0) to it.getDouble(1) } }
-            }
-            return Series(list("prices"), list("total_volumes"))
+            return r.body!!.string()
         }
+    }
+
+    /** Velas: tiempo (ms), cierre y volumen en la moneda. */
+    private class Candle(val t: Long, val close: Double, val quoteVol: Double)
+
+    /** Intervalo de vela (minutos) y desde cuándo, para cada periodo. */
+    private fun plan(days: Int): Pair<Int, Long> {
+        val now = System.currentTimeMillis() / 1000
+        val interval = when (days) { 1 -> 15; 7 -> 60; 30 -> 240; else -> 1440 }
+        return interval to (now - days * 86400L)
+    }
+
+    private fun summarize(c: List<Candle>, daily: List<Candle>, hourlyLast24: List<Candle>, cur: String, src: String): Series {
+        val vol24 = hourlyLast24.sumOf { it.quoteVol }.takeIf { it > 0 }
+        val avg = daily.map { it.quoteVol }.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()
+        return Series(c.map { it.t to it.close }, vol24, avg, cur, src)
+    }
+
+    // ---------- Kraken (USD, EUR, GBP, CAD, JPY, CHF, AUD) ----------
+    private fun krakenCandles(cur: String, interval: Int, since: Long): List<Candle> {
+        val o = JSONObject(get("https://api.kraken.com/0/public/OHLC?pair=XBT$cur&interval=$interval&since=$since"))
+        val errs = o.optJSONArray("error")
+        if (errs != null && errs.length() > 0) throw IllegalStateException(errs.toString())
+        val res = o.getJSONObject("result")
+        val key = res.keys().asSequence().first { it != "last" }
+        val a = res.getJSONArray(key)
+        // [time, open, high, low, close, vwap, volume, count]; el volumen viene en BTC.
+        return (0 until a.length()).map { i ->
+            val k = a.getJSONArray(i)
+            Candle(k.getLong(0) * 1000, k.getString(4).toDouble(), k.getString(6).toDouble() * k.getString(5).toDouble())
+        }
+    }
+
+    private fun kraken(cur: String, days: Int): Series {
+        val now = System.currentTimeMillis() / 1000
+        val (interval, since) = plan(days)
+        val c = krakenCandles(cur, interval, since)
+        val daily = runCatching { krakenCandles(cur, 1440, now - 30 * 86400L) }.getOrDefault(emptyList())
+        val last24 = runCatching { krakenCandles(cur, 60, now - 86400L) }.getOrDefault(emptyList())
+        return summarize(c, daily, last24, cur, "Kraken")
+    }
+
+    // ---------- Binance (muchas monedas; el dólar como USDT) ----------
+    private fun binanceCandles(cur: String, interval: String, limit: Int): List<Candle> {
+        val sym = "BTC" + if (cur == "USD") "USDT" else cur
+        val a = org.json.JSONArray(get("https://api.binance.com/api/v3/klines?symbol=$sym&interval=$interval&limit=$limit"))
+        // [openTime, open, high, low, close, volume, closeTime, quoteVolume, ...]
+        return (0 until a.length()).map { i ->
+            val k = a.getJSONArray(i)
+            Candle(k.getLong(0), k.getString(4).toDouble(), k.getString(7).toDouble())
+        }
+    }
+
+    private fun binance(cur: String, days: Int): Series {
+        val c = when (days) {
+            1 -> binanceCandles(cur, "15m", 96)
+            7 -> binanceCandles(cur, "1h", 168)
+            30 -> binanceCandles(cur, "4h", 180)
+            else -> binanceCandles(cur, "1d", 365)
+        }
+        val daily = runCatching { binanceCandles(cur, "1d", 30) }.getOrDefault(emptyList())
+        val last24 = runCatching { binanceCandles(cur, "1h", 24) }.getOrDefault(emptyList())
+        return summarize(c, daily, last24, cur, "Binance")
+    }
+
+    // ---------- CoinGecko (casi todas las monedas) ----------
+    private fun coingecko(cur: String, days: Int): Series {
+        fun fetch(d: Int): JSONObject = JSONObject(get(
+            "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=${cur.lowercase()}&days=$d"))
+        fun list(o: JSONObject, key: String) = o.getJSONArray(key).let { a ->
+            (0 until a.length()).map { i -> a.getJSONArray(i).let { it.getLong(0) to it.getDouble(1) } }
+        }
+        val o = fetch(days)
+        val vols = list(o, "total_volumes")
+        val month = if (days == 30) vols else runCatching { list(fetch(30), "total_volumes") }.getOrDefault(emptyList())
+        return Series(list(o, "prices"), vols.lastOrNull()?.second, month.map { it.second }.takeIf { it.isNotEmpty() }?.average(), cur, "CoinGecko")
+    }
+
+    /** Prueba Kraken, Binance y CoinGecko con la moneda elegida y, si ninguno la tiene, en dólares. */
+    fun fetchSeries(currency: String, days: Int): Series? {
+        val sources = listOf(::kraken, ::binance, ::coingecko)
+        for (cur in listOf(currency, "USD").distinct()) {
+            for (src in sources) {
+                val s = runCatching { src(cur, days) }.getOrNull()
+                if (s != null && s.prices.size >= 2) return s
+            }
+        }
+        return null
     }
 
     fun show(a: Activity, scope: CoroutineScope, preferred: String) {
@@ -90,54 +178,44 @@ object BtcChart {
             .setPositiveButton(R.string.close, null)
             .show()
 
-        var currency = preferred
-        var avgVolume: Double? = null
-        fun money(v: Double): String {
+        fun money(v: Double, cur: String): String {
             val nf = NumberFormat.getNumberInstance().apply { maximumFractionDigits = if (v >= 1000) 0 else 2 }
-            return Currencies.format(nf.format(v), currency)
+            return Currencies.format(nf.format(v), cur)
         }
-        fun compact(v: Double): String =
+        fun compact(v: Double, cur: String): String =
             Currencies.format(android.icu.text.CompactDecimalFormat.getInstance(
                 a.resources.configuration.locales[0], android.icu.text.CompactDecimalFormat.CompactStyle.SHORT
-            ).apply { maximumFractionDigits = 1 }.format(v), currency)
+            ).apply { maximumFractionDigits = 1 }.format(v), cur)
 
-        fun load(days: String) {
+        fun load(days: Int) {
             info.text = a.str(R.string.chart_loading)
             chart.points = emptyList()
             scope.launch {
-                val result = withContext(Dispatchers.IO) {
-                    // Si CoinGecko no tiene la moneda elegida, se usa el dólar.
-                    val month = async { runCatching { fetch(currency, "30") }.getOrNull() }
-                    val main = runCatching { fetch(currency, days) }.getOrNull()
-                        ?: runCatching { fetch("USD", days) }.getOrNull()?.also { currency = "USD" }
-                    main to month.await()
-                }
+                val s = withContext(Dispatchers.IO) { fetchSeries(preferred, days) }
                 if (!dlg.isShowing) return@launch
-                val (s, month) = result
-                if (s == null || s.prices.size < 2) {
+                if (s == null) {
                     info.text = a.str(R.string.chart_error)
                     return@launch
                 }
-                month?.volumes?.map { it.second }?.takeIf { it.isNotEmpty() }?.let { avgVolume = it.average() }
+                val cur = s.currency
                 chart.points = s.prices.map { it.second }
                 val first = s.prices.first().second
                 val last = s.prices.last().second
                 val change = (last / first - 1) * 100
                 val hi = s.prices.maxOf { it.second }
                 val lo = s.prices.minOf { it.second }
-                val vol24 = s.volumes.lastOrNull()?.second
                 val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(s.prices.last().first))
                 info.text = buildString {
-                    append(a.str(R.string.chart_now, money(last), (if (change >= 0) "+" else "") + String.format("%.2f", change) + "%"))
-                    append("\n").append(a.str(R.string.chart_hilo, money(hi), money(lo)))
-                    if (vol24 != null) append("\n").append(a.str(R.string.chart_vol24, compact(vol24)))
-                    avgVolume?.let { append("\n").append(a.str(R.string.chart_volavg, compact(it))) }
-                    append("\n").append(a.str(R.string.chart_source, time))
+                    append(a.str(R.string.chart_now, money(last, cur), (if (change >= 0) "+" else "") + String.format("%.2f", change) + "%"))
+                    append("\n").append(a.str(R.string.chart_hilo, money(hi, cur), money(lo, cur)))
+                    s.vol24?.let { append("\n").append(a.str(R.string.chart_vol24, compact(it, cur))) }
+                    s.avgVol?.let { append("\n").append(a.str(R.string.chart_volavg, compact(it, cur))) }
+                    append("\n").append(a.str(R.string.chart_source, s.source, time))
                 }
                 chart.up = change >= 0
             }
         }
-        group.setOnCheckedChangeListener { _, id -> load(ranges[id - 7100].first) }
+        group.setOnCheckedChangeListener { _, id -> load(ranges[id - 7100].first.toInt()) }
         group.check(7100)
     }
 
