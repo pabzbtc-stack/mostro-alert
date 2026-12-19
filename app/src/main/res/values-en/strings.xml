@@ -366,7 +366,7 @@
     <string name="po_added">Added: %1$d</string>
     <string name="po_sec_draft">PREPARED ORDERS (%1$d)</string>
     <string name="po_sec_sched">SCHEDULED (%1$d)</string>
-    <string name="po_sched_help">They wait until the BTC price meets their condition. The app checks it on every background search and notifies you to publish them. Tap one to publish it now or delete it.</string>
+    <string name="po_sched_help">They wait until the BTC price meets their condition. The app checks it on every background search and notifies you to publish them. Swipe one right to publish it or left to delete it.</string>
     <string name="po_publish">Publish all</string>
     <string name="po_publish_q">%1$d orders will be published on Mostro (those with a price condition are published when it is met). Continue?</string>
     <string name="po_publishing">Publishing %1$d of %2$d…</string>
@@ -421,9 +421,11 @@
     <string name="po_scheduled_ok">Scheduled: you will be notified when the price is met.</string>
     <string name="up_title">Unpublished orders</string>
     <string name="up_saved">SAVED (%1$d)</string>
-    <string name="up_empty">No saved orders. Tap an order to publish or delete it.</string>
+    <string name="up_empty">No saved orders.</string>
     <string name="up_new">+ New order</string>
     <string name="up_publish_one">Publish now</string>
     <string name="up_publish_q">%1$d saved orders will be published on Mostro. Continue?</string>
     <string name="my_swipe_hint">Swipe an order to the left to cancel it.</string>
+    <string name="up_delete_title">Delete unpublished order</string>
+    <string name="up_publish_title">Publish this order</string>
 </resources>

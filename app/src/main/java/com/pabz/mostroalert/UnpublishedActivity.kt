@@ -68,8 +68,38 @@ class UnpublishedActivity : BaseActivity() {
             setTextColor(if (o.kind == "sell") 0xFFE53935.toInt() else 0xFF43A047.toInt())
         }
         v.findViewById<TextView>(R.id.subtitle).text = b
-        v.setOnClickListener { options(o, scheduled) }
-        parent.addView(v)
+        parent.addView(Swipe.wrap(v,
+            onTap = { options(o, scheduled) },
+            onLeft = { reset -> confirmDelete(o, scheduled, reset) },
+            onRight = { reset -> confirmPublish(o, reset) }))
+    }
+
+    private fun remove(o: PlannedOrder, scheduled: Boolean) {
+        if (scheduled) Publisher.setScheduled(this, Publisher.scheduled(this).filter { it.id != o.id })
+        else Publisher.setDraft(this, Publisher.draft(this).filter { it.id != o.id })
+        refresh()
+    }
+
+    private fun confirmDelete(o: PlannedOrder, scheduled: Boolean, reset: () -> Unit) {
+        AlertDialog.Builder(this)
+            .setIcon(R.drawable.ic_trash_big)
+            .setTitle(R.string.up_delete_title)
+            .setMessage(PublishFlow.describe(this, o).let { "${it.first}\n${it.second}" })
+            .setPositiveButton(R.string.delete) { _, _ -> remove(o, scheduled) }
+            .setNegativeButton(R.string.cancel) { _, _ -> reset() }
+            .setOnCancelListener { reset() }
+            .show()
+    }
+
+    private fun confirmPublish(o: PlannedOrder, reset: () -> Unit) {
+        AlertDialog.Builder(this)
+            .setIcon(R.drawable.ic_send_big)
+            .setTitle(R.string.up_publish_title)
+            .setMessage(PublishFlow.describe(this, o).let { "${it.first}\n${it.second}" })
+            .setPositiveButton(R.string.up_publish_one) { _, _ -> reset(); publish(listOf(o)) }
+            .setNegativeButton(R.string.cancel) { _, _ -> reset() }
+            .setOnCancelListener { reset() }
+            .show()
     }
 
     private fun options(o: PlannedOrder, scheduled: Boolean) {
@@ -77,12 +107,7 @@ class UnpublishedActivity : BaseActivity() {
         AlertDialog.Builder(this)
             .setTitle(PublishFlow.describe(this, o).first)
             .setItems(items) { _, i ->
-                if (i == 0) publish(listOf(o))
-                else {
-                    if (scheduled) Publisher.setScheduled(this, Publisher.scheduled(this).filter { it.id != o.id })
-                    else Publisher.setDraft(this, Publisher.draft(this).filter { it.id != o.id })
-                    refresh()
-                }
+                if (i == 0) confirmPublish(o) {} else confirmDelete(o, scheduled) {}
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

@@ -182,7 +182,7 @@ object OrderViews {
     }
 
     /** Ventana con toda la información de la orden (al mantener pulsada la tarjeta). */
-    private fun showDetails(activity: Activity, o: Order, relays: List<String>) {
+    fun showDetails(activity: Activity, o: Order, relays: List<String>) {
         val prefs = Prefs(activity)
         val df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         val lines = mutableListOf<String>()

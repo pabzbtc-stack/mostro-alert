@@ -110,7 +110,9 @@ class MyOrdersActivity : BaseActivity() {
         list.removeAllViews()
         for (o in orders) {
             // Deslizar a la izquierda para cancelar la orden en Mostro (con confirmación).
-            list.addView(OrderViews.card(this, list, o, prefs.relays) { reset -> confirmCancel(o, reset) })
+            val card = OrderViews.card(this, list, o, prefs.relays)
+            list.addView(Swipe.wrap(card, onHold = { OrderViews.showDetails(this, o, prefs.relays) },
+                onLeft = { reset -> confirmCancel(o, reset) }))
         }
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
         findViewById<TextView>(R.id.status).text = when {

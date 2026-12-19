@@ -11,7 +11,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
@@ -45,21 +44,29 @@ class AlarmsActivity : BaseActivity() {
             val v = LayoutInflater.from(this).inflate(R.layout.item_alarm, list, false)
             v.findViewById<TextView>(R.id.name).text = a.name
             v.findViewById<TextView>(R.id.summary).text = a.spec.summary(this)
-            val toggle = v.findViewById<Switch>(R.id.toggle)
-            toggle.isChecked = a.enabled
-            toggle.setOnCheckedChangeListener { _, on ->
+            // Icono de alarma: naranja si está activa, gris si no. Al pulsarlo se enciende o apaga.
+            val toggle = v.findViewById<android.widget.ImageButton>(R.id.toggle)
+            fun paint(on: Boolean) {
+                toggle.imageTintList = android.content.res.ColorStateList.valueOf(if (on) getColor(R.color.orange) else 0xFF9E9E9E.toInt())
+                toggle.alpha = if (on) 1f else 0.7f
+            }
+            paint(a.enabled)
+            toggle.setOnClickListener {
+                val current = prefs.alarms.firstOrNull { it.id == a.id } ?: return@setOnClickListener
+                val on = !current.enabled
                 // Al activar una alerta con los tres avisos apagados, vuelve a notificar.
                 prefs.saveAlarm(
-                    if (on && !a.notify && !a.sound && !a.vibrate) a.copy(enabled = true, notify = true)
-                    else a.copy(enabled = on)
+                    if (on && !current.notify && !current.sound && !current.vibrate) current.copy(enabled = true, notify = true)
+                    else current.copy(enabled = on)
                 )
+                paint(on)
+                Toast.makeText(this, str(if (on) R.string.toggle_on else R.string.toggle_off, current.name), Toast.LENGTH_SHORT).show()
                 Scheduler.sync(this, startSoon = on)
                 updateStatus()
             }
-            v.onHold(onTap = {
-                startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_ID, a.id))
-            }) {
+            fun confirmDelete(reset: () -> Unit) {
                 AlertDialog.Builder(this)
+                    .setIcon(R.drawable.ic_trash_big)
                     .setTitle(a.name)
                     .setMessage(str(R.string.delete_alarm_q, a.name))
                     .setPositiveButton(R.string.delete_alarm) { _, _ ->
@@ -68,10 +75,14 @@ class AlarmsActivity : BaseActivity() {
                         updateStatus()
                         showAlarms()
                     }
-                    .setNegativeButton(R.string.cancel, null)
+                    .setNegativeButton(R.string.cancel) { _, _ -> reset() }
+                    .setOnCancelListener { reset() }
                     .show()
             }
-            list.addView(v)
+            list.addView(Swipe.wrap(v,
+                onTap = { startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_ID, a.id)) },
+                onHold = { confirmDelete {} },
+                onLeft = { reset -> confirmDelete(reset) }))
         }
     }
 

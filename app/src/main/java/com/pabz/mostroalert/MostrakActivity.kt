@@ -315,8 +315,8 @@ class MostrakActivity : BaseActivity() {
         findViewById<TextView>(R.id.trash).text = str(R.string.mk_trash_btn, prefs.mostrakTrash.size)
         for (t in if (expanded) trades else trades.take(1)) {
             val v = tradeRow(list, t)
-            v.onHold(onTap = { toggleTrades() }) { showTrade(t) }
-            list.addView(v)
+            list.addView(Swipe.wrap(v, onTap = { toggleTrades() }, onHold = { showTrade(t) },
+                onLeft = { reset -> confirmDelete(t, reset) }))
         }
     }
 
@@ -554,8 +554,9 @@ class MostrakActivity : BaseActivity() {
             .show()
     }
 
-    private fun confirmDelete(t: Trade) {
+    private fun confirmDelete(t: Trade, reset: () -> Unit = {}) {
         AlertDialog.Builder(this)
+            .setIcon(R.drawable.ic_trash_big)
             .setTitle(R.string.mk_delete_title)
             .setMessage(str(R.string.mk_delete_q, money(t.fiatAmount, t.fiatCode), sats(t.sats)))
             .setPositiveButton(R.string.delete) { _, _ ->
@@ -565,7 +566,8 @@ class MostrakActivity : BaseActivity() {
                 prefs.mostrakTrash = prefs.mostrakTrash.filter { it.first.orderId != t.orderId } + (t to "")
                 refresh()
             }
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.cancel) { _, _ -> reset() }
+            .setOnCancelListener { reset() }
             .show()
     }
 }

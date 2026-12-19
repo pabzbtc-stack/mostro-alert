@@ -366,7 +366,7 @@
     <string name="po_added">Añadidas: %1$d</string>
     <string name="po_sec_draft">ÓRDENES PREPARADAS (%1$d)</string>
     <string name="po_sec_sched">PROGRAMADAS (%1$d)</string>
-    <string name="po_sched_help">Esperan a que el precio de BTC cumpla su condición. La app lo revisa en cada búsqueda en segundo plano y te avisa para publicarlas. Pulsa una para publicarla ya o borrarla.</string>
+    <string name="po_sched_help">Esperan a que el precio de BTC cumpla su condición. La app lo revisa en cada búsqueda en segundo plano y te avisa para publicarlas. Desliza una a la derecha para publicarla o a la izquierda para borrarla.</string>
     <string name="po_publish">Publicar todas</string>
     <string name="po_publish_q">Se publicarán %1$d órdenes en Mostro (las que tienen condición de precio se publican cuando se cumpla). ¿Continuar?</string>
     <string name="po_publishing">Publicando %1$d de %2$d…</string>
@@ -421,9 +421,11 @@
     <string name="po_scheduled_ok">Programada: te avisaremos cuando se cumpla el precio.</string>
     <string name="up_title">Órdenes sin publicar</string>
     <string name="up_saved">GUARDADAS (%1$d)</string>
-    <string name="up_empty">No tienes órdenes guardadas. Pulsa una orden para publicarla o borrarla.</string>
+    <string name="up_empty">No tienes órdenes guardadas.</string>
     <string name="up_new">+ Nueva orden</string>
     <string name="up_publish_one">Publicar ahora</string>
     <string name="up_publish_q">Se publicarán %1$d órdenes guardadas en Mostro. ¿Continuar?</string>
     <string name="my_swipe_hint">Desliza una orden hacia la izquierda para cancelarla.</string>
+    <string name="up_delete_title">Borrar orden sin publicar</string>
+    <string name="up_publish_title">Publicar esta orden</string>
 </resources>
