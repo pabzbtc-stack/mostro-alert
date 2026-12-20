@@ -257,17 +257,11 @@ class FilterForm(
     /** Lista de una sola moneda, con su bandera. */
     private fun pickCurrencies() = withKnown {
         val options = Currencies.ordered(COMMON_CURRENCIES + prefs.knownCurrencies)
-        val current = options.indexOf(currencies)
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.currency)
-            .setSingleChoiceItems(options.map { Currencies.labelWithIcon(activity, it, text(R.id.currencies).textSize) }.toTypedArray(), current) { d, i ->
-                currencies = options[i]
-                showPicks()
-                d.dismiss()
-            }
-            .setNeutralButton(R.string.all_f) { _, _ -> currencies = ""; showPicks() }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        CurrencyWheel.pick(activity, R.string.currency, options, currencies,
+            neutral = R.string.all_f to { currencies = ""; showPicks() }) { c ->
+            currencies = c
+            showPicks()
+        }
     }
 
     /**

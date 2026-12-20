@@ -104,7 +104,11 @@ class WheelPicker(
             text.textSize = (16 + 8 * k) * d * scale
             text.color = colorOf(min + i)
             text.alpha = (60 + 195 * k).toInt()
-            canvas.drawText(label(min + i), width / 2f, y - (text.descent() + text.ascent()) / 2, text)
+            val s = label(min + i)
+            // Si el texto no cabe, se reduce para que entre entero.
+            val w = text.measureText(s)
+            if (w > width * 0.94f) text.textSize = text.textSize * width * 0.94f / w
+            canvas.drawText(s, width / 2f, y - (text.descent() + text.ascent()) / 2, text)
         }
     }
 }

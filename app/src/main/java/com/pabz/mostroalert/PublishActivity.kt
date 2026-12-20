@@ -195,14 +195,9 @@ class PublishActivity : BaseActivity() {
 
     private fun pickCurrency() {
         val options = Currencies.ordered(prices.keys.filter { it != "BTC" } + FilterForm.COMMON_CURRENCIES)
-        val size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
-        AlertDialog.Builder(this)
-            .setTitle(R.string.currency)
-            .setItems(options.map { Currencies.labelWithIcon(this, it, size) }.toTypedArray()) { _, i ->
-                currency = options[i]; prefs.setRaw("po_cur", currency); showCurrencyInfo()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        CurrencyWheel.pick(this, R.string.currency, options, currency) { c ->
+            currency = c; prefs.setRaw("po_cur", currency); showCurrencyInfo()
+        }
     }
 
     // ---------- Paso 3: importe ----------

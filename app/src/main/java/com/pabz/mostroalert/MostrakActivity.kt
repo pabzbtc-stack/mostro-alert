@@ -501,19 +501,10 @@ class MostrakActivity : BaseActivity() {
         val available = prices.keys.filter { it != "BTC" }
         val options = Currencies.ordered(available)
         if (options.isEmpty()) return
-        val size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
-        AlertDialog.Builder(this)
-            .setTitle(R.string.mk_summary_currency)
-            .setSingleChoiceItems(
-                options.map { Currencies.labelWithIcon(this, it, size) }.toTypedArray(),
-                options.indexOf(prefs.mostrakCurrency)
-            ) { d, i ->
-                prefs.mostrakCurrency = options[i]
-                refresh()
-                d.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        CurrencyWheel.pick(this, R.string.mk_summary_currency, options, prefs.mostrakCurrency) { c ->
+            prefs.mostrakCurrency = c
+            refresh()
+        }
     }
 
     /** Ventana con todos los detalles de una operación y la opción de borrarla. */

@@ -227,20 +227,11 @@ class MainActivity : BaseActivity() {
         val available = rates?.prices?.keys ?: emptySet()
         val options = Currencies.ordered(available)
         if (options.isEmpty()) return
-        val size = android.util.TypedValue.applyDimension(
-            android.util.TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
-        AlertDialog.Builder(this)
-            .setTitle(R.string.price_currency)
-            .setSingleChoiceItems(
-                options.map { Currencies.labelWithIcon(this, it, size) }.toTypedArray(),
-                options.indexOf(if (second) prefs.priceCurrency2 else prefs.priceCurrency)
-            ) { d, i ->
-                if (second) prefs.priceCurrency2 = options[i] else prefs.priceCurrency = options[i]
-                showPrice()
-                d.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        CurrencyWheel.pick(this, R.string.price_currency, options,
+            if (second) prefs.priceCurrency2 else prefs.priceCurrency) { c ->
+            if (second) prefs.priceCurrency2 = c else prefs.priceCurrency = c
+            showPrice()
+        }
     }
 
     private fun search(): Job {
