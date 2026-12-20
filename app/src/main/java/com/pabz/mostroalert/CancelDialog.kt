@@ -67,6 +67,8 @@ object CancelDialog {
                 addView(column(R.string.cp_hours, hours), LinearLayout.LayoutParams(0, -2, 1f))
                 addView(column(R.string.cp_minutes, mins), LinearLayout.LayoutParams(0, -2, 1f))
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            // El texto va al final de la casilla, alineado con el de la derecha.
+            addView(View(a), LinearLayout.LayoutParams(-1, 0, 1f))
             addView(timeText, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
         val priceText = small()
@@ -74,6 +76,7 @@ object CancelDialog {
             addView(header(R.string.cp_price_title))
             addView(column(R.string.cp_if_up, up), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
             addView(column(R.string.cp_if_down, down), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
+            addView(View(a), LinearLayout.LayoutParams(-1, 0, 1f))
             addView(priceText, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
         val summary = small(size = 14f, color = a.getColor(R.color.text)).apply {
@@ -112,7 +115,7 @@ object CancelDialog {
                 if (downP != null) add(a.str(R.string.cp_sum_down, downP))
             }
             summary.text = if (parts.isEmpty()) a.str(if (old != null) R.string.cp_sum_remove else R.string.cp_sum_none)
-                else a.str(R.string.cp_sum, o.amountWithCurrency, parts.joinToString(a.str(R.string.cp_or)))
+                else a.str(R.string.cp_sum, o.amountWithCurrency, parts.joinToString(", " + a.str(R.string.cp_or) + " "))
         }
         listOf(hours, mins, up, down).forEach { it.onChange = { refresh() } }
         refresh()
