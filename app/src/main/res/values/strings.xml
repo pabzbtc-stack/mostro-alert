@@ -546,4 +546,5 @@
     <string name="ri_free">libre y gratuito</string>
     <string name="ri_countries">Países</string>
     <string name="ri_web">Normas</string>
+    <string name="special_gone">La orden de la notificación ya no está disponible: alguien la ha tomado o se ha cancelado.</string>
 </resources>

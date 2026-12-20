@@ -263,8 +263,21 @@ object OrderViews {
     }
 
     /** Ordena y pinta una lista de órdenes; devuelve el texto de resumen. */
-    fun fill(activity: Activity, list: LinearLayout, orders: List<Order>, relays: List<String>) {
+    fun fill(activity: Activity, list: LinearLayout, orders: List<Order>, relays: List<String>, special: List<Order> = emptyList()) {
         list.removeAllViews()
+        // Primero las órdenes abiertas desde una notificación, con borde naranja; luego el resto.
+        val specialKeys = special.map { it.key }.toSet()
+        for (o in special) {
+            val v = card(activity, list, o, relays)
+            v.setBackgroundResource(R.drawable.card_special_bg)
+            val sc = gainPct(activity, o) ?: if (o.type == "buy") o.premium else -o.premium
+            val canOpen = Checker.canOpenInMostro(activity, o, relays)
+            list.addView(Swipe.wrap(v,
+                onHold = { showDetails(activity, o, relays) },
+                onRight = if (canOpen) { reset -> confirmOpen(activity, o, relays, reset) } else null,
+                rightIcon = moodIcon(sc), rightTinted = false))
+        }
+        @Suppress("NAME_SHADOWING") val orders = orders.filter { it.key !in specialKeys }
         // Una sola lista, de más a menos conveniente según el porcentaje de arriba a la derecha.
         // Sin precio para calcularlo, se usa la prima.
         val score = orders.associate { o ->
@@ -289,6 +302,8 @@ object OrderViews {
             .setMessage(activity.str(R.string.open_in_mostro_q, o.actionText(activity), o.amountWithCurrency))
             .setPositiveButton(R.string.open_in_mostro) { _, _ ->
                 reset()
+                // Al tomarla, deja de ser especial (la próxima vez sale como una orden normal).
+                MainActivity.specials.remove(o.key)
                 activity.startActivity(Checker.mostroIntent(o, relays))
             }
             .setNegativeButton(R.string.cancel) { _, _ -> reset() }

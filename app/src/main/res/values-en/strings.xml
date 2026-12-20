@@ -546,4 +546,5 @@
     <string name="ri_free">open and free</string>
     <string name="ri_countries">Countries</string>
     <string name="ri_web">Policy</string>
+    <string name="special_gone">The order from the notification is no longer available: someone took it or it was cancelled.</string>
 </resources>

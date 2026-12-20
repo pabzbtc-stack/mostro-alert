@@ -49,6 +49,33 @@ class MainActivity : BaseActivity() {
             prefs.searchSpec = form.read()
             startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_FROM_SEARCH, true))
         }
+        openSpecial(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openSpecial(intent)
+    }
+
+    /** Llegada desde la notificación de una orden: se destaca y se busca de nuevo. */
+    private fun openSpecial(i: Intent?) {
+        val key = i?.getStringExtra(EXTRA_SPECIAL) ?: return
+        i.removeExtra(EXTRA_SPECIAL)
+        specials.add(key)
+        search()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // Al cerrar la app las órdenes especiales vuelven a ser normales.
+        if (isFinishing && !isChangingConfigurations) specials.clear()
+    }
+
+    companion object {
+        const val EXTRA_SPECIAL = "special_order"
+        /** Órdenes abiertas desde una notificación (pubkey:id): van primero y con borde naranja. */
+        val specials = LinkedHashSet<String>()
     }
 
     /** Título centrado y logo de la app a la izquierda, que abre las alarmas. */
@@ -231,9 +258,16 @@ class MainActivity : BaseActivity() {
             prefs.remember(res.orders)
             val f = spec.toFilters(prefs.effectiveTrusted)
             val matching = res.orders.filter { f.matches(it) { o -> OrderViews.score(this@MainActivity, o) } }
+            // Las órdenes especiales se muestran siempre, con cualquier filtro. Si ya no está pendiente, se avisa.
+            val gone = specials.filter { k -> res.orders.none { it.key == k } }
+            if (gone.isNotEmpty() && res.okRelays > 0) {
+                specials.removeAll(gone.toSet())
+                android.widget.Toast.makeText(this@MainActivity, R.string.special_gone, android.widget.Toast.LENGTH_LONG).show()
+            }
+            val special = res.orders.filter { it.key in specials }
             summary.text = str(R.string.search_result, matching.size, res.orders.size, res.okRelays, prefs.relays.size)
-            withContext(Dispatchers.IO) { prefs.refreshFees(matching.map { it.pubkey }) }
-            OrderViews.fill(this@MainActivity, list, matching, prefs.relays)
+            withContext(Dispatchers.IO) { prefs.refreshFees((matching + special).map { it.pubkey }) }
+            OrderViews.fill(this@MainActivity, list, matching, prefs.relays, special)
             searching = false
             findViewById<View>(R.id.pullHint).visibility = View.VISIBLE
         }

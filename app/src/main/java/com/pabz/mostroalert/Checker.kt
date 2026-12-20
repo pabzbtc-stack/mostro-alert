@@ -155,8 +155,10 @@ object Checker {
         )
         val openApp = PendingIntent.getActivity(
             context, id + 1,
+            // Abre Mostrack con esta orden destacada la primera de la lista.
             Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                .putExtra(MainActivity.EXTRA_SPECIAL, o.key)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val hasMostro = canOpenInMostro(context, o, relays)
@@ -179,7 +181,7 @@ object Checker {
             .setContentTitle(title)
             .setContentText("${o.methods.joinToString(", ")} · ${o.node}")
             .setStyle(NotificationCompat.BigTextStyle().bigText(details))
-            .setContentIntent(if (hasMostro) openMostro else openApp)
+            .setContentIntent(openApp)
             .addAction(0, context.str(R.string.open_in_mostro), openMostro)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
