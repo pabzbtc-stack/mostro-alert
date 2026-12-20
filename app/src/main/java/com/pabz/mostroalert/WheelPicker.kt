@@ -21,10 +21,13 @@ class WheelPicker(
     start: Int,
     private val label: (Int) -> String,
     private val colorOf: (Int) -> Int,
+    /** Alto de cada fila (dp) y filas visibles: más pequeños para ruedas compactas. */
+    rowDp: Int = 44,
+    private val visible: Int = 5,
 ) : View(c) {
     private val d = c.resources.displayMetrics.density
-    private val rowH = 44 * d
-    private val visible = 5
+    private val rowH = rowDp * d
+    private val scale = rowDp / 44f
     /** Desplazamiento en píxeles: 0 = el valor [min] en el centro. */
     private var offset = (start.coerceIn(min, max) - min) * rowH
     private val scroller = OverScroller(c)
@@ -97,7 +100,7 @@ class WheelPicker(
             val dist = i - center
             val y = cy + dist * rowH
             val k = (1 - abs(dist) / (visible / 2f + 0.5f)).coerceIn(0f, 1f)
-            text.textSize = (16 + 8 * k) * d
+            text.textSize = (16 + 8 * k) * d * scale
             text.color = colorOf(min + i)
             text.alpha = (60 + 195 * k).toInt()
             canvas.drawText(label(min + i), width / 2f, y - (text.descent() + text.ascent()) / 2, text)

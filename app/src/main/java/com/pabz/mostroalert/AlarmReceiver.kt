@@ -17,10 +17,12 @@ class AlarmReceiver : BroadcastReceiver() {
         val result = goAsync()
         val wl = app.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mostroalert:check")
-        wl.acquire(30_000)
+        // Cancelar una orden en Mostro tarda más que una búsqueda: se da más margen si hay alguna programada.
+        val budget = if (Prefs(app).hasCancelPlans) 40_000L else 9_500L
+        wl.acquire(budget + 20_000)
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                withTimeoutOrNull(9_500) { Checker.run(app) }
+                withTimeoutOrNull(budget) { Checker.run(app) }
             } catch (_: Exception) {
             } finally {
                 if (wl.isHeld) wl.release()

@@ -114,6 +114,7 @@ class MyOrdersActivity : BaseActivity() {
                 str(R.string.po_err_other, e.message ?: "?")
             }
             if (err == null) {
+                CancelPlans.remove(this@MyOrdersActivity, o.id)
                 android.widget.Toast.makeText(this@MyOrdersActivity, R.string.my_canceled, android.widget.Toast.LENGTH_LONG).show()
                 load(scan = false)
             } else {
@@ -131,11 +132,23 @@ class MyOrdersActivity : BaseActivity() {
             // quien la creó, así que se invierte el tipo: tu orden de compra se ve como «Comprar BTC».
             // (Solo para mostrarla: el id, el nodo y la cancelación son los mismos.)
             val o = raw.copy(type = if (raw.type == "buy") "sell" else "buy")
-            // Deslizar a la izquierda para cancelar la orden en Mostro (con confirmación).
+            // Deslizar a la izquierda para cancelar la orden en Mostro (con confirmación);
+            // a la derecha, para programar su cancelación (por tiempo y/o precio).
             val card = OrderViews.card(this, list, o, prefs.relays)
+            CancelPlans.get(this, o.id)?.let { plan ->
+                (card as? LinearLayout)?.addView(TextView(this).apply {
+                    text = CancelPlans.cardText(this@MyOrdersActivity, plan)
+                    textSize = 13f; setTextColor(Swipe.ORANGE)
+                    setPadding(0, (8 * resources.displayMetrics.density).toInt(), 0, 0)
+                })
+            }
             list.addView(Swipe.wrap(card, onHold = { OrderViews.showDetails(this, o, prefs.relays) },
-                onLeft = { reset -> confirmCancel(o, reset) }))
+                onLeft = { reset -> confirmCancel(o, reset) },
+                onRight = { reset -> CancelDialog.show(this, o) { reset(); show(res, final) } },
+                rightIcon = R.drawable.ic_clock_white, rightColor = Swipe.ORANGE))
         }
+        // Las cancelaciones programadas de órdenes que ya no están pendientes se olvidan.
+        if (final && ok > 0) CancelPlans.keepOnly(this, orders.map { it.id }.toSet())
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
         findViewById<TextView>(R.id.status).text = when {
             !final -> str(R.string.my_scanning)

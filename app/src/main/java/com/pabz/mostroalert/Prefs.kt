@@ -210,7 +210,15 @@ class Prefs(context: Context) {
 
     /** La app solo trabaja en segundo plano si hay alertas activas y la frecuencia no es "No buscar" (0). */
     val shouldRun: Boolean
-        get() = hasActiveAlarms && intervalMinutes > 0
+        get() = (hasActiveAlarms && intervalMinutes > 0) || hasCancelPlans
+
+    /** Hay órdenes publicadas con cancelación programada: se revisan aunque no haya alertas. */
+    val hasCancelPlans: Boolean
+        get() = (raw("cancel_plans") ?: "[]") != "[]"
+
+    /** Minutos entre revisiones; con «No buscar» y cancelaciones pendientes, cada 15 min. */
+    val effectiveInterval: Int
+        get() = if (intervalMinutes > 0) intervalMinutes else 15
 
     fun saveAlarm(a: Alarm) {
         val list = alarms.toMutableList()

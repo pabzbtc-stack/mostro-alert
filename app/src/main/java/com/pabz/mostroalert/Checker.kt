@@ -16,7 +16,7 @@ import java.util.Date
 
 object Checker {
     private const val MOSTRAK_EVERY_MS = 12 * 60 * 60 * 1000L
-    private const val CHANNEL = "orders_silent"
+    const val CHANNEL = "orders_silent"
     private const val OLD_CHANNEL = "orders"
     private const val KEEP_SEEN_SECONDS = 3 * 24 * 3600L
 
@@ -36,7 +36,11 @@ object Checker {
         }
         prefs.remember(res.orders)
 
-        val alarms = prefs.alarms.filter { it.enabled }.map { it to it.spec.toFilters(prefs.effectiveTrusted) }
+        // Cancelaciones programadas de tus órdenes publicadas (tiempo y/o precio).
+        try { CancelPlans.process(context, res.orders) } catch (_: Exception) { }
+
+        // Con «No buscar» solo se revisan las cancelaciones programadas, no las alertas.
+        val alarms = prefs.alarms.filter { it.enabled && prefs.intervalMinutes > 0 }.map { it to it.spec.toFilters(prefs.effectiveTrusted) }
         var wantSound = false
         var wantVibrate = false
         val now = System.currentTimeMillis() / 1000

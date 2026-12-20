@@ -20,7 +20,12 @@ object Scheduler {
         val prefs = Prefs(context)
         if (!prefs.shouldRun) { cancel(context); return }
         val am = context.getSystemService(AlarmManager::class.java)
-        val at = SystemClock.elapsedRealtime() + (delayMs ?: (prefs.intervalMinutes * 60_000L))
+        var wait = delayMs ?: (prefs.effectiveInterval * 60_000L)
+        // Si una cancelación programada vence antes de la próxima revisión, se revisa justo entonces.
+        CancelPlans.nextDeadline(context)?.let { dl ->
+            wait = minOf(wait, (dl - System.currentTimeMillis() + 3_000L).coerceAtLeast(5_000L))
+        }
+        val at = SystemClock.elapsedRealtime() + wait
         val canExact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
         if (canExact) {
             am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pending(context))
