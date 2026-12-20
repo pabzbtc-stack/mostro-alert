@@ -47,9 +47,18 @@ object Checker {
         prefs.seen = seen
         prefs.initialized = true
 
+        // Si alguna alarma filtra por % de beneficio, se actualiza antes el precio de BTC.
+        if (fresh.isNotEmpty() && alarms.any { it.second.usesGain }) {
+            try {
+                NostrClient.fetchRates(prefs.relays, 4000)?.let { r ->
+                    prefs.ratesCache = org.json.JSONObject().put("prices", org.json.JSONObject(r.prices as Map<*, *>))
+                        .put("at", r.updatedAt).toString()
+                }
+            } catch (_: Exception) { }
+        }
         var sent = 0
         for (o in fresh.sortedBy { it.createdAt }) {
-            val matched = alarms.filter { (_, f) -> f.matches(o) }.map { it.first }
+            val matched = alarms.filter { (_, f) -> f.matches(o) { x -> OrderViews.score(context, x) } }.map { it.first }
             if (matched.isEmpty()) continue
             val notifying = matched.filter { it.notify }
             if (notifying.isNotEmpty() && sent < 15) notifyOrder(context, o, notifying.map { it.name }, prefs.relays)

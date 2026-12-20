@@ -230,7 +230,7 @@ class MainActivity : BaseActivity() {
             val res = withContext(Dispatchers.IO) { NostrClient.fetchPending(prefs.relays) }
             prefs.remember(res.orders)
             val f = spec.toFilters(prefs.effectiveTrusted)
-            val matching = res.orders.filter { f.matches(it) }
+            val matching = res.orders.filter { f.matches(it) { o -> OrderViews.score(this, o) } }
             summary.text = str(R.string.search_result, matching.size, res.orders.size, res.okRelays, prefs.relays.size)
             withContext(Dispatchers.IO) { prefs.refreshFees(matching.map { it.pubkey }) }
             OrderViews.fill(this@MainActivity, list, matching, prefs.relays)

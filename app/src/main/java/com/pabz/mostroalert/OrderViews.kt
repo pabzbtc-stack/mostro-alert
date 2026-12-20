@@ -155,7 +155,11 @@ object OrderViews {
      * Compras: valor de los sats que recibes frente a lo que pagas.
      * Ventas: lo que recibes frente al valor de los sats que envías.
      */
-    fun gainPct(a: Activity, o: Order): Double? {
+    /** % de beneficio para ordenar y filtrar; sin precio para calcularlo, se usa la prima. */
+    fun score(c: android.content.Context, o: Order): Double =
+        gainPct(c, o) ?: if (o.type == "buy") o.premium else -o.premium
+
+    fun gainPct(a: android.content.Context, o: Order): Double? {
         val prefs = Prefs(a)
         val price = if (o.currency == "BTC") 1e8 else prefs.cachedPrices[o.currency] ?: return null
         if (price <= 0 || o.faMax <= 0) return null

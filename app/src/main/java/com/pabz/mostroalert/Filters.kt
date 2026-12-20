@@ -6,6 +6,8 @@ data class Filters(
     val currencies: Set<String> = emptySet(),
     val minPremium: Double? = null,
     val maxPremium: Double? = null,
+    val minGain: Double? = null,            // % de beneficio para quien toma la orden
+    val maxGain: Double? = null,
     val minAmount: Double? = null,
     val maxAmount: Double? = null,
     val methods: List<String> = emptyList(),    // palabras clave de los métodos habituales elegidos
@@ -14,11 +16,19 @@ data class Filters(
     val methodsAll: Boolean = true,          // true = cualquier método; false + listas vacías = ninguno
     val nodesAll: Boolean = true,            // true = cualquier nodo; false + lista vacía = ninguno
 ) {
-    fun matches(o: Order): Boolean {
+    val usesGain get() = minGain != null || maxGain != null
+
+    /** [gain]: % de beneficio de la orden para quien la toma (ver OrderViews.score). */
+    fun matches(o: Order, gain: (Order) -> Double? = { null }): Boolean {
         if (type.isNotEmpty() && o.type != type) return false
         if (currencies.isNotEmpty() && o.currency !in currencies) return false
         if (minPremium != null && o.premium < minPremium) return false
         if (maxPremium != null && o.premium > maxPremium) return false
+        if (usesGain) {
+            val g = gain(o) ?: return false
+            if (minGain != null && g < minGain) return false
+            if (maxGain != null && g > maxGain) return false
+        }
         // El rango de la orden debe solaparse con el rango buscado.
         if (minAmount != null && o.faMax < minAmount) return false
         if (maxAmount != null && o.faMin > maxAmount) return false

@@ -26,7 +26,7 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
         <LinearLayout style="@style/Half" android:orientation="vertical">
-            <TextView style="@style/Label" android:text="@string/lbl_premium" />
+            <TextView style="@style/Label" android:text="@string/lbl_gain" />
             <TextView android:id="@+id/premium" style="@style/Box" />
         </LinearLayout>
         <LinearLayout style="@style/Half" android:layout_marginStart="6dp" android:orientation="vertical">

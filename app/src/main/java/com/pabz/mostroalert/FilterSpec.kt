@@ -10,8 +10,10 @@ import java.util.UUID
 data class FilterSpec(
     val type: String = "sell",      // "", "sell" (venden BTC) o "buy" (compran BTC); por defecto, Comprar BTC
     val currencies: String = "",
-    val minPremium: String = "",
+    val minPremium: String = "",    // antiguo filtro por prima: ya no se muestra ni se aplica
     val maxPremium: String = "",
+    val minGain: String = "",       // % de beneficio para quien toma la orden (el de la esquina de cada tarjeta)
+    val maxGain: String = "",
     val minAmount: String = "",
     val maxAmount: String = "",
     val methods: String = "",       // métodos habituales (ver PaymentMethods); ALL = todos; vacío = ninguno (por defecto)
@@ -26,8 +28,8 @@ data class FilterSpec(
     fun toFilters(trusted: Set<String>) = Filters(
         type = type,
         currencies = split(currencies).map { it.uppercase() }.toSet(),
-        minPremium = minPremium.num(),
-        maxPremium = maxPremium.num(),
+        minGain = minGain.num(),
+        maxGain = maxGain.num(),
         minAmount = minAmount.num(),
         maxAmount = maxAmount.num(),
         methods = if (methodsAll) emptyList() else PaymentMethods.keywords(split(methods)),
@@ -45,8 +47,8 @@ data class FilterSpec(
         if (minAmount.isNotBlank() || maxAmount.isNotBlank()) {
             parts += c.str(R.string.s_amount, minAmount.ifBlank { "0" }, maxAmount.ifBlank { "∞" })
         }
-        if (minPremium.isNotBlank() || maxPremium.isNotBlank()) {
-            parts += c.str(R.string.s_premium, minPremium.ifBlank { "−∞" }, maxPremium.ifBlank { "∞" })
+        if (minGain.isNotBlank() || maxGain.isNotBlank()) {
+            parts += c.str(R.string.s_gain, minGain.ifBlank { "−∞" }, maxGain.ifBlank { "∞" })
         }
         if (!methodsAll) {
             val pm = split(methods).map { PaymentMethods.label(c, it) } + split(methodsOther)
@@ -64,6 +66,7 @@ data class FilterSpec(
     fun toJson(): JSONObject = JSONObject().put("v", 2)
         .put("type", type).put("currencies", currencies)
         .put("minPremium", minPremium).put("maxPremium", maxPremium)
+        .put("minGain", minGain).put("maxGain", maxGain)
         .put("minAmount", minAmount).put("maxAmount", maxAmount)
         .put("methods", methods).put("methodsOther", methodsOther).put("nodes", nodes)
 
@@ -88,6 +91,7 @@ data class FilterSpec(
             return FilterSpec(
                 type = o.optString("type"), currencies = o.optString("currencies"),
                 minPremium = o.optString("minPremium"), maxPremium = o.optString("maxPremium"),
+                minGain = o.optString("minGain"), maxGain = o.optString("maxGain"),
                 minAmount = o.optString("minAmount"), maxAmount = o.optString("maxAmount"),
                 methods = if (methodsAll) ALL else methods,
                 methodsOther = if (methodsAll) "" else methodsOther,

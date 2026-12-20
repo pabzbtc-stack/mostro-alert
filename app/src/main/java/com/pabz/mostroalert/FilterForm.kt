@@ -68,8 +68,8 @@ class FilterForm(
         methods = spec.methods
         methodsOther = spec.methodsOther
         nodes = spec.nodes
-        minPrem = spec.minPremium
-        maxPrem = spec.maxPremium
+        minPrem = spec.minGain
+        maxPrem = spec.maxGain
         minAmt = spec.minAmount
         maxAmt = spec.maxAmount
         showPicks()
@@ -81,8 +81,10 @@ class FilterForm(
             root.findViewById<CheckBox>(R.id.typeBuy).isChecked
         ),
         currencies = currencies,
-        minPremium = minPrem,
-        maxPremium = maxPrem,
+        minPremium = "",
+        maxPremium = "",
+        minGain = minPrem,
+        maxGain = maxPrem,
         minAmount = minAmt,
         maxAmount = maxAmt,
         methods = methods,
@@ -220,7 +222,7 @@ class FilterForm(
         val type = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
         val minF = field(R.string.min_f, type).apply { setText(minPrem) }
         val maxF = field(R.string.max_f, type).apply { setText(maxPrem) }
-        rangeDialog(R.string.lbl_premium_t, minF, maxF,
+        rangeDialog(R.string.lbl_gain_t, minF, maxF,
             onDone = {
                 minPrem = minF.text.toString().trim().replace(',', '.')
                 maxPrem = maxF.text.toString().trim().replace(',', '.')
