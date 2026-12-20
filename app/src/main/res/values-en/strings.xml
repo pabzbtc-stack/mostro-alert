@@ -523,4 +523,27 @@
     <string name="tile_gain">Profit</string>
     <string name="tile_methods">Payment</string>
     <string name="tile_nodes">Nodes</string>
+    <string name="relays_options">Relay options</string>
+    <string name="reset_relays_q">The list will go back to the default relays and the ones you added will be removed. Continue?</string>
+    <string name="reset_relays_ok">Restore</string>
+    <string name="ri_state">Status</string>
+    <string name="ri_url">Address</string>
+    <string name="ri_default">Default</string>
+    <string name="ri_default_yes">yes, can\'t be removed</string>
+    <string name="ri_info">Information</string>
+    <string name="ri_no_info">the relay doesn\'t publish information (NIP-11) or doesn\'t answer.</string>
+    <string name="ri_name">Name</string>
+    <string name="ri_desc">Description</string>
+    <string name="ri_software">Software</string>
+    <string name="ri_nips">NIPs</string>
+    <string name="ri_contact">Contact</string>
+    <string name="ri_pubkey">Public key</string>
+    <string name="ri_limits">Access</string>
+    <string name="ri_paid">paid</string>
+    <string name="ri_auth">requires authentication</string>
+    <string name="ri_max_msg">messages up to %1$d KB</string>
+    <string name="ri_max_subs">max %1$d subscriptions</string>
+    <string name="ri_free">open and free</string>
+    <string name="ri_countries">Countries</string>
+    <string name="ri_web">Policy</string>
 </resources>

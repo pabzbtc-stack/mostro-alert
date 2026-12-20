@@ -523,4 +523,27 @@
     <string name="tile_gain">Beneficio</string>
     <string name="tile_methods">Pago</string>
     <string name="tile_nodes">Nodos</string>
+    <string name="relays_options">Opciones de relays</string>
+    <string name="reset_relays_q">Se volverá a la lista de relays de fábrica y se quitarán los que añadiste. ¿Continuar?</string>
+    <string name="reset_relays_ok">Restaurar</string>
+    <string name="ri_state">Estado</string>
+    <string name="ri_url">Dirección</string>
+    <string name="ri_default">Predeterminado</string>
+    <string name="ri_default_yes">sí, no se puede quitar</string>
+    <string name="ri_info">Información</string>
+    <string name="ri_no_info">el relay no publica información (NIP-11) o no responde.</string>
+    <string name="ri_name">Nombre</string>
+    <string name="ri_desc">Descripción</string>
+    <string name="ri_software">Software</string>
+    <string name="ri_nips">NIPs</string>
+    <string name="ri_contact">Contacto</string>
+    <string name="ri_pubkey">Clave pública</string>
+    <string name="ri_limits">Acceso</string>
+    <string name="ri_paid">de pago</string>
+    <string name="ri_auth">pide autenticación</string>
+    <string name="ri_max_msg">mensajes hasta %1$d KB</string>
+    <string name="ri_max_subs">máx. %1$d suscripciones</string>
+    <string name="ri_free">libre y gratuito</string>
+    <string name="ri_countries">Países</string>
+    <string name="ri_web">Normas</string>
 </resources>

@@ -21,6 +21,13 @@ object NostrClient {
         .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
+    /** Información pública del relay (NIP-11): nombre, descripción, software, NIPs, límites… */
+    fun relayInfo(url: String): JSONObject? = try {
+        val httpUrl = url.replaceFirst("wss://", "https://").replaceFirst("ws://", "http://")
+        val req = okhttp3.Request.Builder().url(httpUrl).header("Accept", "application/nostr+json").build()
+        http.newCall(req).execute().use { r -> if (r.isSuccessful) JSONObject(r.body?.string() ?: "") else null }
+    } catch (_: Exception) { null }
+
     private val ordersFilter: JSONObject
         get() = JSONObject()
             .put("kinds", JSONArray().put(38383))
