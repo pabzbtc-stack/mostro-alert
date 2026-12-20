@@ -127,9 +127,10 @@ object CancelDialog {
         val ok = square(R.drawable.btn_buy, R.drawable.ic_check_white, R.string.cp_accept)
         val no = square(R.drawable.btn_sell, R.drawable.ic_close_white, R.string.cancel)
         val buttons = LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            addView(ok, LinearLayout.LayoutParams(dp(64), dp(64)).apply { marginEnd = dp(28) })
-            addView(no, LinearLayout.LayoutParams(dp(64), dp(64)))
+            // A la derecha: cancelar y, en la esquina, aceptar.
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            addView(no, LinearLayout.LayoutParams(dp(64), dp(64)).apply { marginEnd = dp(14) })
+            addView(ok, LinearLayout.LayoutParams(dp(64), dp(64)))
         }
 
         val content = LinearLayout(a).apply {
