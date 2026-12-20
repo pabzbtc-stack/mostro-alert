@@ -76,6 +76,8 @@ open NodesActivity 8
 shot 15_nodos
 open FrequencyActivity
 shot 16_frecuencia
+open ModeActivity
+shot 18_modo
 open SoundActivity
 shot 17_sonido
 ls -la shots

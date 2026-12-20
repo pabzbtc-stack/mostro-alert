@@ -6,15 +6,8 @@
         android:paddingBottom="24dp">
         <LinearLayout style="@style/Card">
             <TextView style="@style/SectionTitle" android:text="@string/sec_appearance" />
-            <RadioGroup android:id="@+id/options" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="8dp">
-                <RadioButton android:id="@+id/modeLight" android:layout_width="match_parent"
-                    android:layout_height="48dp" android:text="@string/mode_light" android:textColor="@color/text" android:textSize="16sp" />
-                <RadioButton android:id="@+id/modeDark" android:layout_width="match_parent"
-                    android:layout_height="48dp" android:text="@string/mode_dark" android:textColor="@color/text" android:textSize="16sp" />
-                <RadioButton android:id="@+id/modeSystem" android:layout_width="match_parent"
-                    android:layout_height="48dp" android:text="@string/mode_system" android:textColor="@color/text" android:textSize="16sp" />
-            </RadioGroup>
+            <FrameLayout android:id="@+id/wheel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
