@@ -36,4 +36,8 @@ object Localizer {
     fun signature(context: Context): String = Prefs(context).let { "${it.language}/${it.themeMode}" }
 }
 
-fun Context.str(id: Int, vararg args: Any): String = getString(id, *args)
+/**
+ * Texto traducido. Sin argumentos no se formatea: un "%" suelto (p. ej. "el % de la esquina")
+ * haría fallar a String.format y cerraría la app.
+ */
+fun Context.str(id: Int, vararg args: Any): String = if (args.isEmpty()) getString(id) else getString(id, *args)
