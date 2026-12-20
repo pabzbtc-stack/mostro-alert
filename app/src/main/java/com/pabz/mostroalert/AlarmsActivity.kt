@@ -80,7 +80,12 @@ class AlarmsActivity : BaseActivity() {
                     .show()
             }
             list.addView(Swipe.wrap(v,
-                onTap = { startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_ID, a.id)) },
+                // Deslizar a la derecha (caja naranja con engranaje) abre la configuración de la alerta.
+                onRight = { reset ->
+                    reset()
+                    startActivity(Intent(this, AlarmEditActivity::class.java).putExtra(AlarmEditActivity.EXTRA_ID, a.id))
+                },
+                rightIcon = R.drawable.ic_settings, rightColor = Swipe.ORANGE,
                 onHold = { confirmDelete {} },
                 onLeft = { reset -> confirmDelete(reset) }))
         }
