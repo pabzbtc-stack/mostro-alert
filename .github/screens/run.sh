@@ -1,0 +1,77 @@
+#!/bin/bash
+# Recorre las pantallas principales de la app en el emulador y guarda capturas en shots/.
+set -x
+P=com.pabz.mostroalert
+mkdir -p shots
+adb root; sleep 4; adb wait-for-device
+# Español y modo oscuro del sistema.
+adb shell "setprop persist.sys.locale es-ES; setprop ctl.restart zygote"
+sleep 5; adb wait-for-device
+until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
+sleep 8
+adb shell cmd uimode night yes
+adb install -r MostroAlert.apk
+
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+# Centro y extremos de una vista por su id: imprime "x1 y1 x2 y2".
+bounds() {
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+  adb shell cat /sdcard/u.xml > /tmp/u.xml
+  python3 - "$1" <<'PY'
+import re,sys
+s=open('/tmp/u.xml').read()
+m=re.search(r'resource-id="com.pabz.mostroalert:id/%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'%sys.argv[1], s)
+print(*m.groups() if m else "")
+PY
+}
+swipe_right() { read x1 y1 x2 y2 <<<"$(bounds "$1")"; [ -n "$x1" ] || return; y=$(( (y1+y2)/2 )); adb shell input swipe $((x1+30)) $y $((x2-40)) $y 350; }
+swipe_left()  { read x1 y1 x2 y2 <<<"$(bounds "$1")"; [ -n "$x1" ] || return; y=$(( (y1+y2)/2 )); adb shell input swipe $((x2-30)) $y $((x1+40)) $y 350; }
+hold() { read x1 y1 x2 y2 <<<"$(bounds "$1")"; [ -n "$x1" ] || return; x=$(( (x1+x2)/2 )); y=$(( (y1+y2)/2 )); adb shell input swipe $x $y $x $y 1200; }
+tap()  { read x1 y1 x2 y2 <<<"$(bounds "$1")"; [ -n "$x1" ] || return; adb shell input tap $(( (x1+x2)/2 )) $(( (y1+y2)/2 )); }
+open() { adb shell am start -n $P/.$1 >/dev/null; sleep ${2:-4}; }
+back() { adb shell input keyevent 4; sleep 2; }
+
+open MainActivity 20
+# Si aparece algún pop up al arrancar (batería, etc.), se cierra.
+shot 00_arranque
+back; open MainActivity 6
+shot 01_inicio
+adb shell input swipe 540 1800 540 700 500; sleep 2
+shot 02_inicio_ordenes
+adb shell input swipe 540 700 540 1800 500; sleep 1
+adb shell input swipe 540 700 540 1800 500; sleep 2
+swipe_left priceBox; sleep 10
+shot 03_grafico
+back
+tap currencies; sleep 2
+shot 04_popup_moneda
+back
+tap premium; sleep 2
+shot 05_popup_beneficio
+back
+
+open AlarmsActivity
+shot 06_alertas
+open AlarmEditActivity
+shot 07_nueva_alerta
+
+open RelaysActivity 12
+shot 08_relays
+swipe_right summaryCard; sleep 2
+shot 09_relays_opciones
+back
+hold url; sleep 5
+shot 10_relay_info
+back
+
+open MyOrdersActivity 6
+shot 11_ordenes_publicadas
+open PublishActivity
+shot 12_publicar
+open MostrakActivity
+shot 13_balance
+open SettingsActivity
+shot 14_ajustes
+open NodesActivity 8
+shot 15_nodos
+ls -la shots
