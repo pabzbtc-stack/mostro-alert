@@ -474,4 +474,5 @@
     <string name="po_act_now">Publish now</string>
     <string name="po_act_schedule">Schedule</string>
     <string name="po_act_save">Save</string>
+    <string name="untrusted_text">This order is from the node “%1$s”, which is not on the mostro.community trusted list.\n\nAnyone can run a Mostro node, and an unknown one could hold funds during a dispute or impersonate another node by copying its name. Only trade with it if you know who runs it. If you trust it, you can mark it in Settings → Nodes.</string>
 </resources>

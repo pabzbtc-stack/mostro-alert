@@ -42,13 +42,15 @@ object OrderViews {
             tradeInfo(activity, o)
 
         val prefs = Prefs(activity)
-        if (o.pubkey in prefs.userTrustedNodes && !prefs.isOfficiallyTrusted(o.pubkey)) {
+        // Aviso en toda orden de un nodo que no está en la lista oficial (confíes en él a mano o no).
+        if (!prefs.isOfficiallyTrusted(o.pubkey)) {
+            val mine = o.pubkey in prefs.userTrustedNodes
             v.findViewById<View>(R.id.userTrustWarn).apply {
                 visibility = View.VISIBLE
                 setOnClickListener {
                     AlertDialog.Builder(activity)
                         .setTitle("⚠️  " + activity.str(R.string.user_trust_title))
-                        .setMessage(activity.str(R.string.user_trust_text, prefs.nodeName(o.pubkey)))
+                        .setMessage(activity.str(if (mine) R.string.user_trust_text else R.string.untrusted_text, prefs.nodeName(o.pubkey)))
                         .setPositiveButton(R.string.understood, null)
                         .show()
                 }

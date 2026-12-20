@@ -474,4 +474,5 @@
     <string name="po_act_now">Publicar ya</string>
     <string name="po_act_schedule">Programar</string>
     <string name="po_act_save">Guardar</string>
+    <string name="untrusted_text">Esta orden es del nodo «%1$s», que no está en la lista de confianza de mostro.community.\n\nCualquiera puede montar un nodo Mostro, y uno desconocido podría retener los fondos en una disputa o hacerse pasar por otro copiando su nombre. Opera con él solo si sabes quién lo gestiona. Si confías en él, puedes marcarlo en Ajustes → Nodos.</string>
 </resources>
