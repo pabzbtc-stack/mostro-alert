@@ -68,10 +68,14 @@ open MyOrdersActivity 6
 shot 11_ordenes_publicadas
 open PublishActivity
 shot 12_publicar
-open MostrakActivity
+open MostrakActivity 6
 shot 13_balance
 open SettingsActivity
 shot 14_ajustes
 open NodesActivity 8
 shot 15_nodos
+open FrequencyActivity
+shot 16_frecuencia
+open SoundActivity
+shot 17_sonido
 ls -la shots

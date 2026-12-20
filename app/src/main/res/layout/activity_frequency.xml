@@ -11,7 +11,7 @@
                 android:background="@drawable/picker_bg" android:padding="10dp"
                 android:textColor="@color/orange" android:textSize="13sp" android:textStyle="bold"
                 android:text="@string/frequency_inactive" android:visibility="gone" />
-            <RadioGroup android:id="@+id/options" android:layout_width="match_parent"
+            <FrameLayout android:id="@+id/wheel" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="10dp" android:textColor="@color/muted" android:textSize="12sp"

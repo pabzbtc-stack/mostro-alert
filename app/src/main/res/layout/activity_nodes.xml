@@ -4,10 +4,10 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp"
         android:paddingBottom="24dp">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:paddingStart="4dp" android:paddingEnd="4dp"
-            android:text="@string/nodes_help" android:textColor="@color/muted" android:textSize="12sp" />
         <LinearLayout android:id="@+id/list" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:paddingStart="4dp" android:paddingEnd="4dp"
+            android:text="@string/nodes_help" android:textColor="@color/muted" android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

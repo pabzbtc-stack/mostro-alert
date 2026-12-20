@@ -1,34 +1,31 @@
 package com.pabz.mostroalert
 
 import android.os.Bundle
-import android.widget.RadioButton
-import android.widget.RadioGroup
+import android.widget.FrameLayout
 
 class FrequencyActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_frequency)
         val prefs = Prefs(this)
-        val group = findViewById<RadioGroup>(R.id.options)
         val current = if (prefs.intervalMinutes == 0) 0 else INTERVALS.firstOrNull { it >= prefs.intervalMinutes } ?: INTERVALS.last()
-        INTERVALS.forEachIndexed { i, minutes ->
-            val rb = RadioButton(this)
-            rb.id = 1000 + i
-            rb.text = label(this, minutes)
-            rb.textSize = 16f
-            rb.setTextColor(getColor(R.color.text))
-            rb.minHeight = (44 * resources.displayMetrics.density).toInt()
-            group.addView(rb)
-            if (minutes == current) rb.isChecked = true
-        }
+        // Rueda para elegir cada cuánto se revisan los relays.
+        val wheel = WheelPicker(this, 0, INTERVALS.lastIndex, INTERVALS.indexOf(current),
+            { i -> label(this, INTERVALS[i]) },
+            { i -> getColor(if (INTERVALS[i] == 0) R.color.muted else R.color.text) })
+        findViewById<FrameLayout>(R.id.wheel).addView(wheel)
         // Sin alertas activas no hay nada que revisar: la frecuencia queda desactivada.
         val active = prefs.hasActiveAlarms
-        for (k in 0 until group.childCount) group.getChildAt(k).isEnabled = active
+        wheel.isEnabled = active
+        wheel.alpha = if (active) 1f else 0.4f
         findViewById<android.widget.TextView>(R.id.inactive).visibility =
             if (active) android.view.View.GONE else android.view.View.VISIBLE
-        group.setOnCheckedChangeListener { _, id ->
-            prefs.intervalMinutes = INTERVALS[id - 1000]
-            Scheduler.sync(this)
+        val save = Runnable { Scheduler.sync(this) }
+        wheel.onChange = { i ->
+            prefs.intervalMinutes = INTERVALS[i]
+            // Se reprograma cuando la rueda se para, no en cada número que pasa.
+            wheel.removeCallbacks(save)
+            wheel.postDelayed(save, 400)
         }
     }
 

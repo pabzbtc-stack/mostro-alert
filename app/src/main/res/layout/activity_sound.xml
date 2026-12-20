@@ -20,12 +20,13 @@
         </LinearLayout>
         <LinearLayout style="@style/Card">
             <TextView style="@style/SectionTitle" android:text="@string/sec_tone" />
-            <RadioGroup android:id="@+id/tones" android:layout_width="match_parent"
+            <FrameLayout android:id="@+id/tones" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:textColor="@color/muted" android:textSize="12sp"
-                android:text="@string/sound_help" />
         </LinearLayout>
-        <Button android:id="@+id/test" style="@style/ButtonSecondary" android:text="@string/sound_test" />
+        <ImageButton android:id="@+id/test" android:layout_width="56dp" android:layout_height="56dp"
+            android:layout_gravity="end" android:layout_marginTop="14dp"
+            android:background="@drawable/btn_primary" android:src="@drawable/ic_t_sound" android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/sound_test" android:tooltipText="@string/sound_test" />
     </LinearLayout>
 </ScrollView>

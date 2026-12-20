@@ -103,7 +103,7 @@ class RelaysActivity : BaseActivity() {
             val info = withContext(Dispatchers.IO) { NostrClient.relayInfo(url) }
             val sb = android.text.SpannableStringBuilder()
             fun line(label: Int, value: String?) {
-                if (value.isNullOrBlank()) return
+                if (value.isNullOrBlank() || value == "null") return
                 if (sb.isNotEmpty()) sb.append("\n")
                 val start = sb.length
                 sb.append(str(label)).append(": ")

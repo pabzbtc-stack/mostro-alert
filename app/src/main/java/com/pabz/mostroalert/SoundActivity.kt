@@ -1,9 +1,6 @@
 package com.pabz.mostroalert
 
 import android.os.Bundle
-import android.widget.Button
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
 
@@ -64,25 +61,20 @@ class SoundActivity : BaseActivity() {
             }
         })
 
-        val group = findViewById<RadioGroup>(R.id.tones)
-        AlertSound.TONES.forEachIndexed { i, (tone, label) ->
-            val rb = RadioButton(this)
-            rb.id = 2000 + i
-            rb.text = str(label)
-            rb.textSize = 16f
-            rb.setTextColor(getColor(R.color.text))
-            rb.minHeight = (44 * resources.displayMetrics.density).toInt()
-            group.addView(rb)
-            if (tone == prefs.alertTone) rb.isChecked = true
-            // Pulsar el tono ya elegido también lo vuelve a sonar.
-            rb.setOnClickListener { AlertSound.preview(this, tone, prefs.alertVolume) }
+        // Rueda con los tonos: el que queda en el centro es el elegido y suena al pararse.
+        val tones = AlertSound.TONES
+        val start = tones.indexOfFirst { it.first == prefs.alertTone }.coerceAtLeast(0)
+        val wheel = WheelPicker(this, 0, tones.lastIndex, start, { i -> str(tones[i].second) },
+            { getColor(R.color.text) }, rowDp = 40)
+        findViewById<android.widget.FrameLayout>(R.id.tones).addView(wheel)
+        val play = Runnable { AlertSound.preview(this, prefs.alertTone, prefs.alertVolume) }
+        wheel.onChange = { i ->
+            prefs.alertTone = tones[i].first
+            wheel.removeCallbacks(play)
+            wheel.postDelayed(play, 450)
         }
-        group.setOnCheckedChangeListener { _, id ->
-            prefs.alertTone = AlertSound.TONES[id - 2000].first
-        }
-        // Cada tono suena al elegirlo (onClick, ver arriba), con el volumen elegido.
 
-        findViewById<Button>(R.id.test).setOnClickListener {
+        findViewById<android.view.View>(R.id.test).setOnClickListener {
             AlertSound.preview(this, prefs.alertTone, prefs.alertVolume)
             AlertSound.vibrate(this, prefs.vibrationStrength)
         }

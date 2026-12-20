@@ -69,6 +69,7 @@ class WheelPicker(
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (!isEnabled) return false
         parent?.requestDisallowInterceptTouchEvent(true)
         val handled = gestures.onTouchEvent(e)
         if ((e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) && scroller.isFinished) {
