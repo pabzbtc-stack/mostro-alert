@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /** Formulario de parámetros (layout filter_form), usado en la búsqueda y en cada alarma. */
 class FilterForm(
@@ -146,7 +147,10 @@ class FilterForm(
 
     private fun showRanges() {
         text(R.id.amount).text = range(minAmt, maxAmt, ::money)
-        text(R.id.premium).text = range(minPrem, maxPrem, ::pct)
+        // Beneficio: solo mínimo, coloreado como el % de las tarjetas.
+        val g = minPrem.toDoubleOrNull()
+        text(R.id.premium).text = if (g == null) activity.str(R.string.any_value) else "≥ " + pctLabel(g.roundToInt())
+        text(R.id.premium).setTextColor(if (g == null) activity.getColor(R.color.text) else gainColor(g.roundToInt()))
     }
 
     /** Campo de texto del pop up, con el mismo aspecto que las casillas. */
@@ -218,16 +222,36 @@ class FilterForm(
             onClear = { minAmt = ""; maxAmt = "" })
     }
 
+    /** Beneficio mínimo: se elige en una rueda de enteros (−30 … +30), coloreados como el beneficio. */
     private fun pickPremium() {
-        val type = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
-        val minF = field(R.string.min_f, type).apply { setText(minPrem) }
-        val maxF = field(R.string.max_f, type).apply { setText(maxPrem) }
-        rangeDialog(R.string.lbl_gain_t, minF, maxF,
-            onDone = {
-                minPrem = minF.text.toString().trim().replace(',', '.')
-                maxPrem = maxF.text.toString().trim().replace(',', '.')
-            },
-            onClear = { minPrem = ""; maxPrem = "" })
+        val start = minPrem.toDoubleOrNull()?.roundToInt() ?: -1
+        val wheel = WheelPicker(activity, -30, 30, start, label = { pctLabel(it) }, colorOf = ::gainColor)
+        val d = activity.resources.displayMetrics.density
+        val box = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((24 * d).toInt(), (8 * d).toInt(), (24 * d).toInt(), 0)
+            addView(TextView(activity).apply {
+                text = activity.str(R.string.gain_min_help)
+                setTextColor(activity.getColor(R.color.muted)); textSize = 12f
+            })
+            addView(wheel)
+        }
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.gain_min_title)
+            .setView(box)
+            .setPositiveButton(R.string.ok) { _, _ -> minPrem = wheel.value.toString(); maxPrem = ""; showRanges() }
+            .setNeutralButton(R.string.any_value) { _, _ -> minPrem = ""; maxPrem = ""; showRanges() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun pctLabel(v: Int) = (if (v > 0) "+" else if (v < 0) "−" else "") + kotlin.math.abs(v) + " %"
+
+    /** Verde si no pierdes, naranja hasta −6 %, rojo por debajo (como el % de las tarjetas). */
+    private fun gainColor(v: Int): Int = when {
+        v >= 0 -> 0xFF43A047.toInt()
+        v >= -6 -> 0xFFFB8C00.toInt()
+        else -> 0xFFE53935.toInt()
     }
 
     /** Lista de una sola moneda, con su bandera. */

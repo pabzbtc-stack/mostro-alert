@@ -478,4 +478,6 @@
     <string name="lbl_gain" formatted="false">PROFIT (%)</string>
     <string name="lbl_gain_t" formatted="false">Profit (%)</string>
     <string name="s_gain">profit %1$s%% to %2$s%%</string>
+    <string name="gain_min_title">Minimum profit</string>
+    <string name="gain_min_help" formatted="false">Swipe to choose the minimum profit of the orders (the % in the corner of each card).</string>
 </resources>

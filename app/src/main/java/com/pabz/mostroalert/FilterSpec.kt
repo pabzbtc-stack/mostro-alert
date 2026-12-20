@@ -12,7 +12,7 @@ data class FilterSpec(
     val currencies: String = "",
     val minPremium: String = "",    // antiguo filtro por prima: ya no se muestra ni se aplica
     val maxPremium: String = "",
-    val minGain: String = "",       // % de beneficio para quien toma la orden (el de la esquina de cada tarjeta)
+    val minGain: String = "-1",     // % de beneficio mínimo para quien toma la orden (el de la esquina de cada tarjeta)
     val maxGain: String = "",
     val minAmount: String = "",
     val maxAmount: String = "",
@@ -63,7 +63,7 @@ data class FilterSpec(
         return parts.joinToString(" · ")
     }
 
-    fun toJson(): JSONObject = JSONObject().put("v", 2)
+    fun toJson(): JSONObject = JSONObject().put("v", 3)
         .put("type", type).put("currencies", currencies)
         .put("minPremium", minPremium).put("maxPremium", maxPremium)
         .put("minGain", minGain).put("maxGain", maxGain)
@@ -91,7 +91,8 @@ data class FilterSpec(
             return FilterSpec(
                 type = o.optString("type"), currencies = o.optString("currencies"),
                 minPremium = o.optString("minPremium"), maxPremium = o.optString("maxPremium"),
-                minGain = o.optString("minGain"), maxGain = o.optString("maxGain"),
+                // Desde la versión 3 el beneficio mínimo viene preseleccionado en −1 % y ya no hay máximo.
+                minGain = if (o.optInt("v", 1) < 3) "-1" else o.optString("minGain"), maxGain = "",
                 minAmount = o.optString("minAmount"), maxAmount = o.optString("maxAmount"),
                 methods = if (methodsAll) ALL else methods,
                 methodsOther = if (methodsAll) "" else methodsOther,
