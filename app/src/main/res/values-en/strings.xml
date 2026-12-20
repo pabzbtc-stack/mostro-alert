@@ -501,7 +501,7 @@
     <string name="cp_sum_time">in %1$d h %2$02d min (%3$s)</string>
     <string name="cp_sum_up">if bitcoin goes above %1$s</string>
     <string name="cp_sum_down">if bitcoin drops below %1$s</string>
-    <string name="cp_or">, or </string>
+    <string name="cp_or">or</string>
     <string name="cp_sum_none">Nothing scheduled. Choose a time, a price limit or both.</string>
     <string name="cp_sum_remove">No time or limits: accepting removes the scheduled cancellation.</string>
     <string name="cp_accept">Accept</string>
