@@ -4,6 +4,9 @@ name: Capturas en emulador
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   screens:
     runs-on: ubuntu-latest
@@ -33,3 +36,11 @@ jobs:
         with:
           name: capturas
           path: shots/
+      - name: Publicar capturas en la release "capturas"
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd shots && zip -q ../capturas.zip *.png && cd ..
+          gh release delete capturas --yes --cleanup-tag || true
+          gh release create capturas capturas.zip --prerelease --title "Capturas del emulador" --notes "Capturas de ${{ github.sha }}"
