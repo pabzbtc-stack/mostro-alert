@@ -126,7 +126,11 @@ class MyOrdersActivity : BaseActivity() {
         val (orders, ok) = res
         val list = findViewById<LinearLayout>(R.id.list)
         list.removeAllViews()
-        for (o in orders) {
+        for (raw in orders) {
+            // Las tarjetas se muestran desde el punto de vista de quien toma la orden; aquí tú eres
+            // quien la creó, así que se invierte el tipo: tu orden de compra se ve como «Comprar BTC».
+            // (Solo para mostrarla: el id, el nodo y la cancelación son los mismos.)
+            val o = raw.copy(type = if (raw.type == "buy") "sell" else "buy")
             // Deslizar a la izquierda para cancelar la orden en Mostro (con confirmación).
             val card = OrderViews.card(this, list, o, prefs.relays)
             list.addView(Swipe.wrap(card, onHold = { OrderViews.showDetails(this, o, prefs.relays) },
