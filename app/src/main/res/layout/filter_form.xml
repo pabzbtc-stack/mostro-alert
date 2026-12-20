@@ -13,38 +13,41 @@
             android:background="@drawable/segment_sell_bg" android:text="@string/sell_btc" />
     </LinearLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <LinearLayout style="@style/Half" android:orientation="vertical">
-            <TextView style="@style/Label" android:text="@string/lbl_currency" />
-            <TextView android:id="@+id/currencies" style="@style/Box" />
-        </LinearLayout>
-        <LinearLayout style="@style/Half" android:layout_marginStart="6dp" android:orientation="vertical">
-            <TextView style="@style/Label" android:text="@string/lbl_amount" />
-            <TextView android:id="@+id/amount" style="@style/Box" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <LinearLayout style="@style/Half" android:orientation="vertical">
-            <TextView style="@style/Label" android:text="@string/lbl_gain" />
-            <TextView android:id="@+id/premium" style="@style/Box" />
-        </LinearLayout>
-        <LinearLayout style="@style/Half" android:layout_marginStart="6dp" android:orientation="vertical">
-            <TextView style="@style/Label" android:text="@string/lbl_methods" />
-            <TextView android:id="@+id/methods" style="@style/Box" />
-        </LinearLayout>
-    </LinearLayout>
-
+    <!-- Casillas cuadradas: la palabra arriba, dentro, y lo elegido en el centro. -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="14dp" android:gravity="center_vertical">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textSize="12sp" android:textColor="@color/muted" android:textStyle="bold"
-            android:text="@string/lbl_nodes" />
-        <TextView android:id="@+id/nodesWarning" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:layout_marginStart="8dp"
-            android:paddingStart="6dp" android:paddingEnd="6dp" android:text="⚠️"
-            android:textSize="16sp" android:visibility="gone"
-            android:contentDescription="@string/danger_title" />
+        android:layout_marginTop="10dp" android:orientation="horizontal">
+        <com.pabz.mostroalert.SquareFrame android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1">
+            <TextView android:id="@+id/currencies" style="@style/Tile" />
+            <TextView style="@style/TileLabel" android:text="@string/tile_currency" />
+        </com.pabz.mostroalert.SquareFrame>
+        <com.pabz.mostroalert.SquareFrame android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp">
+            <TextView android:id="@+id/amount" style="@style/Tile" />
+            <TextView style="@style/TileLabel" android:text="@string/tile_amount" />
+        </com.pabz.mostroalert.SquareFrame>
+        <com.pabz.mostroalert.SquareFrame android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp">
+            <TextView android:id="@+id/premium" style="@style/Tile" />
+            <TextView style="@style/TileLabel" android:text="@string/tile_gain" />
+        </com.pabz.mostroalert.SquareFrame>
     </LinearLayout>
-    <TextView android:id="@+id/nodes" style="@style/Box" android:layout_width="match_parent" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:orientation="horizontal" android:weightSum="3"
+        android:gravity="center_horizontal">
+        <com.pabz.mostroalert.SquareFrame android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginEnd="4dp">
+            <TextView android:id="@+id/methods" style="@style/Tile" />
+            <TextView style="@style/TileLabel" android:text="@string/tile_methods" />
+        </com.pabz.mostroalert.SquareFrame>
+        <com.pabz.mostroalert.SquareFrame android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="4dp">
+            <TextView android:id="@+id/nodes" style="@style/Tile" />
+            <TextView style="@style/TileLabel" android:text="@string/tile_nodes" />
+            <TextView android:id="@+id/nodesWarning" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_gravity="top|end"
+                android:padding="6dp" android:text="⚠️" android:textSize="14sp" android:visibility="gone"
+                android:contentDescription="@string/danger_title" />
+        </com.pabz.mostroalert.SquareFrame>
+    </LinearLayout>
 </LinearLayout>

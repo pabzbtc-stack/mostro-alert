@@ -518,4 +518,9 @@
     <string name="cp_card_time">in %1$s</string>
     <string name="cp_card_up">if BTC &gt; %1$s</string>
     <string name="cp_card_down">if BTC &lt; %1$s</string>
+    <string name="tile_currency">Currency</string>
+    <string name="tile_amount">Amount</string>
+    <string name="tile_gain">Profit</string>
+    <string name="tile_methods">Payment</string>
+    <string name="tile_nodes">Nodes</string>
 </resources>
