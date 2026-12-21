@@ -54,7 +54,7 @@
         <activity android:name=".MostrakActivity" android:exported="false" android:label="@string/mostrak" />
         <activity android:name=".MyOrdersActivity" android:exported="false" android:label="@string/my_orders" />
         <activity android:name=".PublishActivity" android:exported="false" android:label="@string/po_title"
-            android:windowSoftInputMode="adjustResize" />
+            android:theme="@style/PopupTheme" android:windowSoftInputMode="adjustResize" />
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
 

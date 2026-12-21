@@ -103,7 +103,9 @@ PY
 )"
   [ -n "$x" ] && adb shell input tap $x $y; sleep 2
 }
-open PublishActivity 4
+open MyOrdersActivity 5
+tap newOrder; sleep 3
+shot 19_popup_nueva
 tap chooseBuy; sleep 2
 tap next; tap next
 shot 20_paso4
@@ -133,5 +135,7 @@ adb shell input text 200000; sleep 1
 tap_text "Programar"
 sleep 4
 shot 25_tras_programar
+adb shell input swipe 540 1800 540 600 500; sleep 2
+shot 26_ordenes_programadas
 adb logcat -d -b crash > shots/logcat.txt
 ls -la shots

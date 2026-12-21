@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Asistente de nueva orden en un pop up: el paso arriba y, abajo, el progreso y los botones. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="18dp" android:paddingBottom="14dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/up_new_plain" android:textColor="@color/text" android:textSize="19sp"
+        android:textStyle="bold" />
     <TextView android:id="@+id/needSeed" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="12dp"
-        android:paddingStart="14dp" android:paddingEnd="14dp"
-        android:text="@string/po_need_seed" android:textColor="@color/orange" android:textSize="13sp"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:text="@string/po_need_seed" android:textColor="@color/orange" android:textSize="12sp"
         android:visibility="gone" />
-    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-    <!-- Caja del paso: siempre del mismo alto (se fija en el código) y centrada en la pantalla. -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingStart="14dp" android:paddingEnd="14dp">
-            <LinearLayout android:id="@+id/stepCard" style="@style/Card">
+    <LinearLayout android:id="@+id/stepCard" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="12dp" android:orientation="vertical">
                 <TextView android:id="@+id/stepTitle" style="@style/SectionTitle" />
                 <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                     android:fillViewport="true">
@@ -188,32 +189,27 @@
                 </LinearLayout>
                 </LinearLayout>
                 </ScrollView>
-            </LinearLayout>
     </LinearLayout>
     <TextView android:id="@+id/status" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="8dp" android:paddingStart="18dp"
-        android:paddingEnd="18dp" android:textColor="@color/muted" android:textSize="12sp" />
-    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textColor="@color/muted" android:textSize="12sp" />
+    <!-- Abajo del pop up: progreso y botones. -->
+    <TextView android:id="@+id/stepNum" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/muted"
+        android:textSize="12sp" android:textStyle="bold" />
+    <ProgressBar android:id="@+id/stepBar" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
+        android:max="7" android:progressTint="@color/orange" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="14dp">
-        <!-- Mismo alto y sin margen superior, para que queden alineados. -->
+        android:layout_marginTop="12dp" android:orientation="horizontal">
+        <Button android:id="@+id/cancel" style="@style/ButtonSecondary" android:layout_width="0dp"
+            android:layout_height="44dp" android:layout_marginTop="0dp" android:layout_weight="1"
+            android:text="@string/cancel" />
         <Button android:id="@+id/back" style="@style/ButtonSecondary" android:layout_width="0dp"
-            android:layout_height="48dp" android:layout_marginTop="0dp"
+            android:layout_height="44dp" android:layout_marginTop="0dp" android:layout_marginStart="8dp"
             android:layout_weight="1" android:text="@string/po_back" />
         <Button android:id="@+id/next" style="@style/ButtonPrimary" android:layout_width="0dp"
-            android:layout_height="48dp" android:layout_marginTop="0dp"
-            android:layout_weight="1" android:layout_marginStart="10dp" android:text="@string/po_next" />
-    </LinearLayout>
-    <!-- Progreso de los pasos, solo, en su caja abajo del todo. -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingBottom="12dp">
-        <LinearLayout style="@style/Card" android:paddingTop="10dp" android:paddingBottom="12dp">
-            <TextView android:id="@+id/stepNum" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:textColor="@color/muted" android:textSize="12sp"
-                android:textStyle="bold" />
-            <ProgressBar android:id="@+id/stepBar" style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
-                android:max="7" android:progressTint="@color/orange" />
-        </LinearLayout>
+            android:layout_height="44dp" android:layout_marginTop="0dp" android:layout_marginStart="8dp"
+            android:layout_weight="1" android:text="@string/po_next" />
     </LinearLayout>
 </LinearLayout>

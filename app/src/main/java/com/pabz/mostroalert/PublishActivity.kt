@@ -46,8 +46,10 @@ class PublishActivity : BaseActivity() {
         // Siempre empieza con el nodo oficial de Mostro; se cambia tocando la casilla del paso 1.
         node = NostrClient.MOSTRO_OFFICIAL
         findViewById<TextView>(R.id.nodeBox).setOnClickListener { pickNode() }
-        // Todas las cajas del proceso miden lo mismo: algo menos de la mitad de la pantalla.
-        findViewById<View>(R.id.stepCard).layoutParams.height = resources.displayMetrics.heightPixels * 9 / 20
+        // Pop up sobre la pantalla de Órdenes: casi todo el ancho y algo más de la mitad del alto.
+        val dm = resources.displayMetrics
+        window.setLayout((dm.widthPixels * 0.94).toInt(), (dm.heightPixels * 0.72).toInt())
+        findViewById<Button>(R.id.cancel).setOnClickListener { finish() }
 
         findViewById<RadioGroup>(R.id.kind).check(R.id.kindBuy)
         findViewById<RadioGroup>(R.id.whenGroup).check(R.id.whenNow)
@@ -108,7 +110,7 @@ class PublishActivity : BaseActivity() {
         findViewById<TextView>(R.id.stepNum).text = str(R.string.po_step, s, STEPS)
         findViewById<ProgressBar>(R.id.stepBar).progress = s
         findViewById<TextView>(R.id.stepTitle).text = str(titles[s - 1])
-        findViewById<Button>(R.id.back).text = str(if (s == 1) R.string.cancel else R.string.po_back)
+        findViewById<Button>(R.id.back).visibility = if (s == 1) View.INVISIBLE else View.VISIBLE
         // En el paso 1 se avanza pulsando Comprar/Vender, y en el último con sus casillas.
         findViewById<View>(R.id.next).visibility = if (s == 1 || s == STEPS) View.INVISIBLE else View.VISIBLE
         when (s) {
@@ -448,7 +450,8 @@ class PublishActivity : BaseActivity() {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
             hint = str(R.string.po_cond_price) + " (" + currency + ")"
             setTextColor(getColor(R.color.text))
-            setText(findViewById<EditText>(R.id.condPrice).text)
+            // Ojo: dentro de apply, findViewById sería el del propio campo (null); se pide a la pantalla.
+            setText(this@PublishActivity.findViewById<EditText>(R.id.condPrice).text)
         }
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
