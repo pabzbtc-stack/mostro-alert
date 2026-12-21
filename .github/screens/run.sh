@@ -85,4 +85,53 @@ open ModeActivity
 shot 18_modo
 open SoundActivity
 shot 17_sonido
+
+# --- Recorrido: crear una orden y programarla ---
+tapxy() { adb shell input tap $1 $2; sleep 2; }
+tap_text() {
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > /tmp/u.xml
+  read x y <<<"$(python3 - "$1" <<'PY'
+import re,sys
+s=open('/tmp/u.xml').read()
+for m in re.finditer(r'<node [^>]*>', s):
+    n=m.group(0)
+    t=re.search(r' text="([^"]*)"', n); d=re.search(r'content-desc="([^"]*)"', n)
+    if (t and t.group(1).lower()==sys.argv[1].lower()) or (d and d.group(1).lower()==sys.argv[1].lower()):
+        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()
+        print((int(b[0])+int(b[2]))//2, (int(b[1])+int(b[3]))//2); break
+PY
+)"
+  [ -n "$x" ] && adb shell input tap $x $y; sleep 2
+}
+open PublishActivity 4
+tap chooseBuy; sleep 2
+tap next; tap next
+shot 20_paso4
+tap amountBox; sleep 1
+adb shell input text 100; sleep 1
+tap_text "Aceptar"
+shot 21_importe
+tap next; tap next
+tap methodsBox; sleep 2
+shot 22_metodos
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > /tmp/u.xml
+read x y <<<"$(python3 - <<'PY'
+import re
+s=open('/tmp/u.xml').read()
+m=re.search(r'class="android.widget.CheckedTextView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)
+if m:
+    b=m.groups(); print((int(b[0])+int(b[2]))//2, (int(b[1])+int(b[3]))//2)
+PY
+)"
+[ -n "$x" ] && adb shell input tap $x $y; sleep 1
+tap_text "Aceptar"
+tap next
+shot 23_paso7
+tap actSchedule; sleep 2
+shot 24_programar
+adb shell input text 200000; sleep 1
+tap_text "Programar"
+sleep 4
+shot 25_tras_programar
+adb logcat -d -t 300 | grep -iE "AndroidRuntime|FATAL|mostroalert" | tail -40 > shots/logcat.txt
 ls -la shots

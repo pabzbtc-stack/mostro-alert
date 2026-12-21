@@ -41,6 +41,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd shots && zip -q ../capturas.zip *.png && cd ..
+          cd shots && zip -q ../capturas.zip *.png *.txt && cd ..
           gh release delete capturas --yes --cleanup-tag || true
           gh release create capturas capturas.zip --prerelease --title "Capturas del emulador" --notes "Capturas de ${{ github.sha }}"
