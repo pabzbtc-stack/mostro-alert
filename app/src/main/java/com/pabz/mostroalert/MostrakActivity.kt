@@ -360,7 +360,6 @@ class MostrakActivity : BaseActivity() {
             top.append(str(R.string.mk_trade_top, df.format(Date(t.at * 1000)), money(t.fiatAmount, t.fiatCode), sats(t.sats)))
             if (t.manual) top.append("  ✍️")
             v.findViewById<TextView>(R.id.top).text = top
-            v.findViewById<View>(R.id.bar).setBackgroundColor(if (t.sell) RED else GREEN)
             val price = t.fiatAmount / (t.sats / 1e8)
             val now = prices[t.fiatCode]?.let { t.sats * it / 1e8 }
             val bottom = v.findViewById<TextView>(R.id.bottom)
