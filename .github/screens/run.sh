@@ -98,7 +98,8 @@ for m in re.finditer(r'<node [^>]*>', s):
     t=re.search(r' text="([^"]*)"', n); d=re.search(r'content-desc="([^"]*)"', n)
     if (t and t.group(1).lower()==sys.argv[1].lower()) or (d and d.group(1).lower()==sys.argv[1].lower()):
         b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()
-        print((int(b[0])+int(b[2]))//2, (int(b[1])+int(b[3]))//2); break
+        last=((int(b[0])+int(b[2]))//2, (int(b[1])+int(b[3]))//2)
+if 'last' in dir(): print(*last)
 PY
 )"
   [ -n "$x" ] && adb shell input tap $x $y; sleep 2
