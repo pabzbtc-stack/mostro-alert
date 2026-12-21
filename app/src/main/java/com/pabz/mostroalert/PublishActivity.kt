@@ -164,22 +164,30 @@ class PublishActivity : BaseActivity() {
         }
     }
 
-    /** Lista de nodos por nombre: los de confianza primero y en verde, el resto en rojo. Tocar uno lo elige. */
+    /** Rueda de nodos por nombre: los de confianza primero y en verde, el resto en rojo. */
     private fun pickNode() {
         buildNodeList()
-        val labels = nodeList.map { pk ->
-            android.text.SpannableString(prefs.nodeName(pk)).apply {
-                setSpan(android.text.style.ForegroundColorSpan(nodeColor(pk)), 0, length, 0)
-                setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, 0)
-            }
+        wheelDialog(R.string.po_s1, 0, nodeList.lastIndex, nodeList.indexOf(node).coerceAtLeast(0),
+            { i -> prefs.nodeName(nodeList[i]) }, { i -> nodeColor(nodeList[i]) }) { i ->
+            node = nodeList[i]
+            prefs.setRaw("po_node", node)
+            showNode()
+        }
+    }
+
+    /** Pop up con una rueda (y Aceptar / Cancelar). */
+    private fun wheelDialog(title: Int, min: Int, max: Int, start: Int, label: (Int) -> String,
+                            color: (Int) -> Int, onOk: (Int) -> Unit) {
+        val d = resources.displayMetrics.density
+        val wheel = WheelPicker(this, min, max, start, label, color)
+        val box = android.widget.FrameLayout(this).apply {
+            setPadding((16 * d).toInt(), (8 * d).toInt(), (16 * d).toInt(), 0)
+            addView(wheel)
         }
         AlertDialog.Builder(this)
-            .setTitle(R.string.po_s1)
-            .setItems(labels.toTypedArray()) { _, i ->
-                node = nodeList[i]
-                prefs.setRaw("po_node", node)
-                showNode()
-            }
+            .setTitle(title)
+            .setView(box)
+            .setPositiveButton(R.string.ok) { _, _ -> onOk(wheel.value) }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
@@ -286,56 +294,13 @@ class PublishActivity : BaseActivity() {
         findViewById<TextView>(R.id.premiumBox).text = (if (p > 0) "+" else "") + p + " %"
     }
 
-    /** Pop up para cambiar la prima: − / valor en % / +. */
+    /** Rueda para elegir la prima, de −50 % a +50 %. */
     private fun pickPremium() {
-        val d = resources.displayMetrics.density
-        var value = premium() ?: 0
-        val field = EditText(this).apply {
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
-            gravity = android.view.Gravity.CENTER
-            textSize = 20f
-            setTextColor(getColor(R.color.text))
-            background = null
-            setText(value.toString())
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        wheelDialog(R.string.po_s4, -50, 50, premium() ?: 0,
+            { v -> (if (v > 0) "+" else if (v < 0) "−" else "") + kotlin.math.abs(v) + " %" },
+            { v -> getColor(if (v == 0) R.color.muted else R.color.text) }) { v ->
+            findViewById<EditText>(R.id.premium).setText(v.toString())
         }
-        fun step(delta: Int) {
-            value = ((field.text.toString().toIntOrNull() ?: value) + delta).coerceIn(-50, 50)
-            field.setText(value.toString())
-            field.setSelection(field.text.length)
-        }
-        fun btn(label: String, delta: Int) = Button(this).apply {
-            text = label; textSize = 20f
-            setBackgroundResource(R.drawable.btn_secondary)
-            setTextColor(getColor(R.color.outline))
-            stateListAnimator = null
-            layoutParams = LinearLayout.LayoutParams((52 * d).toInt(), (48 * d).toInt())
-            setOnClickListener { step(delta) }
-        }
-        val middle = LinearLayout(this).apply {
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setBackgroundResource(R.drawable.picker_bg)
-            setPadding((8 * d).toInt(), 0, (12 * d).toInt(), 0)
-            layoutParams = LinearLayout.LayoutParams(0, (48 * d).toInt(), 1f).apply {
-                marginStart = (8 * d).toInt(); marginEnd = (8 * d).toInt()
-            }
-            addView(field)
-            addView(TextView(this@PublishActivity).apply { text = "%"; textSize = 18f; setTextColor(getColor(R.color.muted)) })
-        }
-        val row = LinearLayout(this).apply {
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding((24 * d).toInt(), (12 * d).toInt(), (24 * d).toInt(), 0)
-            addView(btn("−", -1)); addView(middle); addView(btn("+", 1))
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.po_s4)
-            .setView(row)
-            .setPositiveButton(R.string.ok) { _, _ ->
-                val v = field.text.toString().toIntOrNull()?.coerceIn(-50, 50) ?: value
-                findViewById<EditText>(R.id.premium).setText(v.toString())
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun bumpPremium(d: Int) {

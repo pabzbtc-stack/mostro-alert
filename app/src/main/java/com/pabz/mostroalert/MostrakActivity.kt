@@ -69,7 +69,7 @@ class MostrakActivity : BaseActivity() {
             if (!SeedStore.has(this) || scanning) pull.isRefreshing = false
             else scan { pull.isRefreshing = false }
         }
-        findViewById<Button>(R.id.addManual).setOnClickListener { addManual() }
+        findViewById<View>(R.id.addManual).setOnClickListener { addManual() }
         findViewById<View>(R.id.summaryCard).onHold { pickSummaryCurrency() }
         findViewById<View>(R.id.trash).setOnClickListener { showTrash() }
     }

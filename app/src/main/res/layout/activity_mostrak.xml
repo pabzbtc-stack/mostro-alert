@@ -55,22 +55,24 @@
             <TextView android:id="@+id/noTrades" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="10dp"
                 android:text="@string/mk_no_trades" android:textColor="@color/muted" android:textSize="13sp" />
-            <!-- Papelera: caja cuadrada roja con esquinas redondeadas; al lado, cuántas hay dentro. -->
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_gravity="end" android:layout_marginTop="10dp" android:gravity="center_vertical">
-                <TextView android:id="@+id/trashCount" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:layout_marginEnd="8dp"
-                    android:textColor="@color/muted" android:textSize="13sp" android:textStyle="bold" />
+            <!-- Abajo: papelera a la izquierda (logo naranja, sin fondo) y añadir a mano a la derecha (naranja). -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:gravity="center_vertical" android:orientation="horizontal">
                 <ImageView android:id="@+id/trash" android:layout_width="48dp" android:layout_height="48dp"
-                    android:background="@drawable/box_red" android:foreground="?android:attr/selectableItemBackground"
-                    android:padding="11dp" android:src="@drawable/ic_trash_white"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:padding="10dp" android:src="@drawable/ic_trash_white" android:tint="@color/orange"
                     android:contentDescription="@string/mk_trash_title_plain" />
+                <TextView android:id="@+id/trashCount" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                    android:textColor="@color/orange" android:textSize="13sp" android:textStyle="bold" />
+                <ImageButton android:id="@+id/addManual" android:layout_width="48dp" android:layout_height="48dp"
+                    android:background="@drawable/btn_primary" android:src="@drawable/ic_plus"
+                    android:contentDescription="@string/mk_add_manual" android:tooltipText="@string/mk_add_manual" />
             </LinearLayout>
             <TextView android:id="@+id/status" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="10dp"
                 android:textColor="@color/muted" android:textSize="12sp" />
             <Button android:id="@+id/scan" style="@style/ButtonPrimary" android:text="@string/mk_scan" />
-            <Button android:id="@+id/addManual" style="@style/ButtonSecondary" android:text="@string/mk_add_manual" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
