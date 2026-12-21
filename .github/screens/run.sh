@@ -133,5 +133,5 @@ adb shell input text 200000; sleep 1
 tap_text "Programar"
 sleep 4
 shot 25_tras_programar
-adb logcat -d -t 300 | grep -iE "AndroidRuntime|FATAL|mostroalert" | tail -40 > shots/logcat.txt
+adb logcat -d -b crash > shots/logcat.txt
 ls -la shots
