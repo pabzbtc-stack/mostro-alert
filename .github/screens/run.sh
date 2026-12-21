@@ -66,6 +66,11 @@ back
 
 open MyOrdersActivity 6
 shot 11_ordenes_publicadas
+open PublishActivity 4
+back
+open MyOrdersActivity 6
+adb shell input swipe 540 1800 540 600 500; sleep 2
+shot 11b_ordenes_abajo
 open PublishActivity
 shot 12_publicar
 open MostrakActivity 6

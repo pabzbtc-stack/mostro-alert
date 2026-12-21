@@ -121,7 +121,7 @@ object Checker {
         ensureChannel(context)
         val pi = PendingIntent.getActivity(
             context, 7701,
-            Intent(context, UnpublishedActivity::class.java).putExtra(UnpublishedActivity.EXTRA_DUE, true)
+            Intent(context, MyOrdersActivity::class.java).putExtra(MyOrdersActivity.EXTRA_DUE, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

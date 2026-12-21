@@ -12,7 +12,11 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
-/** Mis operaciones: tus órdenes publicadas en Mostro que siguen activas y nadie ha tomado. */
+/**
+ * Órdenes: tus órdenes publicadas en Mostro que siguen activas y nadie ha tomado, y debajo
+ * las programadas (se publican al cumplirse una condición de precio) y las guardadas.
+ * El botón «+» de abajo a la derecha crea una orden nueva.
+ */
 class MyOrdersActivity : BaseActivity() {
     private lateinit var prefs: Prefs
     private var busy = false
@@ -22,6 +26,127 @@ class MyOrdersActivity : BaseActivity() {
         setContentView(R.layout.activity_my_orders)
         prefs = Prefs(this)
         findViewById<Button>(R.id.addSeed).setOnClickListener { startActivity(Intent(this, SeedActivity::class.java)) }
+        findViewById<View>(R.id.newOrder).setOnClickListener { startActivity(Intent(this, PublishActivity::class.java)) }
+        findViewById<Button>(R.id.publishAll).setOnClickListener {
+            val saved = Publisher.draft(this)
+            if (saved.isEmpty() || publishing) return@setOnClickListener
+            android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.po_publish)
+                .setMessage(str(R.string.up_publish_q, saved.size))
+                .setPositiveButton(R.string.po_publish) { _, _ -> publish(saved) }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+        if (intent.getBooleanExtra(EXTRA_DUE, false)) {
+            // Abierto desde el aviso: publica las programadas cuya condición ya se cumple.
+            scope.launch {
+                val prices = NostrClient.fetchRates(prefs.relays)?.prices ?: return@launch
+                val due = Publisher.scheduled(this@MyOrdersActivity).filter { it.conditionMet(prices) == true }
+                if (due.isNotEmpty()) publish(due)
+            }
+        }
+    }
+
+    // ---------- Órdenes programadas y guardadas ----------
+
+    private var publishing = false
+
+    private fun refreshPlanned() {
+        val sched = Publisher.scheduled(this)
+        val sl = findViewById<LinearLayout>(R.id.schedList)
+        sl.removeAllViews()
+        sched.forEach { plannedRow(sl, it, scheduled = true) }
+        findViewById<TextView>(R.id.schedTitle).text = str(R.string.ord_sched, sched.size)
+        findViewById<TextView>(R.id.schedInfo).text =
+            if (sched.isEmpty()) str(R.string.ord_sched_empty) else str(R.string.po_sched_help)
+
+        val saved = Publisher.draft(this)
+        val list = findViewById<LinearLayout>(R.id.savedList)
+        list.removeAllViews()
+        saved.forEach { plannedRow(list, it, scheduled = false) }
+        findViewById<TextView>(R.id.savedTitle).text = str(R.string.ord_saved, saved.size)
+        findViewById<TextView>(R.id.savedInfo).text =
+            if (saved.isEmpty()) str(R.string.up_empty) else str(R.string.ord_saved_hint)
+        findViewById<View>(R.id.publishAll).visibility = if (saved.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun plannedRow(parent: LinearLayout, o: PlannedOrder, scheduled: Boolean) {
+        val v = layoutInflater.inflate(R.layout.item_setting, parent, false)
+        v.setBackgroundResource(R.drawable.card_bg)
+        (v.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.topMargin = (10 * resources.displayMetrics.density).toInt()
+        val (a, b) = PublishFlow.describe(this, o)
+        v.findViewById<TextView>(R.id.title).apply {
+            text = a
+            setTextColor(if (o.kind == "sell") 0xFFE53935.toInt() else 0xFF43A047.toInt())
+        }
+        v.findViewById<TextView>(R.id.subtitle).text = b
+        parent.addView(Swipe.wrap(v,
+            onTap = { plannedOptions(o, scheduled) },
+            onLeft = { reset -> confirmDeletePlanned(o, scheduled, reset) },
+            onRight = { reset -> confirmPublish(o, reset) }))
+    }
+
+    private fun removePlanned(o: PlannedOrder, scheduled: Boolean) {
+        if (scheduled) Publisher.setScheduled(this, Publisher.scheduled(this).filter { it.id != o.id })
+        else Publisher.setDraft(this, Publisher.draft(this).filter { it.id != o.id })
+        refreshPlanned()
+    }
+
+    private fun confirmDeletePlanned(o: PlannedOrder, scheduled: Boolean, reset: () -> Unit) {
+        android.app.AlertDialog.Builder(this)
+            .setIcon(R.drawable.ic_trash_big)
+            .setTitle(R.string.up_delete_title)
+            .setMessage(PublishFlow.describe(this, o).let { "${it.first}\n${it.second}" })
+            .setPositiveButton(R.string.delete) { _, _ -> removePlanned(o, scheduled) }
+            .setNegativeButton(R.string.cancel) { _, _ -> reset() }
+            .setOnCancelListener { reset() }
+            .show()
+    }
+
+    private fun confirmPublish(o: PlannedOrder, reset: () -> Unit) {
+        android.app.AlertDialog.Builder(this)
+            .setIcon(R.drawable.ic_send_big)
+            .setTitle(R.string.up_publish_title)
+            .setMessage(PublishFlow.describe(this, o).let { "${it.first}\n${it.second}" })
+            .setPositiveButton(R.string.up_publish_one) { _, _ -> reset(); publish(listOf(o)) }
+            .setNegativeButton(R.string.cancel) { _, _ -> reset() }
+            .setOnCancelListener { reset() }
+            .show()
+    }
+
+    private fun plannedOptions(o: PlannedOrder, scheduled: Boolean) {
+        val items = arrayOf(str(R.string.up_publish_one), str(R.string.delete))
+        android.app.AlertDialog.Builder(this)
+            .setTitle(PublishFlow.describe(this, o).first)
+            .setItems(items) { _, i ->
+                if (i == 0) confirmPublish(o) {} else confirmDeletePlanned(o, scheduled) {}
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun publish(orders: List<PlannedOrder>) {
+        if (publishing) return
+        if (!SeedStore.has(this)) {
+            android.widget.Toast.makeText(this, R.string.po_need_seed, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        publishing = true
+        val status = findViewById<TextView>(R.id.publishStatus)
+        // Al publicar «ya», la condición de precio deja de aplicarse.
+        PublishFlow.run(this, orders.map { it.copy(condOp = "") }, onStatus = { status.text = it }, onSent = { o ->
+            Publisher.setDraft(this, Publisher.draft(this).filter { it.id != o.id })
+            Publisher.setScheduled(this, Publisher.scheduled(this).filter { it.id != o.id })
+            refreshPlanned()
+        }) {
+            publishing = false
+            refreshPlanned()
+            load(scan = true)
+        }
+    }
+
+    companion object {
+        const val EXTRA_DUE = "due"
     }
 
     private var pullStartY = -1f
@@ -51,6 +176,7 @@ class MyOrdersActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshPlanned()
         load(scan = true)
     }
 

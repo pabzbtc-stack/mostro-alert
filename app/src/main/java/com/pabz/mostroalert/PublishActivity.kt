@@ -475,13 +475,13 @@ class PublishActivity : BaseActivity() {
             R.id.whenSave -> {
                 Publisher.setDraft(this, Publisher.draft(this) + orders)
                 Toast.makeText(this, R.string.po_saved, Toast.LENGTH_LONG).show()
-                startActivity(Intent(this, UnpublishedActivity::class.java))
+                startActivity(Intent(this, MyOrdersActivity::class.java))
                 finish()
             }
             R.id.whenBelow, R.id.whenAbove -> {
                 Publisher.setScheduled(this, Publisher.scheduled(this) + orders)
                 Toast.makeText(this, R.string.po_scheduled_ok, Toast.LENGTH_LONG).show()
-                startActivity(Intent(this, UnpublishedActivity::class.java))
+                startActivity(Intent(this, MyOrdersActivity::class.java))
                 finish()
             }
             else -> {
@@ -496,7 +496,7 @@ class PublishActivity : BaseActivity() {
                     Publisher.setDraft(this, Publisher.draft(this).filter { it.id != o.id })
                 }) {
                     if (Publisher.draft(this).any { d -> orders.any { it.id == d.id } }) {
-                        startActivity(Intent(this, UnpublishedActivity::class.java))
+                        startActivity(Intent(this, MyOrdersActivity::class.java))
                     }
                     finish()
                 }

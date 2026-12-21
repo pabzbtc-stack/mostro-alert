@@ -320,7 +320,7 @@
     <string name="toggle_on">%1$s: activado</string>
     <string name="toggle_off">%1$s: desactivado</string>
     <string name="saved_short">guardado</string>
-    <string name="my_orders">Órdenes publicadas</string>
+    <string name="my_orders">Órdenes</string>
     <string name="my_sec">ÓRDENES PUBLICADAS SIN TOMAR</string>
     <string name="my_need_seed">Para ver las órdenes que has publicado, añade tus 12 palabras de Mostro.</string>
     <string name="my_scanning">Buscando tus órdenes publicadas…</string>
@@ -547,4 +547,9 @@
     <string name="ri_countries">Países</string>
     <string name="ri_web">Normas</string>
     <string name="special_gone">La orden de la notificación ya no está disponible: alguien la ha tomado o se ha cancelado.</string>
+    <string name="ord_sched">ÓRDENES PROGRAMADAS (%1$d)</string>
+    <string name="ord_saved">ÓRDENES GUARDADAS (%1$d)</string>
+    <string name="ord_sched_empty">No tienes órdenes programadas.</string>
+    <string name="ord_saved_hint">Desliza a la derecha para publicarla o a la izquierda para borrarla.</string>
+    <string name="up_new_plain">Nueva orden</string>
 </resources>
