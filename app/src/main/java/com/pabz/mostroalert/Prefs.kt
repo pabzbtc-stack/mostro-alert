@@ -277,7 +277,20 @@ class Prefs(context: Context) {
         nodeNames = nodeNames + orders.associate { it.pubkey to it.node }
         knownCurrencies = knownCurrencies + orders.map { it.currency }.filter { it.isNotBlank() }
         knownMethods = knownMethods + orders.flatMap { it.methods }.filter { it.isNotBlank() && it.length <= 40 }
+        // Cuántas órdenes usan cada método (última búsqueda con suficientes órdenes), para ordenar las listas.
+        if (orders.size >= 10) {
+            methodUse = orders.flatMap { o -> o.methods.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct() }
+                .groupingBy { it }.eachCount()
+        }
     }
+
+    /** Método (en minúsculas) -> número de órdenes que lo usan. */
+    var methodUse: Map<String, Int>
+        get() = try {
+            val o = JSONObject(sp.getString("method_use", "{}")!!)
+            o.keys().asSequence().associateWith { o.getInt(it) }
+        } catch (_: Exception) { emptyMap() }
+        set(v) = sp.edit().putString("method_use", JSONObject(v as Map<*, *>).toString()).apply()
 
     var lastCheck: String
         get() = sp.getString("last_check", "")!!

@@ -41,6 +41,20 @@ object PaymentMethods {
         else -> name
     }
 
+    /** Órdenes que usan este método: los habituales cuentan todas sus variantes (palabras clave). */
+    fun usage(name: String, use: Map<String, Int>): Int {
+        val kws = COMMON[name]
+        return if (kws != null) use.entries.filter { (m, _) -> kws.any { m.contains(it) } }.sumOf { it.value }
+        else use[name.trim().lowercase()] ?: 0
+    }
+
+    /** Los 20 más usados primero (de más a menos), luego el resto por orden alfabético. */
+    fun ranked(options: List<String>, use: Map<String, Int>, label: (String) -> String = { it }): List<String> {
+        val top = options.map { it to usage(it, use) }.filter { it.second > 0 }
+            .sortedByDescending { it.second }.take(20).map { it.first }
+        return top + options.filter { it !in top }.sortedBy { label(it).lowercase() }
+    }
+
     fun keywords(names: Collection<String>): List<String> =
         names.flatMap { COMMON[it].orEmpty() }
 

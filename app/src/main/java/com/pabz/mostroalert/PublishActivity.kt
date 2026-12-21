@@ -354,8 +354,8 @@ class PublishActivity : BaseActivity() {
         .split(",").map { it.replace(Regex("[\"\\\\\\[\\]{}]"), " ").trim() }.filter { it.isNotEmpty() }.joinToString(",")
 
     private fun pickMethods() {
-        val options = (prefs.knownMethods + COMMON_METHODS).filter { it.isNotBlank() }
-            .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
+        val options = PaymentMethods.ranked((prefs.knownMethods + COMMON_METHODS).filter { it.isNotBlank() }
+            .distinctBy { it.lowercase() }, prefs.methodUse)
         val current = methods().split(",").map { it.lowercase() }.toSet()
         val checked = BooleanArray(options.size) { options[it].lowercase() in current }
         AlertDialog.Builder(this)

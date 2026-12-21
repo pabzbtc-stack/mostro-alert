@@ -361,7 +361,7 @@ class FilterForm(
         val common = PaymentMethods.COMMON.keys.toList()
         val others = prefs.knownMethods.filter { !PaymentMethods.isCommon(it) }
             .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
-        val options = common + others
+        val options = PaymentMethods.ranked(common + others, prefs.methodUse) { PaymentMethods.label(activity, it) }
         val current = if (methods == FilterSpec.ALL) FilterSpec.ALL
         else (FilterSpec.split(methods) + FilterSpec.split(methodsOther)).joinToString("|")
         multiPick(activity.str(R.string.methods), options, options.map { PaymentMethods.label(activity, it) }, current) { picked ->
