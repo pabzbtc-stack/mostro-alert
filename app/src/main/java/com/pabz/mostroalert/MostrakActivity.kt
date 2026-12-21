@@ -307,8 +307,12 @@ class MostrakActivity : BaseActivity() {
                     row(summary, str(R.string.mk_realized), money(realized, pc), plColor(realized), big = true)
                     row(summary, str(R.string.mk_unrealized), money(unrealized, pc) + "  (" + pct(if (heldCost > 0) unrealized / heldCost * 100 else 0.0) + ")", plColor(unrealized), big = true)
                 }
-                row(summary, str(if (hasSells) R.string.mk_total_pl else R.string.mk_pl), money(totalPl, pc) + "  (" + pct(if (invested > 0) totalPl / invested * 100 else 0.0) + ")", plColor(totalPl), big = true)
-            } else row(summary, str(R.string.mk_value_now), "…", big = true)
+                row(summary, str(if (hasSells) R.string.mk_total_pl else R.string.mk_pl), money(totalPl, pc), plColor(totalPl), big = true)
+                showPctBadge(pct(if (invested > 0) totalPl / invested * 100 else 0.0), plColor(totalPl))
+            } else {
+                row(summary, str(R.string.mk_value_now), "…", big = true)
+                findViewById<View>(R.id.summaryPct).visibility = View.GONE
+            }
             if (bought > 0) row(summary, str(R.string.mk_avg_price), money(invested / (bought / 1e8), pc) + "/BTC")
             if (pPc != null) row(summary, str(R.string.mk_btc_price), money(pPc, pc) + "/BTC")
             val skipped = byCur.keys - convertible.keys
@@ -496,6 +500,19 @@ class MostrakActivity : BaseActivity() {
     }
 
 
+
+    /** % de ganancia o pérdida arriba a la derecha del resumen: casilla con borde y texto del mismo color. */
+    private fun showPctBadge(text: String, color: Int) {
+        val d = resources.displayMetrics.density
+        findViewById<TextView>(R.id.summaryPct).apply {
+            this.text = text
+            setTextColor(color)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0); setStroke((2 * d).toInt(), color); cornerRadius = 8 * d
+            }
+            visibility = View.VISIBLE
+        }
+    }
 
     private fun pickSummaryCurrency() {
         val available = prices.keys.filter { it != "BTC" }

@@ -21,7 +21,17 @@
         <!-- Resumen total -->
         <LinearLayout android:id="@+id/summaryCard" style="@style/Card"
             android:foreground="?android:attr/selectableItemBackground">
-            <TextView android:id="@+id/summaryTitle" style="@style/SectionTitle" />
+            <!-- Título y, arriba a la derecha, el % de ganancia o pérdida en una casilla con borde de color. -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/summaryTitle" style="@style/SectionTitle"
+                    android:layout_width="0dp" android:layout_weight="1" />
+                <TextView android:id="@+id/summaryPct" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                    android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="3dp"
+                    android:paddingBottom="3dp" android:textSize="15sp" android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/summary" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical" />
             <TextView android:id="@+id/summaryNote" android:layout_width="match_parent"
