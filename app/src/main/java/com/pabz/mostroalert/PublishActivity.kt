@@ -458,7 +458,7 @@ class PublishActivity : BaseActivity() {
             setPadding((24 * d).toInt(), (8 * d).toInt(), (24 * d).toInt(), 0)
             addView(group); addView(price)
         }
-        AlertDialog.Builder(this)
+        val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.po_act_schedule)
             .setView(box)
             .setPositiveButton(R.string.po_schedule) { _, _ ->
@@ -467,7 +467,11 @@ class PublishActivity : BaseActivity() {
                 finishWizard()
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create()
+        // El campo del precio queda listo para escribir.
+        dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dlg.show()
+        price.requestFocus()
     }
 
     private fun finishWizard() {
