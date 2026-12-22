@@ -25,12 +25,31 @@ object CancelDialog {
     private const val GREEN = 0xFF43A047.toInt()
     private const val RED = 0xFFE53935.toInt()
 
+    /** Para una orden ya publicada: guarda o quita su plan de cancelación. */
     fun show(a: BaseActivity, o: Order, onDone: () -> Unit) {
+        val old = CancelPlans.get(a, o.id)
+        show(a, o.currency, o.amountWithCurrency, old,
+            onSave = { dl, up, down, ref ->
+                CancelPlans.put(a, CancelPlan(o.id, o.pubkey, o.currency, dl, up, down, ref, System.currentTimeMillis()))
+            },
+            onRemove = { CancelPlans.remove(a, o.id) },
+            onDone = onDone)
+    }
+
+    /**
+     * El pop up en sí, para cualquier orden (también una que aún no se ha publicado).
+     * [onSave] recibe el plazo (ms o null), los % de subida y bajada (0 = sin límite) y el precio de referencia.
+     */
+    fun show(
+        a: BaseActivity, currency: String, amountText: String, old: CancelPlan?,
+        onSave: (deadline: Long?, upPct: Int, downPct: Int, refPrice: Double) -> Unit,
+        onRemove: () -> Unit,
+        onDone: () -> Unit,
+    ) {
         val d = a.resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
         val prefs = Prefs(a)
-        val old = CancelPlans.get(a, o.id)
-        var price: Double? = prefs.cachedPrices[o.currency]
+        var price: Double? = prefs.cachedPrices[currency]
         val muted = a.getColor(R.color.muted)
 
         // Valores de partida: el plan que ya había (tiempo que le queda) o nada.
@@ -100,8 +119,8 @@ object CancelDialog {
             val dl = deadline()
             timeText.text = if (dl == null) a.str(R.string.cp_time_off) else a.str(R.string.cp_time_text, whenText(dl))
             val p = price
-            val upP = if (up.value > 0 && p != null) CancelPlans.money(p * (1 + up.value / 100.0), o.currency) else null
-            val downP = if (down.value > 0 && p != null) CancelPlans.money(p * (1 - down.value / 100.0), o.currency) else null
+            val upP = if (up.value > 0 && p != null) CancelPlans.money(p * (1 + up.value / 100.0), currency) else null
+            val downP = if (down.value > 0 && p != null) CancelPlans.money(p * (1 - down.value / 100.0), currency) else null
             priceText.text = when {
                 up.value == 0 && down.value == 0 -> a.str(R.string.cp_price_off)
                 p == null -> a.str(R.string.cp_price_unknown)
@@ -115,7 +134,7 @@ object CancelDialog {
                 if (downP != null) add(a.str(R.string.cp_sum_down, downP))
             }
             summary.text = if (parts.isEmpty()) a.str(if (old != null) R.string.cp_sum_remove else R.string.cp_sum_none)
-                else a.str(R.string.cp_sum, o.amountWithCurrency, parts.joinToString(", " + a.str(R.string.cp_or) + " "))
+                else a.str(R.string.cp_sum, amountText, parts.joinToString(", " + a.str(R.string.cp_or) + " "))
         }
         listOf(hours, mins, up, down).forEach { it.onChange = { refresh() } }
         refresh()
@@ -160,7 +179,7 @@ object CancelDialog {
             val dl = deadline()
             if (dl == null && up.value == 0 && down.value == 0) {
                 if (old != null) {
-                    CancelPlans.remove(a, o.id)
+                    onRemove()
                     Toast.makeText(a, R.string.cp_removed, Toast.LENGTH_SHORT).show()
                 }
                 dlg.cancel(); return@setOnClickListener
@@ -171,7 +190,7 @@ object CancelDialog {
             }
             // Los % se cuentan desde el precio de ahora (el que se ve en el pop up).
             val ref = p ?: 0.0
-            CancelPlans.put(a, CancelPlan(o.id, o.pubkey, o.currency, dl, up.value, down.value, ref, System.currentTimeMillis()))
+            onSave(dl, up.value, down.value, ref)
             Toast.makeText(a, R.string.cp_saved, Toast.LENGTH_LONG).show()
             BatteryPrompt.maybeAsk(a)
             dlg.cancel()
@@ -182,7 +201,7 @@ object CancelDialog {
         // Precio de BTC al día para calcular los límites.
         a.scope.launch {
             val r = withContext(Dispatchers.IO) { try { NostrClient.fetchRates(prefs.relays, 4000) } catch (_: Exception) { null } }
-            r?.prices?.get(o.currency)?.let {
+            r?.prices?.get(currency)?.let {
                 prefs.ratesCache = org.json.JSONObject().put("prices", org.json.JSONObject(r.prices as Map<*, *>))
                     .put("at", r.updatedAt).toString()
                 price = it; refresh()
