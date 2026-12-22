@@ -552,4 +552,7 @@
     <string name="ord_sched_empty">No tienes órdenes programadas.</string>
     <string name="ord_saved_hint">Desliza a la derecha para publicarla o a la izquierda para borrarla.</string>
     <string name="up_new_plain">Nueva orden</string>
+    <string name="po_sched_when">¿Cuándo se publica?</string>
+    <string name="po_close_title">Programar cierre</string>
+    <string name="po_close_n">cierre: %1$s</string>
 </resources>

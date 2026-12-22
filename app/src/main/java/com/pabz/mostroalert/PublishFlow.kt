@@ -17,7 +17,12 @@ object PublishFlow {
             "above" -> " · " + a.str(R.string.po_cond_above_n, Currencies.format(o.condPrice.toLong().toString(), o.condCurrency))
             else -> ""
         }
-        return "$what · $amount · $prem" to "${o.methods} · ${prefs.nodeName(o.node)}$cond"
+        val close = if (!o.hasCancel) "" else " · " + a.str(R.string.po_close_n, buildList {
+            if (o.cancelMin > 0) add("%d h %02d min".format(o.cancelMin / 60, o.cancelMin % 60))
+            if (o.cancelUp > 0) add("▲ +${o.cancelUp} %")
+            if (o.cancelDown > 0) add("▼ −${o.cancelDown} %")
+        }.joinToString(" / "))
+        return "$what · $amount · $prem" to "${o.methods} · ${prefs.nodeName(o.node)}$cond$close"
     }
 
     /** Publica [orders]; [onStatus] recibe el progreso y [onDone] se llama al cerrar el resumen. */

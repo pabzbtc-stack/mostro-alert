@@ -552,4 +552,7 @@
     <string name="ord_sched_empty">No scheduled orders.</string>
     <string name="ord_saved_hint">Swipe right to publish it or left to delete it.</string>
     <string name="up_new_plain">New order</string>
+    <string name="po_sched_when">When is it published?</string>
+    <string name="po_close_title">Schedule closing</string>
+    <string name="po_close_n">close: %1$s</string>
 </resources>

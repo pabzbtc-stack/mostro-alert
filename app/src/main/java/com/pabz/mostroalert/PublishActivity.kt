@@ -17,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import java.text.NumberFormat
 
 /**
@@ -425,6 +426,7 @@ class PublishActivity : BaseActivity() {
                 fiatAmount = if (range) 0 else am.first, minAmount = if (range) am.first else null,
                 maxAmount = if (range) am.second else null, methods = m, premium = p,
                 condOp = op, condPrice = cp, condCurrency = currency,
+                cancelMin = cancelMin, cancelUp = cancelUp, cancelDown = cancelDown,
             )
         }
     }
@@ -435,43 +437,73 @@ class PublishActivity : BaseActivity() {
         findViewById<TextView>(R.id.summary).text = "$a\n$b"
     }
 
-    /** Programar: publicar cuando BTC baje de o suba de un precio, en la moneda de la orden. */
+    /** Cierre programado elegido en el segundo pop up de «Programar» (se guarda con la orden). */
+    private var cancelMin = 0
+    private var cancelUp = 0
+    private var cancelDown = 0
+
+    /**
+     * Programar, en dos pop ups: primero cuándo se publica (ya, o cuando BTC baje de / suba de un
+     * precio) y después, si se quiere, cuándo se cierra (cuenta atrás y/o límite de precio).
+     */
     private fun pickSchedule() {
         val d = resources.displayMetrics.density
         val group = RadioGroup(this)
-        listOf(R.string.po_when_below, R.string.po_when_above).forEachIndexed { i, label ->
+        listOf(R.string.po_when_now, R.string.po_when_below, R.string.po_when_above).forEachIndexed { i, label ->
             group.addView(RadioButton(this).apply {
                 id = 7200 + i; text = str(label); textSize = 15f; setTextColor(getColor(R.color.text))
                 minHeight = (44 * d).toInt()
             })
         }
-        group.check(7200)
+        val prev = findViewById<RadioGroup>(R.id.whenGroup).checkedRadioButtonId
+        group.check(when (prev) { R.id.whenBelow -> 7201; R.id.whenAbove -> 7202; else -> 7200 })
         val price = EditText(this).apply {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
             hint = str(R.string.po_cond_price) + " (" + currency + ")"
             setTextColor(getColor(R.color.text))
             // Ojo: dentro de apply, findViewById sería el del propio campo (null); se pide a la pantalla.
             setText(this@PublishActivity.findViewById<EditText>(R.id.condPrice).text)
+            visibility = if (group.checkedRadioButtonId == 7200) View.GONE else View.VISIBLE
         }
+        group.setOnCheckedChangeListener { _, id -> price.visibility = if (id == 7200) View.GONE else View.VISIBLE }
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((24 * d).toInt(), (8 * d).toInt(), (24 * d).toInt(), 0)
+            addView(TextView(this@PublishActivity).apply {
+                text = str(R.string.po_sched_when); textSize = 13f; setTextColor(getColor(R.color.muted))
+            })
             addView(group); addView(price)
         }
         val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.po_act_schedule)
             .setView(box)
-            .setPositiveButton(R.string.po_schedule) { _, _ ->
-                findViewById<EditText>(R.id.condPrice).setText(price.text.toString())
-                findViewById<RadioGroup>(R.id.whenGroup).check(if (group.checkedRadioButtonId == 7201) R.id.whenAbove else R.id.whenBelow)
-                finishWizard()
-            }
+            .setPositiveButton(R.string.po_next, null)
             .setNegativeButton(R.string.cancel, null)
             .create()
-        // El campo del precio queda listo para escribir.
-        dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
         dlg.show()
-        price.requestFocus()
+        // «Siguiente» comprueba el precio antes de cerrar este pop up y abrir el del cierre.
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val sel = group.checkedRadioButtonId
+            val cp = price.text.toString().replace(",", ".").toDoubleOrNull() ?: 0.0
+            if (sel != 7200 && cp <= 0) return@setOnClickListener toast(R.string.po_err_cond)
+            findViewById<EditText>(R.id.condPrice).setText(if (sel == 7200) "" else price.text.toString())
+            findViewById<RadioGroup>(R.id.whenGroup).check(when (sel) { 7201 -> R.id.whenBelow; 7202 -> R.id.whenAbove; else -> R.id.whenNow })
+            dlg.dismiss()
+            pickClose()
+        }
+    }
+
+    /** Segundo pop up: cierre de la orden por cuenta atrás, por límite de precio o por ambos (o ninguno). */
+    private fun pickClose() {
+        val o = build()?.firstOrNull() ?: return
+        val amount = if (o.minAmount != null) "${o.minAmount}–${o.maxAmount} $currency" else "${o.fiatAmount} $currency"
+        CancelDialog.show(this, currency, amount, null,
+            onSave = { dl, up, down, _ ->
+                cancelMin = dl?.let { ((it - System.currentTimeMillis()) / 60_000.0).roundToInt() } ?: 0
+                cancelUp = up; cancelDown = down
+                finishWizard()
+            },
+            onRemove = {}, onDone = {}, allowEmpty = true, title = R.string.po_close_title)
     }
 
     private fun finishWizard() {

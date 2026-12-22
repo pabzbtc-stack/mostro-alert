@@ -22,10 +22,17 @@ data class PlannedOrder(
     val condOp: String = "",    // "", "below", "above"
     val condPrice: Double = 0.0,
     val condCurrency: String = "",
+    /** Cierre programado tras publicarla: minutos (0 = sin plazo) y % de subida / bajada de BTC (0 = sin límite). */
+    val cancelMin: Int = 0,
+    val cancelUp: Int = 0,
+    val cancelDown: Int = 0,
 ) {
+    val hasCancel: Boolean get() = cancelMin > 0 || cancelUp > 0 || cancelDown > 0
+
     fun toJson(): JSONObject = JSONObject().put("id", id).put("node", node).put("kind", kind).put("f", fiatCode)
         .put("fa", fiatAmount).put("min", minAmount ?: JSONObject.NULL).put("max", maxAmount ?: JSONObject.NULL)
         .put("pm", methods).put("p", premium).put("op", condOp).put("cp", condPrice).put("cc", condCurrency)
+        .put("cm", cancelMin).put("cu", cancelUp).put("cd", cancelDown)
 
     /** ¿Se cumple la condición de precio con estos precios? */
     fun conditionMet(prices: Map<String, Double>): Boolean? {
@@ -39,6 +46,7 @@ data class PlannedOrder(
             o.getString("id"), o.getString("node"), o.getString("kind"), o.getString("f"), o.getLong("fa"),
             if (o.isNull("min")) null else o.getLong("min"), if (o.isNull("max")) null else o.getLong("max"),
             o.optString("pm"), o.optInt("p"), o.optString("op"), o.optDouble("cp", 0.0), o.optString("cc"),
+            o.optInt("cm"), o.optInt("cu"), o.optInt("cd"),
         )
     }
 }
@@ -84,6 +92,11 @@ object Publisher {
         val relays = prefs.relays
         val nodes = HashMap<String, MostroApi.Node>()
         var index = -1
+        // Para el cierre por precio se toma el precio de BTC del momento de publicar.
+        var prices: Map<String, Double> = prefs.cachedPrices
+        if (orders.any { it.cancelUp > 0 || it.cancelDown > 0 }) {
+            try { NostrClient.fetchRates(relays, 4000)?.let { prices = it.prices } } catch (_: Exception) { }
+        }
         for (o in orders) {
             val outcome = try {
                 val node = nodes.getOrPut(o.node) { MostroApi.node(relays, o.node) }
@@ -98,6 +111,15 @@ object Publisher {
                     is MostroApi.Created.Order -> {
                         prefs.mostrakMyOrders = prefs.mostrakMyOrders + r.id
                         prefs.myOrderIndex = prefs.myOrderIndex + (r.id to index)
+                        if (o.hasCancel) {
+                            val ref = prices[o.fiatCode] ?: 0.0
+                            CancelPlans.put(c, CancelPlan(
+                                r.id, o.node, o.fiatCode,
+                                if (o.cancelMin > 0) System.currentTimeMillis() + o.cancelMin * 60_000L else null,
+                                if (ref > 0) o.cancelUp else 0, if (ref > 0) o.cancelDown else 0, ref,
+                                System.currentTimeMillis(),
+                            ))
+                        }
                         Outcome.Published(r.id)
                     }
                     is MostroApi.Created.BondRequired -> Outcome.Bond(r.invoice, r.amount)

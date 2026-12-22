@@ -45,6 +45,9 @@ object CancelDialog {
         onSave: (deadline: Long?, upPct: Int, downPct: Int, refPrice: Double) -> Unit,
         onRemove: () -> Unit,
         onDone: () -> Unit,
+        /** Al crear una orden: aceptar sin nada elegido sigue adelante sin cierre programado. */
+        allowEmpty: Boolean = false,
+        title: Int = R.string.cp_title,
     ) {
         val d = a.resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
@@ -156,7 +159,7 @@ object CancelDialog {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(18), dp(16), dp(16))
             addView(TextView(a).apply {
-                text = a.str(R.string.cp_title); textSize = 18f; typeface = Typeface.DEFAULT_BOLD
+                text = a.str(title); textSize = 18f; typeface = Typeface.DEFAULT_BOLD
                 setTextColor(a.getColor(R.color.text)); gravity = Gravity.CENTER
                 setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_clock_orange, 0, 0, 0)
                 compoundDrawablePadding = dp(8)
@@ -178,6 +181,7 @@ object CancelDialog {
         ok.setOnClickListener {
             val dl = deadline()
             if (dl == null && up.value == 0 && down.value == 0) {
+                if (allowEmpty) { onSave(null, 0, 0, 0.0); dlg.dismiss(); return@setOnClickListener }
                 if (old != null) {
                     onRemove()
                     Toast.makeText(a, R.string.cp_removed, Toast.LENGTH_SHORT).show()
@@ -191,9 +195,9 @@ object CancelDialog {
             // Los % se cuentan desde el precio de ahora (el que se ve en el pop up).
             val ref = p ?: 0.0
             onSave(dl, up.value, down.value, ref)
-            Toast.makeText(a, R.string.cp_saved, Toast.LENGTH_LONG).show()
+            if (!allowEmpty) Toast.makeText(a, R.string.cp_saved, Toast.LENGTH_LONG).show()
             BatteryPrompt.maybeAsk(a)
-            dlg.cancel()
+            if (allowEmpty) dlg.dismiss() else dlg.cancel()
         }
         dlg.show()
         dlg.window?.setLayout((a.resources.displayMetrics.widthPixels * 0.94).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)

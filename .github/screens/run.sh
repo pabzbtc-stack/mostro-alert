@@ -132,8 +132,16 @@ tap next
 shot 23_paso7
 tap actSchedule; sleep 2
 shot 24_programar
+tap_text "Publicarla cuando BTC baje de…"
 adb shell input text 200000; sleep 1
-tap_text "Programar"
+tap_text "Siguiente"
+sleep 3
+shot 24b_cierre
+# Sube un poco la rueda de horas y la de % de subida.
+adb shell input swipe 230 900 230 800 300; sleep 1
+adb shell input swipe 800 760 800 680 300; sleep 2
+shot 24c_cierre_elegido
+tap_text "Aceptar"
 sleep 4
 shot 25_tras_programar
 adb shell input swipe 540 1800 540 600 500; sleep 2
