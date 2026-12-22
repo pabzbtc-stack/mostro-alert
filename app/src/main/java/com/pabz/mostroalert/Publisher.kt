@@ -22,21 +22,30 @@ data class PlannedOrder(
     val condOp: String = "",    // "", "below", "above"
     val condPrice: Double = 0.0,
     val condCurrency: String = "",
-    /** Cierre programado tras publicarla: minutos (0 = sin plazo) y % de subida / bajada de BTC (0 = sin límite). */
-    val cancelMin: Int = 0,
-    val cancelUp: Int = 0,
-    val cancelDown: Int = 0,
+    /**
+     * Publicación programada: a una hora ([pubAt], ms; 0 = sin hora) y/o cuando BTC suba de [pubUp]
+     * o baje de [pubDown] (en [condCurrency]; 0 = sin límite). Lo que ocurra primero.
+     */
+    val pubAt: Long = 0,
+    val pubUp: Double = 0.0,
+    val pubDown: Double = 0.0,
 ) {
-    val hasCancel: Boolean get() = cancelMin > 0 || cancelUp > 0 || cancelDown > 0
+    val hasPubSchedule: Boolean get() = pubAt > 0 || pubUp > 0 || pubDown > 0
 
     fun toJson(): JSONObject = JSONObject().put("id", id).put("node", node).put("kind", kind).put("f", fiatCode)
         .put("fa", fiatAmount).put("min", minAmount ?: JSONObject.NULL).put("max", maxAmount ?: JSONObject.NULL)
         .put("pm", methods).put("p", premium).put("op", condOp).put("cp", condPrice).put("cc", condCurrency)
-        .put("cm", cancelMin).put("cu", cancelUp).put("cd", cancelDown)
+        .put("pa", pubAt).put("pu", pubUp).put("pd", pubDown)
 
     /** ¿Se cumple la condición de precio con estos precios? */
-    fun conditionMet(prices: Map<String, Double>): Boolean? {
+    fun conditionMet(prices: Map<String, Double>?): Boolean? {
+        if (hasPubSchedule) {
+            if (pubAt > 0 && System.currentTimeMillis() >= pubAt) return true
+            val p = prices?.get(condCurrency) ?: return if (pubUp > 0 || pubDown > 0) null else false
+            return (pubUp > 0 && p >= pubUp) || (pubDown > 0 && p <= pubDown)
+        }
         if (condOp.isEmpty()) return true
+        if (prices == null) return null
         val p = prices[condCurrency] ?: return null
         return if (condOp == "below") p <= condPrice else p >= condPrice
     }
@@ -46,7 +55,7 @@ data class PlannedOrder(
             o.getString("id"), o.getString("node"), o.getString("kind"), o.getString("f"), o.getLong("fa"),
             if (o.isNull("min")) null else o.getLong("min"), if (o.isNull("max")) null else o.getLong("max"),
             o.optString("pm"), o.optInt("p"), o.optString("op"), o.optDouble("cp", 0.0), o.optString("cc"),
-            o.optInt("cm"), o.optInt("cu"), o.optInt("cd"),
+            o.optLong("pa"), o.optDouble("pu", 0.0), o.optDouble("pd", 0.0),
         )
     }
 }
@@ -74,7 +83,10 @@ object Publisher {
 
     /** Órdenes programadas: esperan a que se cumpla su condición de precio (las revisa la búsqueda en segundo plano). */
     fun scheduled(c: Context) = load(c, "po_sched")
-    fun setScheduled(c: Context, v: List<PlannedOrder>) = save(c, "po_sched", v)
+    fun setScheduled(c: Context, v: List<PlannedOrder>) { save(c, "po_sched", v); Scheduler.sync(c) }
+
+    /** La hora programada más cercana, para que la revisión en segundo plano llegue a tiempo. */
+    fun nextPubAt(c: Context): Long? = scheduled(c).map { it.pubAt }.filter { it > 0 }.minOrNull()
 
     /** Siguiente índice libre de clave de operación (mayor que todo lo usado y que lo que conoce el nodo). */
     private suspend fun nextIndex(c: Context, relays: List<String>, node: MostroApi.Node, keys: MostroApi.Keys): Int {
@@ -92,11 +104,6 @@ object Publisher {
         val relays = prefs.relays
         val nodes = HashMap<String, MostroApi.Node>()
         var index = -1
-        // Para el cierre por precio se toma el precio de BTC del momento de publicar.
-        var prices: Map<String, Double> = prefs.cachedPrices
-        if (orders.any { it.cancelUp > 0 || it.cancelDown > 0 }) {
-            try { NostrClient.fetchRates(relays, 4000)?.let { prices = it.prices } } catch (_: Exception) { }
-        }
         for (o in orders) {
             val outcome = try {
                 val node = nodes.getOrPut(o.node) { MostroApi.node(relays, o.node) }
@@ -111,15 +118,6 @@ object Publisher {
                     is MostroApi.Created.Order -> {
                         prefs.mostrakMyOrders = prefs.mostrakMyOrders + r.id
                         prefs.myOrderIndex = prefs.myOrderIndex + (r.id to index)
-                        if (o.hasCancel) {
-                            val ref = prices[o.fiatCode] ?: 0.0
-                            CancelPlans.put(c, CancelPlan(
-                                r.id, o.node, o.fiatCode,
-                                if (o.cancelMin > 0) System.currentTimeMillis() + o.cancelMin * 60_000L else null,
-                                if (ref > 0) o.cancelUp else 0, if (ref > 0) o.cancelDown else 0, ref,
-                                System.currentTimeMillis(),
-                            ))
-                        }
                         Outcome.Published(r.id)
                     }
                     is MostroApi.Created.BondRequired -> Outcome.Bond(r.invoice, r.amount)

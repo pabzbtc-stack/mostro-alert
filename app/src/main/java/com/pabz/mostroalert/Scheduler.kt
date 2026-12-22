@@ -22,7 +22,7 @@ object Scheduler {
         val am = context.getSystemService(AlarmManager::class.java)
         var wait = delayMs ?: (prefs.effectiveInterval * 60_000L)
         // Si una cancelación programada vence antes de la próxima revisión, se revisa justo entonces.
-        CancelPlans.nextDeadline(context)?.let { dl ->
+        listOfNotNull(CancelPlans.nextDeadline(context), Publisher.nextPubAt(context)).minOrNull()?.let { dl ->
             wait = minOf(wait, (dl - System.currentTimeMillis() + 3_000L).coerceAtLeast(5_000L))
         }
         val at = SystemClock.elapsedRealtime() + wait

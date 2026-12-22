@@ -17,12 +17,13 @@ object PublishFlow {
             "above" -> " · " + a.str(R.string.po_cond_above_n, Currencies.format(o.condPrice.toLong().toString(), o.condCurrency))
             else -> ""
         }
-        val close = if (!o.hasCancel) "" else " · " + a.str(R.string.po_close_n, buildList {
-            if (o.cancelMin > 0) add("%d h %02d min".format(o.cancelMin / 60, o.cancelMin % 60))
-            if (o.cancelUp > 0) add("▲ +${o.cancelUp} %")
-            if (o.cancelDown > 0) add("▼ −${o.cancelDown} %")
-        }.joinToString(" / "))
-        return "$what · $amount · $prem" to "${o.methods} · ${prefs.nodeName(o.node)}$cond$close"
+        val sched = if (!o.hasPubSchedule) "" else " · " + a.str(R.string.ps_when_n, buildList {
+            if (o.pubAt > 0) add(java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
+                .format(java.util.Date(o.pubAt)))
+            if (o.pubUp > 0) add("BTC ≥ " + CancelPlans.money(o.pubUp, o.condCurrency))
+            if (o.pubDown > 0) add("BTC ≤ " + CancelPlans.money(o.pubDown, o.condCurrency))
+        }.joinToString(" " + a.str(R.string.ps_or_short) + " "))
+        return "$what · $amount · $prem" to "${o.methods} · ${prefs.nodeName(o.node)}$cond$sched"
     }
 
     /** Publica [orders]; [onStatus] recibe el progreso y [onDone] se llama al cerrar el resumen. */

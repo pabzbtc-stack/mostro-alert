@@ -45,10 +45,16 @@ object CancelDialog {
         onSave: (deadline: Long?, upPct: Int, downPct: Int, refPrice: Double) -> Unit,
         onRemove: () -> Unit,
         onDone: () -> Unit,
-        /** Al crear una orden: aceptar sin nada elegido sigue adelante sin cierre programado. */
-        allowEmpty: Boolean = false,
-        title: Int = R.string.cp_title,
+        /** Al crear una orden: la programación decide cuándo se PUBLICA (textos de publicar). */
+        forPublish: Boolean = false,
     ) {
+        val title = if (forPublish) R.string.ps_title else R.string.cp_title
+        val tTime = if (forPublish) R.string.ps_time_text else R.string.cp_time_text
+        val tBoth = if (forPublish) R.string.ps_price_both else R.string.cp_price_both
+        val tUp = if (forPublish) R.string.ps_price_up else R.string.cp_price_up
+        val tDown = if (forPublish) R.string.ps_price_down else R.string.cp_price_down
+        val tSum = if (forPublish) R.string.ps_sum else R.string.cp_sum
+        val tNone = if (forPublish) R.string.ps_sum_none else R.string.cp_sum_none
         val d = a.resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
         val prefs = Prefs(a)
@@ -120,24 +126,24 @@ object CancelDialog {
         }
         fun refresh() {
             val dl = deadline()
-            timeText.text = if (dl == null) a.str(R.string.cp_time_off) else a.str(R.string.cp_time_text, whenText(dl))
+            timeText.text = if (dl == null) a.str(R.string.cp_time_off) else a.str(tTime, whenText(dl))
             val p = price
             val upP = if (up.value > 0 && p != null) CancelPlans.money(p * (1 + up.value / 100.0), currency) else null
             val downP = if (down.value > 0 && p != null) CancelPlans.money(p * (1 - down.value / 100.0), currency) else null
             priceText.text = when {
                 up.value == 0 && down.value == 0 -> a.str(R.string.cp_price_off)
                 p == null -> a.str(R.string.cp_price_unknown)
-                upP != null && downP != null -> a.str(R.string.cp_price_both, upP, downP)
-                upP != null -> a.str(R.string.cp_price_up, upP)
-                else -> a.str(R.string.cp_price_down, downP ?: "")
+                upP != null && downP != null -> a.str(tBoth, upP, downP)
+                upP != null -> a.str(tUp, upP)
+                else -> a.str(tDown, downP ?: "")
             }
             val parts = buildList {
                 if (dl != null) add(a.str(R.string.cp_sum_time, hours.value, mins.value, whenText(dl)))
                 if (upP != null) add(a.str(R.string.cp_sum_up, upP))
                 if (downP != null) add(a.str(R.string.cp_sum_down, downP))
             }
-            summary.text = if (parts.isEmpty()) a.str(if (old != null) R.string.cp_sum_remove else R.string.cp_sum_none)
-                else a.str(R.string.cp_sum, amountText, parts.joinToString(", " + a.str(R.string.cp_or) + " "))
+            summary.text = if (parts.isEmpty()) a.str(if (old != null) R.string.cp_sum_remove else tNone)
+                else a.str(tSum, amountText, parts.joinToString(", " + a.str(R.string.cp_or) + " "))
         }
         listOf(hours, mins, up, down).forEach { it.onChange = { refresh() } }
         refresh()
@@ -181,7 +187,7 @@ object CancelDialog {
         ok.setOnClickListener {
             val dl = deadline()
             if (dl == null && up.value == 0 && down.value == 0) {
-                if (allowEmpty) { onSave(null, 0, 0, 0.0); dlg.dismiss(); return@setOnClickListener }
+                if (forPublish) { Toast.makeText(a, R.string.ps_sum_none, Toast.LENGTH_LONG).show(); return@setOnClickListener }
                 if (old != null) {
                     onRemove()
                     Toast.makeText(a, R.string.cp_removed, Toast.LENGTH_SHORT).show()
@@ -195,9 +201,9 @@ object CancelDialog {
             // Los % se cuentan desde el precio de ahora (el que se ve en el pop up).
             val ref = p ?: 0.0
             onSave(dl, up.value, down.value, ref)
-            if (!allowEmpty) Toast.makeText(a, R.string.cp_saved, Toast.LENGTH_LONG).show()
+            if (!forPublish) Toast.makeText(a, R.string.cp_saved, Toast.LENGTH_LONG).show()
             BatteryPrompt.maybeAsk(a)
-            if (allowEmpty) dlg.dismiss() else dlg.cancel()
+            if (forPublish) dlg.dismiss() else dlg.cancel()
         }
         dlg.show()
         dlg.window?.setLayout((a.resources.displayMetrics.widthPixels * 0.94).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)

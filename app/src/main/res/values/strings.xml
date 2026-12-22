@@ -366,7 +366,7 @@
     <string name="po_added">Añadidas: %1$d</string>
     <string name="po_sec_draft">ÓRDENES PREPARADAS (%1$d)</string>
     <string name="po_sec_sched">PROGRAMADAS (%1$d)</string>
-    <string name="po_sched_help">Esperan a que el precio de BTC cumpla su condición. La app lo revisa en cada búsqueda en segundo plano y te avisa para publicarlas. Desliza una a la derecha para publicarla o a la izquierda para borrarla.</string>
+    <string name="po_sched_help">Se publican cuando llega su hora o cuando el precio de BTC cumple su condición, lo que ocurra primero. La app lo revisa en segundo plano y te avisa para publicarlas. Desliza una a la derecha para publicarla ya o a la izquierda para borrarla.</string>
     <string name="po_publish">Publicar todas</string>
     <string name="po_publish_q">Se publicarán %1$d órdenes en Mostro (las que tienen condición de precio se publican cuando se cumpla). ¿Continuar?</string>
     <string name="po_publishing">Publicando %1$d de %2$d…</string>
@@ -555,4 +555,13 @@
     <string name="po_sched_when">¿Cuándo se publica?</string>
     <string name="po_close_title">Programar cierre</string>
     <string name="po_close_n">cierre: %1$s</string>
+    <string name="ps_title">Programar publicación</string>
+    <string name="ps_time_text">La orden se publicará %1$s según los parámetros programados.</string>
+    <string name="ps_price_both">La orden se publicará si el precio de bitcoin sube más de %1$s o si baja de %2$s.</string>
+    <string name="ps_price_up">La orden se publicará si el precio de bitcoin sube más de %1$s.</string>
+    <string name="ps_price_down">La orden se publicará si el precio de bitcoin baja de %1$s.</string>
+    <string name="ps_sum">Tu orden de %1$s se publicará %2$s, lo que ocurra primero.</string>
+    <string name="ps_sum_none">Elige un tiempo, un límite de precio o ambos para programar la publicación.</string>
+    <string name="ps_when_n">se publica: %1$s</string>
+    <string name="ps_or_short">o</string>
 </resources>

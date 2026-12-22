@@ -210,7 +210,11 @@ class Prefs(context: Context) {
 
     /** La app solo trabaja en segundo plano si hay alertas activas y la frecuencia no es "No buscar" (0). */
     val shouldRun: Boolean
-        get() = (hasActiveAlarms && intervalMinutes > 0) || hasCancelPlans
+        get() = (hasActiveAlarms && intervalMinutes > 0) || hasCancelPlans || hasScheduledOrders
+
+    /** Hay órdenes programadas esperando su hora o su precio para publicarse. */
+    val hasScheduledOrders: Boolean
+        get() = (raw("po_sched") ?: "[]") != "[]"
 
     /** Hay órdenes publicadas con cancelación programada: se revisan aunque no haya alertas. */
     val hasCancelPlans: Boolean

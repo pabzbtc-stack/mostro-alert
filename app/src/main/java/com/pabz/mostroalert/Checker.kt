@@ -79,17 +79,14 @@ object Checker {
             AlertSound.alert(context, wantSound, wantVibrate)
         }
 
-        // Órdenes programadas: si ya se cumple su condición de precio, avisa para publicarlas.
+        // Órdenes programadas: si ya se cumple su condición (hora y/o precio), avisa para publicarlas.
         val sched = Publisher.scheduled(context)
         if (sched.isNotEmpty()) {
-            try {
-                NostrClient.fetchRates(prefs.relays, 4000)?.let { r ->
-                    val due = sched.filter { it.conditionMet(r.prices) == true }.map { it.id }.toSet()
-                    val told = prefs.raw("po_told")?.split(",")?.toSet() ?: emptySet()
-                    if ((due - told).isNotEmpty()) notifyDue(context, due.size)
-                    prefs.setRaw("po_told", due.joinToString(","))
-                }
-            } catch (_: Exception) { }
+            val prices = try { NostrClient.fetchRates(prefs.relays, 4000)?.prices } catch (_: Exception) { null }
+            val due = sched.filter { it.conditionMet(prices) == true }.map { it.id }.toSet()
+            val told = prefs.raw("po_told")?.split(",")?.toSet() ?: emptySet()
+            if ((due - told).isNotEmpty()) notifyDue(context, due.size)
+            prefs.setRaw("po_told", due.joinToString(","))
         }
 
         // MOSTRAK: registra las operaciones nuevas antes de que los relays borren sus mensajes.

@@ -366,7 +366,7 @@
     <string name="po_added">Added: %1$d</string>
     <string name="po_sec_draft">PREPARED ORDERS (%1$d)</string>
     <string name="po_sec_sched">SCHEDULED (%1$d)</string>
-    <string name="po_sched_help">They wait until the BTC price meets their condition. The app checks it on every background search and notifies you to publish them. Swipe one right to publish it or left to delete it.</string>
+    <string name="po_sched_help">They are published when their time comes or when the BTC price meets their condition, whichever comes first. The app checks it in the background and notifies you to publish them. Swipe one right to publish it now or left to delete it.</string>
     <string name="po_publish">Publish all</string>
     <string name="po_publish_q">%1$d orders will be published on Mostro (those with a price condition are published when it is met). Continue?</string>
     <string name="po_publishing">Publishing %1$d of %2$d…</string>
@@ -555,4 +555,13 @@
     <string name="po_sched_when">When is it published?</string>
     <string name="po_close_title">Schedule closing</string>
     <string name="po_close_n">close: %1$s</string>
+    <string name="ps_title">Schedule publishing</string>
+    <string name="ps_time_text">The order will be published %1$s as scheduled.</string>
+    <string name="ps_price_both">The order will be published if the bitcoin price rises above %1$s or drops below %2$s.</string>
+    <string name="ps_price_up">The order will be published if the bitcoin price rises above %1$s.</string>
+    <string name="ps_price_down">The order will be published if the bitcoin price drops below %1$s.</string>
+    <string name="ps_sum">Your %1$s order will be published %2$s, whichever comes first.</string>
+    <string name="ps_sum_none">Choose a time, a price limit or both to schedule publishing.</string>
+    <string name="ps_when_n">publishes: %1$s</string>
+    <string name="ps_or_short">or</string>
 </resources>

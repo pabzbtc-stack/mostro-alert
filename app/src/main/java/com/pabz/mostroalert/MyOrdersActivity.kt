@@ -40,7 +40,7 @@ class MyOrdersActivity : BaseActivity() {
         if (intent.getBooleanExtra(EXTRA_DUE, false)) {
             // Abierto desde el aviso: publica las programadas cuya condición ya se cumple.
             scope.launch {
-                val prices = NostrClient.fetchRates(prefs.relays)?.prices ?: return@launch
+                val prices = try { NostrClient.fetchRates(prefs.relays)?.prices } catch (_: Exception) { null }
                 val due = Publisher.scheduled(this@MyOrdersActivity).filter { it.conditionMet(prices) == true }
                 if (due.isNotEmpty()) publish(due)
             }
