@@ -27,16 +27,6 @@ class MyOrdersActivity : BaseActivity() {
         prefs = Prefs(this)
         findViewById<Button>(R.id.addSeed).setOnClickListener { startActivity(Intent(this, SeedActivity::class.java)) }
         findViewById<View>(R.id.newOrder).setOnClickListener { startActivity(Intent(this, PublishActivity::class.java)) }
-        findViewById<Button>(R.id.publishAll).setOnClickListener {
-            val saved = Publisher.draft(this)
-            if (saved.isEmpty() || publishing) return@setOnClickListener
-            android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.po_publish)
-                .setMessage(str(R.string.up_publish_q, saved.size))
-                .setPositiveButton(R.string.po_publish) { _, _ -> publish(saved) }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
-        }
         if (intent.getBooleanExtra(EXTRA_DUE, false)) {
             // Abierto desde el aviso: publica las programadas cuya condición ya se cumple.
             scope.launch {
@@ -67,7 +57,6 @@ class MyOrdersActivity : BaseActivity() {
         findViewById<TextView>(R.id.savedTitle).text = str(R.string.ord_saved, saved.size)
         findViewById<TextView>(R.id.savedInfo).text =
             if (saved.isEmpty()) str(R.string.up_empty) else str(R.string.ord_saved_hint)
-        findViewById<View>(R.id.publishAll).visibility = if (saved.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun plannedRow(parent: LinearLayout, o: PlannedOrder, scheduled: Boolean) {
